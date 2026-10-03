@@ -1,58 +1,213 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SEFRAME — Photobooth Online Bareng, Beda Kota Tetap Satu Frame
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="https://raw.githubusercontent.com/marties5/PBL-SEFRAME/main/public/favicon.ico" width="48" alt="SEFRAME Logo" style="vertical-align: middle;">
 </p>
 
-## About Laravel
+<p align="center">
+  <strong>Platform photobooth kolaboratif real-time untuk pasangan LDR, keluarga terpisah, dan sahabat beda kota agar bisa berfoto bersama secara serentak dalam satu bingkai.</strong>
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-11.x-FF2D20?style=flat&logo=laravel&logoColor=white" alt="Laravel 11">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4.0-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4">
+  <img src="https://img.shields.io/badge/Vite-8.x-646CFF?style=flat&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Design-Anytype_Editorial-000000?style=flat" alt="Anytype Design">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 📖 Tentang SEFRAME
 
-## Learning Laravel
+Screenshot panggilan video selalu terasa buram, wajah tertutup ikon baterai, dan aba-aba jepretan sering terlambat karena jeda jaringan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**SEFRAME** hadir sebagai ruang temu visual yang menghubungkan dua kamera jarak jauh ke dalam satu bilik foto digital:
+- **Sinkronisasi Kamera Ganda**: Kamera kamu dan pasangan/sahabat aktif berdampingan dalam satu frame.
+- **Hitung Mundur Serentak**: Timer 3... 2... 1... dengan audio bip dan kilatan shutter flash serentak tanpa selisih waktu.
+- **Koleksi Bingkai Estetik**: Mulai dari *Classic Photobooth Strip*, *Polaroid*, *Kodak 400 Film Reel*, hingga *Duo Split (LDR Special)*.
+- **Privasi Terjaga (Client-Side Rendering)**: Render foto dilakukan langsung di browser peramban melalui HTML5 Canvas tanpa menyimpan data wajah di server publik.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## ✨ Fitur Utama
 
-## Agentic Development
+- 📸 **Bilik Studio Simulasi Interaktif**: Uji coba simulasi dua kamera (Malang & Bandung), ganti pose karakter (Senyum, Peace, Love, Kedip), pilih warna kertas bingkai (*White, Dark, Pastel Cream, Mint, Lavender*), dan unduh hasil PNG langsung di peramban.
+- 🎨 **Koleksi Templat Dinamis**: 6 gaya bingkai siap pakai (*Classic Strip, Polaroid, Film Reel 35mm, Arch Modern, Duo Split, Pastel Playful*).
+- ⚡ **Ekspor PNG Lossless**: Menggunakan HTML5 Canvas murni untuk menghasilkan foto beresolusi tajam siap cetak fisik.
+- 🔒 **Sistem Autentikasi Multi-Role**:
+  - `superadmin`: Monitoring bilik aktif, latensi jaringan, dan tata kelola sistem.
+  - `creator`: Studio desain templat bingkai, stiker, dan analitik penggunaan frame.
+  - `user`: Bilik foto pribadi, kelola ruangan sesi, riwayat strip, dan kuota jepretan.
+- 📐 **Anytype Design System**: Menerapkan estetika editorial brutalist: tipografi *Inter* + display serif *Playfair Display*, binary radius (0px kartu / 9999px pill button), border hairline 1px hitam, dan trace accent *mint-teal* (`#3cd9b3`).
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
+## 🛠️ Kebutuhan Sistem (Prerequisites)
+
+Pastikan lingkungan lokal Anda telah terpasang:
+- **PHP** >= 8.2 (dengan ekstensi: `pdo_sqlite`, `mbstring`, `openssl`, `curl`, `xml`, `ctype`, `json`)
+- **Composer** >= 2.5
+- **Node.js** >= 18.x & **npm** >= 9.x
+- **Git**
+
+---
+
+## 🚀 Panduan Instalasi & Menjalankan Proyek
+
+Ikuti langkah-langkah berikut untuk menjalankan SEFRAME di komputer lokal:
+
+### 1. Klon Repositori
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/marties5/PBL-SEFRAME.git
+cd PBL-SEFRAME
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Pasang Dependensi Backend (PHP / Composer)
+```bash
+composer install
+```
 
-## Contributing
+### 3. Pasang Dependensi Frontend (Node / npm)
+```bash
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 4. Konfigurasi Lingkungan (`.env`)
+Salin file konfigurasi contoh menjadi `.env`:
+```bash
+# Windows PowerShell
+copy .env.example .env
 
-## Code of Conduct
+# macOS / Linux
+cp .env.example .env
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 5. Generate Application Key
+```bash
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+### 6. Persiapkan Database & Seed Data
+Aplikasi ini secara default menggunakan **SQLite**. Buat file database jika belum ada, lalu jalankan migrasi dan seeder:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# Windows PowerShell
+if (!(Test-Path database/database.sqlite)) { New-Item database/database.sqlite }
 
-## License
+# macOS / Linux
+touch database/database.sqlite
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Jalankan migrasi dan seeder data awal:
+```bash
+php artisan migrate --seed
+```
+
+### 7. Kompilasi Aset Frontend (Tailwind CSS v4 & Vite)
+Untuk mode produksi:
+```bash
+npm run build
+```
+
+Atau jika ingin menjalankan Vite development server untuk live-reload saat coding:
+```bash
+npm run dev
+```
+
+### 8. Jalankan Server Laravel
+Buka terminal baru dan jalankan server lokal:
+```bash
+php artisan serve
+```
+
+Aplikasi sekarang dapat diakses melalui peramban di:  
+👉 **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
+
+---
+
+## 🔑 Akun Demo (Default Credentials)
+
+Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung login dengan akun berikut:
+
+| Peran (Role) | Email | Password | Akses URL |
+|---|---|---|---|
+| **Super Admin** | `superadmin@example.com` | `password` | `/admin/dashboard` |
+| **Creator** | `creator@example.com` | `password` | `/creator/dashboard` |
+| **User** | `user@example.com` | `password` | `/user/dashboard` |
+
+> 💡 *Catatan: Anda juga dapat mendaftar akun baru secara gratis melalui halaman `/register`.*
+
+---
+
+## 📂 Struktur Proyek
+
+```text
+PBL-SEFRAME/
+├── app/
+│   ├── Enums/RoleSlug.php             # Enum role (superadmin, creator, user)
+│   ├── Http/Controllers/              # Controller auth & dashboard
+│   └── Models/                        # Model User, Role
+├── database/
+│   ├── migrations/                    # Skema database SQLite
+│   └── seeders/                       # Seeder role dan user default
+├── resources/
+│   ├── css/
+│   │   └── app.css                    # Tailwind CSS v4 & Anytype @theme tokens
+│   ├── js/
+│   │   └── app.js                     # Bootstrap script Vite
+│   └── views/
+│       ├── layouts/
+│       │   ├── app.blade.php          # Shell layout dashboard multi-role
+│       │   └── guest.blade.php        # Shell layout publik & autentikasi
+│       ├── partials/
+│       │   └── styles.blade.php       # Font loader & Tailwind setup
+│       ├── user/dashboard.blade.php   # Dashboard photobooth user
+│       ├── admin/dashboard.blade.php  # Control plane superadmin
+│       ├── creator/dashboard.blade.php# Studio katalog kreator
+│       └── welcome.blade.php          # Landing page & simulasi photobooth
+├── routes/
+│   └── web.php                        # Rute publik, auth, dan dashboard
+├── DESIGN.md                          # Spesifikasi desain sistem Anytype
+├── KONTEN-LANDING-PAGE.md             # Matriks psikologi & panduan copy
+├── package.json                       # Konfigurasi Tailwind v4 & Vite
+└── vite.config.js                     # Konfigurasi Laravel Vite Plugin
+```
+
+---
+
+## 🎨 Panduan Desain (Anytype System)
+
+Proyek ini dibangun dengan acuan ketat pada **[`DESIGN.md`](./DESIGN.md)**:
+- **Tipografi**:
+  - *Inter* (Weight 300 / 400 / 500) untuk antarmuka, label status, dan body copy.
+  - *Playfair Display* (Weight 400 / Italic) sebagai display serif untuk aksen headline puitis.
+- **Palet Warna**:
+  - Netral struktural: Ink `#000000`, Canvas `#ffffff`, Border Hairline `#000000`.
+  - Trace Accent: Mint-Teal `#3cd9b3` (maksimal 5 titik aksen di seluruh layar).
+  - Pastel Gradient: Cream, Mint, Sky, Lavender, Lime, Rose pada canvas hero bawah.
+- **Binary Radius**:
+  - `0px` (`rounded-none`): Untuk semua kartu struktural, thumbnail, slot foto, dan panel.
+  - `9999px` (`rounded-full`): Untuk tombol CTA, pill status, dan badge.
+
+---
+
+## 🧪 Perintah yang Sering Digunakan
+
+```bash
+# Menjalankan build aset Vite
+npm run build
+
+# Menghapus cache view dan konfigurasi jika ada perubahan
+php artisan optimize:clear
+
+# Reset dan populate ulang database
+php artisan migrate:fresh --seed
+```
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dilisensikan di bawah lisensi terbuka [MIT License](LICENSE).
