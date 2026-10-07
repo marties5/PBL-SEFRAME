@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://raw.githubusercontent.com/marties5/PBL-SEFRAME/main/public/favicon.ico" width="48" alt="SEFRAME Logo" style="vertical-align: middle;">
 </p>
-
+  
 <p align="center">
   <strong>Platform photobooth kolaboratif real-time untuk pasangan LDR, keluarga terpisah, dan sahabat beda kota agar bisa berfoto bersama secara serentak dalam satu bingkai.</strong>
 </p>
