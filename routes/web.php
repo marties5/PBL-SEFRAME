@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Creator\FrameController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,8 +39,9 @@ Route::middleware('auth')->group(function () {
         Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
     });
 
-    Route::middleware('role:creator')->prefix('creator')->name('creator.')->group(function () {
+    Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {
         Route::view('/dashboard', 'creator.dashboard')->name('dashboard');
+        Route::resource('frames', FrameController::class);
     });
 
     Route::middleware('role:user')->prefix('user')->name('user.')->group(function () {

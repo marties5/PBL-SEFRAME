@@ -8,10 +8,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Urutan penting: role dulu, baru user
+        // Urutan: role, permission, user, frame
         $this->call([
             RoleSeeder::class,
+            PermissionSeeder::class,
             UserSeeder::class,
+            FrameSeeder::class,
         ]);
     }
 }

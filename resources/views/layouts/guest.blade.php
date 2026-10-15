@@ -35,10 +35,10 @@
 
         <div class="flex items-center gap-3">
             @auth
-                <a href="{{ route('dashboard') }}" class="btn-primary text-xs h-8 px-4">Dashboard</a>
+                <a href="{{ route('dashboard') }}" class="btn-primary btn-sm">Dashboard</a>
             @else
                 <a href="{{ route('login') }}" class="text-xs uppercase tracking-wider text-neutral-700 hover:text-black transition px-2">Masuk</a>
-                <a href="{{ route('register') }}" class="btn-primary text-xs h-8 px-4">Daftar Gratis</a>
+                <a href="{{ route('register') }}" class="btn-primary btn-sm">Daftar Gratis</a>
             @endauth
         </div>
     </header>

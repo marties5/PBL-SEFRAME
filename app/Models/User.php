@@ -16,7 +16,7 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $with = ['role']; // eager load, hindari N+1
+    protected $with = ['role.permissions']; // Eager load role & permissions untuk hindari query N+1
 
     protected function casts(): array
     {
@@ -41,8 +41,122 @@ class User extends Authenticatable
         return in_array($this->role->slug, $slugs, true);
     }
 
+    /**
+     * Cek apakah user memiliki hak akses (permission) tertentu.
+     * Superadmin secara otomatis memiliki semua akses.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->hasRole('superadmin')) {
+            return true;
+        }
+
+        if (! $this->relationLoaded('role') || ! $this->role) {
+            return false;
+        }
+
+        return $this->role->permissions->contains('slug', $permission);
+    }
+
+    /**
+     * Cek apakah user memiliki salah satu dari permission yang diberikan.
+     */
+    public function hasAnyPermission(string ...$permissions): bool
+    {
+        if ($this->hasRole('superadmin')) {
+            return true;
+        }
+
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Cek apakah user memiliki semua permission yang diberikan.
+     */
+    public function hasAllPermissions(string ...$permissions): bool
+    {
+        if ($this->hasRole('superadmin')) {
+            return true;
+        }
+
+        foreach ($permissions as $permission) {
+            if (! $this->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Helper Dinamis: Cek izin melihat (can view) modul tertentu.
+     * Contoh: $user->canView('photos') -> memeriksa 'photos.view'
+     */
+    public function canView(string $module): bool
+    {
+        return $this->hasPermission("{$module}.view");
+    }
+
+    /**
+     * Helper Dinamis: Alias untuk canView (can read).
+     */
+    public function canRead(string $module): bool
+    {
+        return $this->canView($module);
+    }
+
+    /**
+     * Helper Dinamis: Cek izin membuat (can create) di modul tertentu.
+     * Contoh: $user->canCreate('templates') -> memeriksa 'templates.create'
+     */
+    public function canCreate(string $module): bool
+    {
+        return $this->hasPermission("{$module}.create");
+    }
+
+    /**
+     * Helper Dinamis: Cek izin mengubah (can update) di modul tertentu.
+     * Contoh: $user->canUpdate('users') -> memeriksa 'users.update'
+     */
+    public function canUpdate(string $module): bool
+    {
+        return $this->hasPermission("{$module}.update");
+    }
+
+    /**
+     * Helper Dinamis: Cek izin menghapus (can delete) di modul tertentu.
+     * Contoh: $user->canDelete('photos') -> memeriksa 'photos.delete'
+     */
+    public function canDelete(string $module): bool
+    {
+        return $this->hasPermission("{$module}.delete");
+    }
+
+    /**
+     * Helper Dinamis: Cek custom action lain (can and others).
+     * Contoh: $user->canDo('export', 'reports') -> memeriksa 'reports.export'
+     */
+    public function canDo(string $action, string $module): bool
+    {
+        return $this->hasPermission("{$module}.{$action}");
+    }
+
     public function dashboardRoute(): string
     {
         return $this->roleSlug()->dashboardRoute();
+    }
+
+    /**
+     * Local Scope: Ambil hanya user yang aktif.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
     }
 }

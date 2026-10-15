@@ -16,7 +16,7 @@
         <div class="lg:col-span-7 flex flex-col">
             <!-- Badge with Professional Camera Icon -->
             <div class="mb-5">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-teal-800 border border-[#3cd9b3]/50">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-teal-800 border border-mint-teal/50">
                     <svg class="w-3.5 h-3.5 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                         <circle cx="12" cy="13" r="4"/>
@@ -39,7 +39,7 @@
             <!-- Buttons & Microcopy -->
             <div class="flex flex-col gap-3 mb-8">
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" class="btn-primary gap-2 shadow-[2px_2px_0px_#000000]" onclick="openStudioModal('classic')">
+                    <button type="button" class="btn-primary gap-2" onclick="openStudioModal('classic')">
                         <span>Coba Sesi Foto (Demo)</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="5 3 19 12 5 21 5 3"></polygon>
@@ -101,7 +101,7 @@
 
         <!-- Right: Interactive Photobooth Demo Mockup (Clickable) -->
         <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-[380px] bg-white border border-black shadow-[6px_6px_0px_#000000] p-4 cursor-pointer hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#000000] transition duration-200" onclick="openStudioModal('duo')" title="Klik untuk membuka demo studio foto">
+            <div class="w-full max-w-[380px] bg-white border border-black p-4 cursor-pointer hover:bg-neutral-50/50 transition duration-150" onclick="openStudioModal('duo')" title="Klik untuk membuka demo studio foto">
                 <!-- Mac-Style Window Bar -->
                 <div class="flex items-center justify-between border-b border-black pb-2.5 mb-3.5">
                     <div class="flex items-center gap-2">
@@ -109,7 +109,7 @@
                         <span class="font-mono text-[11px] font-semibold tracking-wider text-black">KLIK UNTUK COBA STUDIO</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-[#3cd9b3] inline-block animate-pulse"></span>
+                        <span class="w-2 h-2 rounded-full bg-mint-teal inline-block animate-pulse"></span>
                         <span class="text-[10px] font-semibold uppercase tracking-wider text-black">DEMO READY</span>
                     </div>
                 </div>
@@ -119,7 +119,7 @@
                     <!-- Take 1 (Dual Camera) -->
                     <div class="grid grid-cols-2 gap-2 bg-neutral-100 p-2 border border-neutral-300">
                         <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
-                            <span class="absolute top-1 left-1.5 bg-black text-[#3cd9b3] text-[9px] font-mono px-1 py-0.5 font-bold">MALANG</span>
+                            <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">MALANG</span>
                             <svg class="w-10 h-10 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="7" r="4"/>
                                 <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
@@ -128,7 +128,7 @@
                             </svg>
                         </div>
                         <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
-                            <span class="absolute top-1 left-1.5 bg-black text-[#3cd9b3] text-[9px] font-mono px-1 py-0.5 font-bold">BANDUNG</span>
+                            <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">BANDUNG</span>
                             <svg class="w-10 h-10 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="7" r="4"/>
                                 <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="mt-3.5 bg-black text-white text-center py-2 text-xs font-medium tracking-wide flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-[#3cd9b3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="w-3.5 h-3.5 text-mint-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                     <span>Klik Untuk Buka Simulasi Interaktif</span>
@@ -208,7 +208,7 @@
             </div>
 
             <!-- Card Dengan SEFRAME -->
-            <div class="bg-white border border-black p-8 flex flex-col justify-between shadow-[6px_6px_0px_#000000] relative">
+            <div class="bg-white border border-black p-8 flex flex-col justify-between relative">
                 <div>
                     <div class="flex items-center justify-between pb-3 border-b border-black mb-6">
                         <span class="text-xs font-mono font-semibold tracking-wider text-black uppercase">DENGAN SEFRAME</span>
@@ -342,7 +342,7 @@
      4. SECTION TEMPLAT & SUASANA (Galeri Frame - Click to Preview Studio)
      ========================================================================== -->
 <section id="frame" class="py-16 md:py-24 bg-neutral-50 border-b border-black">
-    <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div class="max-w-xl">
                 <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">TEMPLAT &amp; SUASANA</span>
@@ -355,7 +355,7 @@
             </div>
 
             <!-- Dedicated Trigger Button -->
-            <button type="button" class="btn-primary gap-2 shadow-[2px_2px_0px_#000000]" onclick="openStudioModal('classic')">
+            <button type="button" class="btn-primary gap-2" onclick="openStudioModal('classic')">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
@@ -366,11 +366,11 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- 1. Classic Strip -->
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:shadow-[5px_5px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-150 group" onclick="openStudioModal('classic')">
+            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('classic')">
                 <div>
                     <!-- Visual Mockup Box -->
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-20 bg-white border border-black p-1.5 flex flex-col gap-1 shadow-[2px_2px_0px_#000000]">
+                        <div class="w-20 bg-white border border-black p-1.5 flex flex-col gap-1">
                             <div class="h-7 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
                                 <svg class="w-3 h-3 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
                             </div>
@@ -400,10 +400,10 @@
             </div>
 
             <!-- 2. Polaroid -->
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:shadow-[5px_5px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-150 group" onclick="openStudioModal('polaroid')">
+            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('polaroid')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-28 bg-white border border-black p-2 pb-6 shadow-[2px_2px_0px_#000000]">
+                        <div class="w-28 bg-white border border-black p-2 pb-6">
                             <div class="h-20 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
                                 <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                                     <circle cx="12" cy="12" r="4"/>
@@ -429,10 +429,10 @@
             </div>
 
             <!-- 3. Film Roll -->
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:shadow-[5px_5px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-150 group" onclick="openStudioModal('film')">
+            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('film')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-36 bg-neutral-900 text-white p-2 border border-black flex flex-col gap-1 shadow-[2px_2px_0px_#000000]">
+                        <div class="w-36 bg-neutral-900 text-white p-2 border border-black flex flex-col gap-1">
                             <div class="flex justify-between text-[7px] font-mono text-neutral-400">
                                 <span>&bull; KODAK 400 &bull;</span>
                                 <span>#24A</span>
@@ -450,9 +450,9 @@
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="font-sans font-medium text-lg text-black flex items-center gap-1.5">
                             <span>Film Roll</span>
-                            <span class="w-2 h-2 rounded-full bg-[#3cd9b3]"></span>
+                            <span class="w-2 h-2 rounded-full bg-mint-teal"></span>
                         </h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-[#3cd9b3]/50 text-teal-800 font-medium">Premium</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Premium</span>
                     </div>
                     <p class="text-xs font-light text-neutral-600 leading-relaxed">
                         Nuansa sinematik berbutir lembut untuk momen yang ingin dikenang lebih lama.
@@ -466,10 +466,10 @@
             </div>
 
             <!-- 4. Arch Edition -->
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:shadow-[5px_5px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-150 group" onclick="openStudioModal('arch')">
+            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('arch')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-24 h-32 bg-white border border-black rounded-t-full p-2 flex flex-col items-center justify-center shadow-[2px_2px_0px_#000000]">
+                        <div class="w-24 h-32 bg-white border border-black rounded-t-full p-2 flex flex-col items-center justify-center">
                             <svg class="w-8 h-8 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                                 <circle cx="12" cy="7" r="4"/>
                                 <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
@@ -493,10 +493,10 @@
             </div>
 
             <!-- 5. Duo Split (LDR Special) -->
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:shadow-[5px_5px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-150 group" onclick="openStudioModal('duo')">
+            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('duo')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-36 bg-white border border-black p-2 grid grid-cols-2 gap-1.5 shadow-[2px_2px_0px_#000000]">
+                        <div class="w-36 bg-white border border-black p-2 grid grid-cols-2 gap-1.5">
                             <div class="h-16 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
                                 <span class="text-[8px] font-mono font-bold">KOTA A</span>
                             </div>
@@ -509,9 +509,9 @@
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="font-sans font-medium text-lg text-black flex items-center gap-1.5">
                             <span>Duo Split</span>
-                            <span class="w-2 h-2 rounded-full bg-[#3cd9b3]"></span>
+                            <span class="w-2 h-2 rounded-full bg-mint-teal"></span>
                         </h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-[#3cd9b3]/50 text-teal-800 font-medium">Favorite LDR</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Favorite LDR</span>
                     </div>
                     <p class="text-xs font-light text-neutral-600 leading-relaxed">
                         Komposisi dua sisi yang menyandingkan kalian berdampingan dalam satu garis tegas.
@@ -525,10 +525,10 @@
             </div>
 
             <!-- 6. Pastel Playful -->
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:shadow-[5px_5px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-150 group" onclick="openStudioModal('pastel')">
+            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('pastel')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-32 bg-[#ffedbe] border border-black p-2 flex flex-col gap-1 shadow-[2px_2px_0px_#000000]">
+                        <div class="w-32 bg-[#ffedbe] border border-black p-2 flex flex-col gap-1">
                             <div class="h-12 bg-white border border-black/30 flex items-center justify-center text-xs">
                                 🌸 ✨ 🌸
                             </div>
@@ -571,7 +571,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Feature 1 -->
-            <div class="bg-white border border-black p-8 hover:shadow-[4px_4px_0px_#000000] transition">
+            <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -584,7 +584,7 @@
             </div>
 
             <!-- Feature 2 -->
-            <div class="bg-white border border-black p-8 hover:shadow-[4px_4px_0px_#000000] transition">
+            <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
@@ -600,7 +600,7 @@
             </div>
 
             <!-- Feature 3 -->
-            <div class="bg-white border border-black p-8 hover:shadow-[4px_4px_0px_#000000] transition">
+            <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -613,7 +613,7 @@
             </div>
 
             <!-- Feature 4 -->
-            <div class="bg-white border border-black p-8 hover:shadow-[4px_4px_0px_#000000] transition">
+            <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
@@ -627,7 +627,7 @@
             </div>
 
             <!-- Feature 5 -->
-            <div class="bg-white border border-black p-8 hover:shadow-[4px_4px_0px_#000000] transition">
+            <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -642,7 +642,7 @@
             </div>
 
             <!-- Feature 6 -->
-            <div class="bg-white border border-black p-8 hover:shadow-[4px_4px_0px_#000000] transition">
+            <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -664,7 +664,7 @@
      ========================================================================== -->
 <section class="py-16 md:py-20 bg-neutral-50 border-b border-black">
     <div class="max-w-4xl mx-auto px-6">
-        <div class="bg-white border border-black p-8 md:p-10 shadow-[6px_6px_0px_#000000] flex flex-col md:flex-row gap-8 items-start">
+        <div class="bg-white border border-black p-8 md:p-10 flex flex-col md:flex-row gap-8 items-start">
             <div class="w-12 h-12 rounded-full border border-black flex items-center justify-center flex-shrink-0 bg-white">
                 <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -678,9 +678,9 @@
                     Foto diproses langsung di peramban (client-side) dan tidak pernah disimpan di server kami tanpa izin. Tautan sesi kalian terenkripsi, hanya bisa diakses oleh orang yang kamu bagikan tautan, dan otomatis kedaluwarsa setelah sesi selesai.
                 </p>
                 <div class="flex flex-wrap gap-4 text-xs font-mono text-neutral-700">
-                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#3cd9b3]"></span>Client-Side Render</span>
-                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#3cd9b3]"></span>End-to-End Secure</span>
-                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#3cd9b3]"></span>Zero Data Mining</span>
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-mint-teal"></span>Client-Side Render</span>
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-mint-teal"></span>End-to-End Secure</span>
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-mint-teal"></span>Zero Data Mining</span>
                 </div>
             </div>
         </div>
@@ -755,8 +755,8 @@
             </div>
 
             <!-- Paket Premium -->
-            <div class="bg-white border border-black p-8 md:p-10 flex flex-col justify-between shadow-[8px_8px_0px_#000000] relative">
-                <div class="absolute -top-3 right-6 bg-black text-[#3cd9b3] text-[10px] font-mono px-3 py-1 font-semibold uppercase tracking-wider">
+            <div class="bg-white border border-black p-8 md:p-10 flex flex-col justify-between relative">
+                <div class="absolute -top-3 right-6 bg-black text-mint-teal text-[10px] font-mono px-3 py-1 font-semibold uppercase tracking-wider">
                     PALING POPULER
                 </div>
                 <div>
@@ -887,7 +887,7 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-4">
-            <button type="button" class="btn-primary text-base h-12 px-8 shadow-[4px_4px_0px_#000000]" onclick="openStudioModal('classic')">
+            <button type="button" class="btn-primary text-base h-12 px-8" onclick="openStudioModal('classic')">
                 <span>Coba Simulasi Sesi Foto Sekarang</span>
             </button>
             @auth
@@ -942,11 +942,11 @@
      (Rendered directly on client-side using Vanilla JS + Canvas)
      ========================================================================== -->
 <div id="photo-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onclick="handleBackdropClick(event)">
-    <div class="bg-white border border-black max-w-5xl w-full max-h-[92vh] flex flex-col shadow-[8px_8px_0px_#000000] overflow-hidden animate-modal-in" onclick="event.stopPropagation()">
+    <div class="bg-white border border-black max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-modal-in" onclick="event.stopPropagation()">
         <!-- Studio Header -->
         <div class="px-6 py-4 border-b border-black flex items-center justify-between bg-white flex-shrink-0">
             <div class="flex items-center gap-3">
-                <span class="w-3 h-3 rounded-full bg-[#3cd9b3] inline-block animate-ping"></span>
+                <span class="w-3 h-3 rounded-full bg-mint-teal inline-block animate-ping"></span>
                 <div>
                     <h3 class="font-sans font-medium text-base text-black flex items-center gap-2">
                         <span>SEFRAME Live Simulation Studio</span>
@@ -991,7 +991,7 @@
                         <!-- Cam 1: Kamu (Malang) -->
                         <div class="bg-neutral-900 border border-neutral-700 p-3 flex flex-col items-center relative">
                             <div class="w-full flex justify-between text-[10px] font-mono text-neutral-400 mb-2">
-                                <span class="bg-black text-[#3cd9b3] px-1.5 py-0.5 font-bold">MALANG (KAMU)</span>
+                                <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">MALANG (KAMU)</span>
                                 <span class="text-neutral-500">REC &bull; 1080P</span>
                             </div>
 
@@ -1015,7 +1015,7 @@
                         <!-- Cam 2: Dia (Bandung) -->
                         <div class="bg-neutral-900 border border-neutral-700 p-3 flex flex-col items-center relative">
                             <div class="w-full flex justify-between text-[10px] font-mono text-neutral-400 mb-2">
-                                <span class="bg-black text-[#3cd9b3] px-1.5 py-0.5 font-bold">BANDUNG (DIA)</span>
+                                <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">BANDUNG (DIA)</span>
                                 <span class="text-neutral-500">REC &bull; 1080P</span>
                             </div>
 
@@ -1040,7 +1040,7 @@
 
                 <!-- Shutter Trigger Controls -->
                 <div class="mt-4 flex flex-col gap-2.5">
-                    <button type="button" id="btn-studio-shutter" class="btn-primary w-full h-11 text-sm font-medium gap-2 shadow-[2px_2px_0px_#000000]" onclick="triggerStudioShutter()">
+                    <button type="button" id="btn-studio-shutter" class="btn-primary w-full h-11 text-sm font-medium gap-2" onclick="triggerStudioShutter()">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
                             <circle cx="12" cy="12" r="3"></circle>
@@ -1079,7 +1079,7 @@
                 </div>
 
                 <!-- Dynamic Strip Wrapper -->
-                <div id="studio-rendered-strip" class="w-full max-w-[320px] bg-white border border-black shadow-[5px_5px_0px_#000000] p-4 flex flex-col transition-colors duration-200">
+                <div id="studio-rendered-strip" class="w-full max-w-[320px] bg-white border border-black p-4 flex flex-col transition-colors duration-200">
                     <!-- Frame Title Bar -->
                     <div id="rendered-strip-header" class="text-center pb-2 mb-2 border-b border-neutral-200">
                         <div id="rendered-strip-title" class="font-mono text-[10px] font-bold tracking-wider text-black">
@@ -1386,12 +1386,12 @@
             if (studioState.activeFrame === 'film') {
                 slotContent = `
                     <div class="w-full h-full bg-neutral-900 text-white flex items-center justify-between px-3 text-xs">
-                        <span class="font-mono text-[9px] text-[#3cd9b3]">MLG [${takeData.userPose}]</span>
+                        <span class="font-mono text-[9px] text-mint-teal">MLG [${takeData.userPose}]</span>
                         <div class="flex items-center gap-2">
                             <span class="text-sm">📸</span>
                             <span class="font-serif italic text-xs text-neutral-300">Take #${i}</span>
                         </div>
-                        <span class="font-mono text-[9px] text-[#3cd9b3]">BDG [${takeData.partnerPose}]</span>
+                        <span class="font-mono text-[9px] text-mint-teal">BDG [${takeData.partnerPose}]</span>
                     </div>
                 `;
             } else if (studioState.activeFrame === 'duo') {

@@ -1,0 +1,240 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\RoleSlug;
+use App\Models\Frame;
+use App\Models\Role;
+use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class CreatorFrameTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+    }
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $response = $this->get(route('creator.dashboard'));
+        $response->assertRedirect(route('login'));
+
+        $response = $this->get(route('creator.frames.index'));
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_regular_user_cannot_access_creator_portal(): void
+    {
+        $user = User::factory()->create([
+            'role_id' => Role::idOf(RoleSlug::User),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('creator.dashboard'));
+        $response->assertForbidden();
+
+        $response = $this->actingAs($user)->get(route('creator.frames.index'));
+        $response->assertForbidden();
+    }
+
+    public function test_creator_can_access_dashboard_and_frame_views(): void
+    {
+        $creator = User::factory()->creator()->create();
+
+        $response = $this->actingAs($creator)->get(route('creator.dashboard'));
+        $response->assertOk();
+        $response->assertSee('Studio Desain');
+
+        $response = $this->actingAs($creator)->get(route('creator.frames.index'));
+        $response->assertOk();
+        $response->assertSee('Koleksi Template');
+
+        $response = $this->actingAs($creator)->get(route('creator.frames.create'));
+        $response->assertOk();
+        $response->assertSee('Visual Frame');
+        $response->assertSee('Lokal Laptop User');
+        $response->assertSee('Simpan &amp; Publikasikan Frame', false);
+    }
+
+    public function test_creator_can_create_and_view_frame(): void
+    {
+        Storage::fake('public');
+
+        $creator = User::factory()->creator()->create();
+
+        $payload = [
+            'title' => 'Minimalist Anytype Frame',
+            'aspect_ratio' => '2:3',
+            'price_points' => 0,
+            'description' => 'A clean monochrome frame layout',
+            'overlay_image' => UploadedFile::fake()->image('frame.png', 800, 1200),
+            'layout_config' => json_encode([
+                'canvas' => ['width' => 800, 'height' => 1200, 'background_color' => '#ffffff'],
+                'slots' => [
+                    ['id' => 1, 'order' => 1, 'label' => 'Slot 1', 'x' => 50, 'y' => 100, 'width' => 700, 'height' => 450],
+                    ['id' => 2, 'order' => 2, 'label' => 'Slot 2', 'x' => 50, 'y' => 600, 'width' => 700, 'height' => 450],
+                ],
+            ]),
+        ];
+
+        $response = $this->actingAs($creator)->post(route('creator.frames.store'), $payload);
+        $frame = Frame::where('title', 'Minimalist Anytype Frame')->first();
+        $this->assertNotNull($frame);
+
+        $response->assertRedirect(route('creator.frames.show', $frame));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('frames', [
+            'title' => 'Minimalist Anytype Frame',
+            'creator_id' => $creator->id,
+            'slot_count' => 2,
+        ]);
+
+        $response = $this->actingAs($creator)->get(route('creator.frames.show', $frame));
+        $response->assertOk();
+        $response->assertSee('Minimalist Anytype Frame');
+    }
+
+    public function test_creator_can_edit_frame_and_configure_slot_rotation(): void
+    {
+        Storage::fake('public');
+
+        $creator = User::factory()->creator()->create();
+
+        $frame = Frame::create([
+            'creator_id' => $creator->id,
+            'title' => 'Original Frame',
+            'slug' => 'original-frame-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/test.png',
+            'preview_path' => 'frames/test.png',
+            'layout_config' => [
+                'canvas' => ['width' => 800, 'height' => 1200, 'background_color' => '#ffffff'],
+                'slots' => [
+                    ['id' => 1, 'order' => 1, 'label' => 'Slot 1', 'x' => 50, 'y' => 100, 'width' => 700, 'height' => 450, 'rotation' => 0],
+                ],
+            ],
+            'slot_count' => 1,
+            'price_points' => 0,
+            'is_active' => true,
+        ]);
+
+        // 1. Creator dapat mengakses formulir edit
+        $response = $this->actingAs($creator)->get(route('creator.frames.edit', $frame));
+        $response->assertOk();
+        $response->assertSee('Edit Desain Frame');
+        $response->assertSee('Konfigurasi Rotasi');
+        $response->assertSee('Lokal Laptop User');
+        $response->assertSee('Simpan &amp; Publikasikan Frame', false);
+
+        // 2. Creator memperbarui frame dengan slot dan rotasi baru
+        $updatePayload = [
+            'title' => 'Frame Miring Artsy Modern',
+            'aspect_ratio' => '2:3',
+            'price_points' => 10,
+            'description' => 'Frame estetik dengan sudut kemiringan rotasi dinamis',
+            'layout_config' => json_encode([
+                'canvas' => ['width' => 800, 'height' => 1200, 'background_color' => '#ffffff'],
+                'slots' => [
+                    ['id' => 1, 'order' => 1, 'label' => 'Slot Kiri Miring', 'x' => 60, 'y' => 110, 'width' => 680, 'height' => 450, 'rotation' => -15],
+                    ['id' => 2, 'order' => 2, 'label' => 'Slot Kanan Miring', 'x' => 60, 'y' => 620, 'width' => 680, 'height' => 450, 'rotation' => 15],
+                ],
+            ]),
+        ];
+
+        $response = $this->actingAs($creator)->put(route('creator.frames.update', $frame), $updatePayload);
+        $response->assertRedirect(route('creator.frames.show', $frame));
+        $response->assertSessionHas('success');
+
+        $frame->refresh();
+        $this->assertEquals('Frame Miring Artsy Modern', $frame->title);
+        $this->assertEquals(2, $frame->slot_count);
+        $this->assertEquals(-15, $frame->layout_config['slots'][0]['rotation']);
+        $this->assertEquals(15, $frame->layout_config['slots'][1]['rotation']);
+
+        // 3. Tampilan show menampilkan rotasi sudut
+        $response = $this->actingAs($creator)->get(route('creator.frames.show', $frame));
+        $response->assertOk();
+        $response->assertSee('Frame Miring Artsy Modern');
+        $response->assertSee('-15');
+        $response->assertSee('15');
+    }
+
+    public function test_creator_cannot_edit_another_creators_frame(): void
+    {
+        $creatorA = User::factory()->creator()->create();
+        $creatorB = User::factory()->creator()->create();
+
+        $frameA = Frame::create([
+            'creator_id' => $creatorA->id,
+            'title' => 'Frame Creator A',
+            'slug' => 'frame-creator-a-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/test.png',
+            'preview_path' => 'frames/test.png',
+            'layout_config' => ['slots' => []],
+            'slot_count' => 1,
+            'price_points' => 0,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($creatorB)->get(route('creator.frames.edit', $frameA));
+        $response->assertForbidden();
+
+        $response = $this->actingAs($creatorB)->put(route('creator.frames.update', $frameA), [
+            'title' => 'Hacked Frame',
+            'aspect_ratio' => '2:3',
+            'price_points' => 0,
+            'layout_config' => json_encode(['slots' => []]),
+        ]);
+        $response->assertForbidden();
+    }
+
+    public function test_superadmin_can_edit_any_frame(): void
+    {
+        $creator = User::factory()->creator()->create();
+        $admin = User::factory()->superadmin()->create();
+
+        $frame = Frame::create([
+            'creator_id' => $creator->id,
+            'title' => 'Creator Original Frame',
+            'slug' => 'creator-original-frame-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/test.png',
+            'preview_path' => 'frames/test.png',
+            'layout_config' => ['slots' => []],
+            'slot_count' => 1,
+            'price_points' => 0,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('creator.frames.edit', $frame));
+        $response->assertOk();
+
+        $response = $this->actingAs($admin)->put(route('creator.frames.update', $frame), [
+            'title' => 'Admin Updated Frame',
+            'aspect_ratio' => '2:3',
+            'price_points' => 0,
+            'layout_config' => json_encode([
+                'canvas' => ['width' => 800, 'height' => 1200],
+                'slots' => [
+                    ['id' => 1, 'order' => 1, 'label' => 'Slot 1', 'x' => 50, 'y' => 50, 'width' => 700, 'height' => 500, 'rotation' => 90],
+                ],
+            ]),
+        ]);
+        $response->assertRedirect(route('creator.frames.show', $frame));
+
+        $frame->refresh();
+        $this->assertEquals('Admin Updated Frame', $frame->title);
+        $this->assertEquals(90, $frame->layout_config['slots'][0]['rotation']);
+    }
+}

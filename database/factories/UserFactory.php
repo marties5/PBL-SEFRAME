@@ -28,6 +28,11 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role_id' => Role::idOf(RoleSlug::Creator)]);
     }
 
+    public function superadmin(): static
+    {
+        return $this->state(fn () => ['role_id' => Role::idOf(RoleSlug::Superadmin)]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn () => ['is_active' => false]);
