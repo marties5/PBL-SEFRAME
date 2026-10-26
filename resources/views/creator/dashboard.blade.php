@@ -3,71 +3,43 @@
 
 @section('content')
 <div class="space-y-10">
-    <!-- Header Banner (DESIGN.md: Serif-Sans Split & Asymmetric Breathing Room) -->
-    <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div class="max-w-2xl">
-                <div class="flex items-center gap-2 mb-3 flex-wrap">
-                    <span class="badge-mint">STUDIO KREATOR</span>
-                    <span class="font-mono text-xs text-neutral-500 uppercase tracking-wider">FRAME &amp; STICKER ENGINE</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl text-black tracking-tight mb-3">
-                    <span class="font-sans font-light">Studio Desain</span>
-                    <span class="font-serif italic font-normal ml-1">Bingkai Kanvas.</span>
-                </h1>
-                <p class="font-sans font-light text-neutral-600 text-sm sm:text-base leading-relaxed">
-                    Rancang dan terbitkan templat bingkai photobooth baru, atur koordinat slot foto secara presisi, dan pantau penggunaan desain oleh peserta bilik foto online.
-                </p>
-            </div>
-
-            <div class="flex items-center gap-3 w-full sm:w-auto flex-shrink-0">
-                <a href="{{ route('creator.frames.create') }}" class="btn-primary w-full sm:w-auto">
-                    <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>+ Rancang Frame Baru</span>
-                </a>
-            </div>
-        </div>
-    </div>
 
     <!-- 4 Key Creator Metrics (Flat Hairline Cards per DESIGN.md) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <x-stat-card 
             title="TEMPLAT DITERBITKAN"
-            value="8 Bingkai"
-            subtext="6 Publik aktif, 2 Draf pengujian"
-            badge="ONLINE"
+            :value="$totalFrames . ' Bingkai'"
+            :subtext="$activeFrames . ' Publik aktif, ' . $draftFrames . ' Draf pengujian'"
+            :badge="$totalFrames > 0 ? 'ONLINE' : 'OFFLINE'"
             badgeType="mint"
-            footer="STATUS: SEMUA AKTIF"
+            :footer="$draftFrames === 0 ? 'STATUS: SEMUA AKTIF' : 'STATUS: ' . $activeFrames . ' AKTIF, ' . $draftFrames . ' DRAF'"
         />
 
         <x-stat-card 
             title="TOTAL DIGUNAKAN"
-            value="3,490 Kali"
-            subtext="Digunakan dalam sesi photobooth"
-            badge="+320 MGG"
-            badgeType="mint"
-            footer="TREN: NAIK 18% BULAN INI"
+            value="0 Kali"
+            subtext="Sesi photobooth belum dimulai"
+            badge="BELUM AKTIF"
+            badgeType="mono"
+            footer="AKTIF SETELAH SESI PERTAMA"
         />
 
         <x-stat-card 
             title="ROYALTI &amp; TIP"
-            value="Rp 840.000"
-            subtext="Dari pembelian paket &amp; poin premium"
-            badge="SIAP TARIK"
+            value="Rp 0"
+            subtext="Fitur pemakaian &amp; royalti segera hadir"
+            badge="SEGERA HADIR"
             badgeType="mono"
-            footer="DAPAT DITARIK: RP 520.000"
+            footer="PAYOUT: BELUM TERSEDIA"
         />
 
         <x-stat-card 
             title="RATING TEMPLAT"
-            value="4.9 / 5.0"
-            subtext="Dari 420 ulasan pengguna studio"
-            badge="TOP TIER"
-            badgeType="mint"
-            footer="PRESTASI: KREATOR UTAMA"
+            value="— / 5.0"
+            subtext="Belum ada ulasan pengguna"
+            badge="MENUNGGU"
+            badgeType="mono"
+            footer="REVIEW: BELUM ADA ULASAN"
         />
     </div>
 
@@ -76,188 +48,131 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-5 border-b border-black">
             <div>
                 <h2 class="font-sans font-medium text-xl sm:text-2xl text-black tracking-tight">Katalog Templat Karyamu</h2>
-                <p class="text-xs sm:text-sm text-neutral-500 font-light mt-1">Kelola susunan layout, slot foto, stiker, dan skema warna bingkai aktif</p>
+                <p class="text-xs sm:text-sm text-neutral-500 font-light mt-1">Daftar desain frame yang telah Anda unggah, dilengkapi ringkasan rasio, slot, dan aksi pengujian</p>
             </div>
-            <a href="{{ route('creator.frames.index') }}" class="btn-secondary btn-sm flex-shrink-0">
-                Lihat Semua Frame &rarr;
-            </a>
+            <div class="flex items-center gap-3">
+                <x-button size="sm" class="flex-shrink-0" href="{{ route('creator.frames.create') }}">
+                    + Buat Frame Baru
+                </x-button>
+                <x-button variant="secondary" size="sm" class="flex-shrink-0" href="{{ route('creator.frames.index') }}">
+                    Lihat Semua Frame ({{ $totalFrames }}) &rarr;
+                </x-button>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Frame Card 1: Duo Split LDR -->
-            <div class="border border-black bg-white rounded-none flex flex-col justify-between overflow-hidden transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <!-- Visual Mockup Canvas -->
-                    <div class="relative bg-neutral-100 p-6 border-b border-black flex items-center justify-center min-h-[220px] overflow-hidden" style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;">
-                        <!-- Frame Graphic Container -->
-                        <div class="w-36 bg-white border border-black p-2 flex flex-col gap-2">
-                            <div class="h-16 bg-neutral-100 border border-black flex flex-col items-center justify-center text-[9px] font-mono text-neutral-600 font-semibold">
-                                <span>SLOT 1</span>
-                                <span class="text-[7px] text-neutral-400">PARTISIPAN 1</span>
+            @forelse ($frames as $frame)
+                <div class="border border-black bg-white rounded-none flex flex-col justify-between overflow-hidden transition-colors hover:bg-neutral-50/50">
+                    <div>
+                        <!-- Visual Mockup Canvas with Compositor (Bingkai Foto di atas Foto Frame) -->
+                        <div class="relative bg-neutral-100 p-6 border-b border-black flex items-center justify-center min-h-[240px] max-h-[280px] overflow-hidden" style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;">
+                            <!-- Kanvas Live Mockup: Foto di bawah, Bingkai di atas -->
+                            <canvas 
+                                id="frameCanvas-{{ $frame->id }}" 
+                                class="dash-frame-canvas max-h-[200px] w-auto border border-black bg-white shadow-sm select-none"
+                                data-id="{{ $frame->id }}"
+                                data-overlay="{{ $frame->overlay_url }}"
+                                data-width="{{ $frame->layout_config['canvas']['width'] ?? 800 }}"
+                                data-height="{{ $frame->layout_config['canvas']['height'] ?? 1200 }}"
+                                data-slots="{{ json_encode($frame->layout_config['slots'] ?? []) }}"
+                            ></canvas>
+
+                            <img 
+                                id="fallbackImg-{{ $frame->id }}"
+                                src="{{ $frame->overlay_url }}" 
+                                alt="{{ $frame->title }}" 
+                                class="max-h-[200px] w-auto object-contain border border-black bg-white shadow-none hidden"
+                                onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                            />
+
+                            <!-- Top Badges -->
+                            <div class="absolute top-3 left-3 flex flex-col gap-1">
+                                <x-badge class="bg-white text-[10px]">{{ $frame->slot_count }} SLOT FOTO</x-badge>
+                                <x-badge class="bg-white text-[10px]">RASIO {{ $frame->aspect_ratio }}</x-badge>
                             </div>
-                            <div class="h-16 bg-neutral-100 border border-black flex flex-col items-center justify-center text-[9px] font-mono text-neutral-600 font-semibold">
-                                <span>SLOT 2</span>
-                                <span class="text-[7px] text-neutral-400">PARTISIPAN 2</span>
+                            <div class="absolute top-3 right-3">
+                                @if ($frame->is_active)
+                                    <x-badge variant="mint">PUBLIK</x-badge>
+                                @else
+                                    <x-badge class="bg-neutral-200 text-neutral-700">DRAF</x-badge>
+                                @endif
                             </div>
-                            <div class="text-[8px] font-mono text-center tracking-widest uppercase font-bold text-black border-t border-black pt-1">
-                                SEFRAME &bull; LDR
+
+                            <div class="absolute bottom-2 right-2">
+                                <span class="bg-black text-white text-[9px] font-mono font-bold px-2 py-0.5 shadow-[1px_1px_0px_#ffffff]">
+                                    BINGKAI DI ATAS FOTO
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Top Badges -->
-                        <div class="absolute top-3 left-3">
-                            <span class="badge-mono bg-white text-[10px]">2 SLOT FOTO</span>
-                        </div>
-                        <div class="absolute top-3 right-3">
-                            <span class="badge-mint">PUBLIK</span>
+                        <!-- Card Body -->
+                        <div class="p-6">
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <h3 class="font-medium text-base text-black font-sans line-clamp-1" title="{{ $frame->title }}">
+                                    {{ $frame->title }}
+                                </h3>
+                                @if ($frame->isFree())
+                                    <x-badge variant="mint" class="text-[9px] flex-shrink-0">GRATIS</x-badge>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono uppercase border border-amber-400 bg-amber-50 text-amber-800 font-semibold flex-shrink-0">
+                                        {{ $frame->price_points }} POIN
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="text-xs text-neutral-500 font-sans font-light line-clamp-2 mb-4 leading-relaxed">
+                                {{ $frame->description ?: 'Frame photobooth dengan ' . $frame->slot_count . ' slot penempatan foto WebRTC.' }}
+                            </p>
+                            <div class="flex items-center justify-between text-xs font-mono text-neutral-500 pt-3 border-t border-neutral-100">
+                                <span class="text-black font-semibold">
+                                    {{ $frame->layout_config['canvas']['width'] ?? 800 }} &times; {{ $frame->layout_config['canvas']['height'] ?? 1200 }} px
+                                </span>
+                                <span class="text-teal-700 font-semibold">&starf; 4.9 (Siap Pakai)</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Card Body -->
-                    <div class="p-6">
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <h3 class="font-medium text-base text-black font-sans">Duo Split (LDR Edition)</h3>
-                            <span class="badge-mono text-[9px]">2:3</span>
-                        </div>
-                        <p class="text-xs text-neutral-500 font-sans font-light line-clamp-2 mb-4 leading-relaxed">
-                            Format split atas-bawah khusus pasangan LDR atau sahabat jarak jauh dengan rasio portrait 2:3.
-                        </p>
-                        <div class="flex items-center gap-3 text-xs font-mono text-neutral-500">
-                            <span class="text-black font-semibold">1,840 kali</span>
-                            <span>&bull;</span>
-                            <span class="text-teal-700 font-semibold">&starf; 4.9 (240 review)</span>
-                        </div>
+                    <!-- Card Footer Actions -->
+                    <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50/50 flex items-center justify-between gap-2">
+                        <x-button size="sm" class="flex-1 text-center justify-center gap-1.5" href="{{ route('creator.frames.show', $frame) }}" title="Uji Coba Live Compositing">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <span>Uji Coba</span>
+                        </x-button>
+                        <x-button variant="secondary" size="sm" class="flex-1 text-center justify-center gap-1.5" href="{{ route('creator.frames.edit', $frame) }}" title="Ubah Nama, Slot, dan Desain">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            <span>Edit Frame</span>
+                        </x-button>
                     </div>
                 </div>
-
-                <!-- Card Footer Actions -->
-                <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50/50 flex items-center justify-between gap-2">
-                    <a href="{{ route('creator.frames.index') }}" class="btn-secondary btn-sm flex-1 text-center">
-                        Lihat Detail
-                    </a>
-                    <a href="{{ route('creator.frames.create') }}" class="btn-primary btn-sm flex-1 text-center">
-                        Kloning Frame
-                    </a>
-                </div>
-            </div>
-
-            <!-- Frame Card 2: Kodak 400 Reel -->
-            <div class="border border-black bg-white rounded-none flex flex-col justify-between overflow-hidden transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <!-- Visual Mockup Canvas -->
-                    <div class="relative bg-neutral-900 p-6 border-b border-black flex items-center justify-center min-h-[220px] overflow-hidden">
-                        <!-- Film Reel Graphic -->
-                        <div class="w-36 bg-black border border-neutral-700 p-1.5 flex flex-col gap-1.5">
-                            <div class="flex justify-between items-center px-1 text-[7px] font-mono text-amber-400">
-                                <span>KODAK 400</span>
-                                <span>ISO 400</span>
-                            </div>
-                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-center text-[9px] font-mono text-neutral-400">
-                                <span>[REEL #01]</span>
-                            </div>
-                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-center text-[9px] font-mono text-neutral-400">
-                                <span>[REEL #02]</span>
-                            </div>
-                        </div>
-
-                        <!-- Badges -->
-                        <div class="absolute top-3 left-3">
-                            <span class="badge-mono bg-white text-[10px]">3 SLOT STRIP</span>
-                        </div>
-                        <div class="absolute top-3 right-3">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-amber-400 bg-amber-50 text-amber-800 font-semibold">
-                                PREMIUM
-                            </span>
-                        </div>
+            @empty
+                <div class="col-span-full border border-black bg-white p-12 text-center flex flex-col items-center justify-center">
+                    <div class="w-14 h-14 rounded-full border border-black bg-neutral-50 flex items-center justify-center mb-4">
+                        <svg class="w-7 h-7 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
                     </div>
-
-                    <!-- Card Body -->
-                    <div class="p-6">
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <h3 class="font-medium text-base text-black font-sans">Kodak 400 Film Reel</h3>
-                            <span class="badge-mono text-[9px]">1:3</span>
-                        </div>
-                        <p class="text-xs text-neutral-500 font-sans font-light line-clamp-2 mb-4 leading-relaxed">
-                            Estetika strip film analog 35mm hitam klasik dengan perforasi dan penomoran frame reel vintage.
-                        </p>
-                        <div class="flex items-center gap-3 text-xs font-mono text-neutral-500">
-                            <span class="text-black font-semibold">980 kali</span>
-                            <span>&bull;</span>
-                            <span class="text-teal-700 font-semibold">&starf; 5.0 (130 review)</span>
-                        </div>
-                    </div>
+                    <h3 class="font-medium text-lg text-black mb-1">Belum Ada Desain Frame Terdaftar</h3>
+                    <p class="text-xs sm:text-sm text-neutral-500 font-light max-w-md mb-6 leading-relaxed">
+                        Anda belum memiliki desain frame. Mulai rancang templat frame pertama Anda dan atur koordinat slot foto secara visual.
+                    </p>
+                    <x-button href="{{ route('creator.frames.create') }}">
+                        + Rancang Frame Pertama
+                    </x-button>
                 </div>
-
-                <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50/50 flex items-center justify-between gap-2">
-                    <a href="{{ route('creator.frames.index') }}" class="btn-secondary btn-sm flex-1 text-center">
-                        Lihat Detail
-                    </a>
-                    <a href="{{ route('creator.frames.create') }}" class="btn-primary btn-sm flex-1 text-center">
-                        Kloning Frame
-                    </a>
-                </div>
-            </div>
-
-            <!-- Frame Card 3: Pastel Dots Romance -->
-            <div class="border border-black bg-white rounded-none flex flex-col justify-between overflow-hidden transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <!-- Visual Mockup Canvas -->
-                    <div class="relative bg-amber-50/60 p-6 border-b border-black flex items-center justify-center min-h-[220px] overflow-hidden" style="background-image: radial-gradient(#f59e0b 1px, transparent 1px); background-size: 16px 16px;">
-                        <!-- Frame Graphic Container -->
-                        <div class="w-36 bg-[#ffedbe] border border-black p-2 flex flex-col gap-2">
-                            <div class="h-16 bg-white border border-black flex items-center justify-center text-[9px] font-serif italic text-neutral-700">
-                                <span>Polaroid Slot 1</span>
-                            </div>
-                            <div class="h-16 bg-white border border-black flex items-center justify-center text-[9px] font-serif italic text-neutral-700">
-                                <span>Polaroid Slot 2</span>
-                            </div>
-                            <div class="text-[8px] font-mono text-center tracking-wide text-black border-t border-black pt-1">
-                                &hearts; SWEET MEMORIES
-                            </div>
-                        </div>
-
-                        <!-- Badges -->
-                        <div class="absolute top-3 left-3">
-                            <span class="badge-mono bg-white text-[10px]">2 SLOT FOTO</span>
-                        </div>
-                        <div class="absolute top-3 right-3">
-                            <span class="badge-mint">PUBLIK</span>
-                        </div>
-                    </div>
-
-                    <!-- Card Body -->
-                    <div class="p-6">
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <h3 class="font-medium text-base text-black font-sans">Pastel Dots Romance</h3>
-                            <span class="badge-mono text-[9px]">2:3</span>
-                        </div>
-                        <p class="text-xs text-neutral-500 font-sans font-light line-clamp-2 mb-4 leading-relaxed">
-                            Nuansa pastel lembut bernuansa hangat dengan aksen polkadot ceria dan tipografi elegan.
-                        </p>
-                        <div class="flex items-center gap-3 text-xs font-mono text-neutral-500">
-                            <span class="text-black font-semibold">670 kali</span>
-                            <span>&bull;</span>
-                            <span class="text-teal-700 font-semibold">&starf; 4.8 (85 review)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50/50 flex items-center justify-between gap-2">
-                    <a href="{{ route('creator.frames.index') }}" class="btn-secondary btn-sm flex-1 text-center">
-                        Lihat Detail
-                    </a>
-                    <a href="{{ route('creator.frames.create') }}" class="btn-primary btn-sm flex-1 text-center">
-                        Kloning Frame
-                    </a>
-                </div>
-            </div>
+            @endforelse
         </div>
     </div>
 
     <!-- Section: Panduan Spesifikasi Desain Frame (DESIGN.md: 40px top / 32px sides / 62px bottom) -->
     <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
         <div class="mb-8 pb-5 border-b border-black">
-            <span class="badge-mono mb-2">SPESIFIKASI &amp; STANDAR TEKNIS</span>
+            <x-badge class="mb-2">SPESIFIKASI &amp; STANDAR TEKNIS</x-badge>
             <h2 class="font-sans font-medium text-xl sm:text-2xl text-black tracking-tight mt-1">
                 Panduan Pembuatan Templat Frame Kanvas SEFRAME
             </h2>
@@ -317,4 +232,126 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        function createSamplePhoto(label, bgColor, textColor) {
+            const c = document.createElement('canvas');
+            c.width = 600;
+            c.height = 400;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, 600, 400);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(4, 4, 592, 392);
+
+            ctx.fillStyle = textColor;
+            ctx.beginPath();
+            ctx.arc(300, 160, 55, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(300, 310, 110, 80, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(150, 335, 300, 36);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, 300, 353);
+
+            return c;
+        }
+
+        const samplePhotos = [
+            createSamplePhoto("FOTO SLOT 1", "#e0f2fe", "#0284c7"),
+            createSamplePhoto("FOTO SLOT 2", "#fef3c7", "#d97706"),
+            createSamplePhoto("FOTO SLOT 3", "#f3e8ff", "#9333ea"),
+            createSamplePhoto("FOTO SLOT 4", "#dcfce7", "#16a34a"),
+        ];
+
+        function drawImageCover(ctx, img, dx, dy, dWidth, dHeight) {
+            const imgWidth = img.naturalWidth || img.width;
+            const imgHeight = img.naturalHeight || img.height;
+            const imgRatio = imgWidth / imgHeight;
+            const targetRatio = dWidth / dHeight;
+
+            let sX = 0, sY = 0, sWidth = imgWidth, sHeight = imgHeight;
+            if (imgRatio > targetRatio) {
+                sWidth = imgHeight * targetRatio;
+                sX = (imgWidth - sWidth) / 2;
+            } else {
+                sHeight = imgWidth / targetRatio;
+                sY = (imgHeight - sHeight) / 2;
+            }
+
+            ctx.drawImage(img, sX, sY, sWidth, sHeight, dx, dy, dWidth, dHeight);
+        }
+
+        const canvasList = document.querySelectorAll('.dash-frame-canvas');
+        canvasList.forEach(canvas => {
+            const frameId = canvas.getAttribute('data-id');
+            const fallbackImg = document.getElementById('fallbackImg-' + frameId);
+            const overlayUrl = canvas.getAttribute('data-overlay');
+            const cWidth = parseInt(canvas.getAttribute('data-width'), 10) || 800;
+            const cHeight = parseInt(canvas.getAttribute('data-height'), 10) || 1200;
+            let slots = [];
+            try {
+                slots = JSON.parse(canvas.getAttribute('data-slots') || '[]');
+            } catch(e) {
+                slots = [];
+            }
+
+            const ctx = canvas.getContext('2d');
+            canvas.width = cWidth;
+            canvas.height = cHeight;
+
+            // 1. Dasar Canvas Putih
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, cWidth, cHeight);
+
+            // 2. Lapisan Bawah: Foto-Foto Slot Terpasang
+            const activeSlots = slots.length > 0 ? slots : [
+                { x: 50, y: 100, width: cWidth - 100, height: (cHeight / 2) - 150 },
+                { x: 50, y: (cHeight / 2) + 50, width: cWidth - 100, height: (cHeight / 2) - 150 },
+            ];
+
+            activeSlots.forEach((slot, idx) => {
+                const sample = samplePhotos[idx % samplePhotos.length];
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(slot.x, slot.y, slot.width, slot.height);
+                ctx.clip();
+
+                const centerX = slot.x + (slot.width / 2);
+                const centerY = slot.y + (slot.height / 2);
+                ctx.translate(centerX, centerY);
+                if (slot.rotation) {
+                    ctx.rotate((slot.rotation * Math.PI) / 180);
+                }
+                drawImageCover(ctx, sample, -slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                ctx.restore();
+            });
+
+            // 3. Lapisan Atas: BINGKAI FOTO DIGAMBAR DI ATAS FOTO FRAME
+            const overlayImg = new Image();
+            overlayImg.crossOrigin = 'anonymous';
+            overlayImg.onload = () => {
+                ctx.drawImage(overlayImg, 0, 0, cWidth, cHeight);
+            };
+            overlayImg.onerror = () => {
+                if (fallbackImg) {
+                    canvas.classList.add('hidden');
+                    fallbackImg.classList.remove('hidden');
+                }
+            };
+            overlayImg.src = overlayUrl;
+        });
+    });
+</script>
 @endsection

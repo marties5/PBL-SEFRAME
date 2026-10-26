@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // 2. Evaluasi Gate secara dinamis berdasarkan database permissions
-        Gate::after(function (User $user, string $ability, ?bool $result) {
+        Gate::after(function (User $user, string $ability, mixed $result) {
             if ($result !== null) {
                 return $result;
             }

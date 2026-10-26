@@ -78,6 +78,14 @@ class Frame extends Model
     }
 
     /**
+     * Scope: Frame yang boleh dikelola user (superadmin: semua, selain itu: miliknya sendiri).
+     */
+    public function scopeManagedBy(Builder $query, User $user): Builder
+    {
+        return $query->when(! $user->hasRole('superadmin'), fn (Builder $q) => $q->where('creator_id', $user->id));
+    }
+
+    /**
      * Scope: Hanya frame gratis.
      */
     public function scopeFree(Builder $query): Builder

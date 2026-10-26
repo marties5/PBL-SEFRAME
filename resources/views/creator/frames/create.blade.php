@@ -3,29 +3,6 @@
 
 @section('content')
 <div class="space-y-10">
-    <!-- Breadcrumb & Header (DESIGN.md: Serif-Sans Split) -->
-    <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
-        <div class="flex items-center gap-2 mb-3">
-            <a href="{{ route('creator.frames.index') }}" class="text-xs font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5">
-                &larr; Kembali ke Katalog Frame
-            </a>
-        </div>
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div>
-                <div class="flex items-center gap-2 mb-2 flex-wrap">
-                    <span class="badge-mint">SLOT EDITOR</span>
-                    <span class="font-mono text-xs text-neutral-500 uppercase tracking-wider">CANVAS COORDINATES</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl text-black tracking-tight">
-                    <span class="font-sans font-light">Visual Frame &amp;</span>
-                    <span class="font-serif italic font-normal ml-1">Slot Coordinate Editor.</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-neutral-500 font-light mt-2 max-w-2xl leading-relaxed">
-                    Unggah desain PNG transparan, lalu tentukan posisi &amp; ukuran slot foto secara visual dengan menggeser kotak di atas kanvas interaktif.
-                </p>
-            </div>
-        </div>
-    </div>
 
     @if ($errors->any())
         <x-alert type="error" class="mb-0">
@@ -38,6 +15,48 @@
         </x-alert>
     @endif
 
+    <!-- Navigation & Action Toolbar Bar -->
+    <div class="border border-black bg-white p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex items-center gap-3 flex-wrap text-xs">
+            <a href="{{ route('creator.frames.index') }}" class="font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5 mr-1">
+                &larr; Katalog Frame
+            </a>
+            <x-badge variant="mint">SLOT EDITOR</x-badge>
+            <span class="font-sans font-medium text-black text-sm">Visual Frame &amp; Slot Editor</span>
+            <x-info-popover title="Visual Slot Editor">
+                Unggah desain bingkai transparan (.PNG / .SVG), lalu posisikan kotak slot foto secara visual dengan menggeser atau mengubah ukurannya langsung di atas kanvas.
+            </x-info-popover>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-end flex-wrap text-xs">
+            <div class="flex items-center gap-2">
+                <span id="localStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="font-mono text-[11px] text-neutral-600">
+                    Penyimpanan: <strong class="text-black font-semibold">Lokal Laptop User</strong>
+                </span>
+                <x-info-popover title="Penyimpanan Lokal">
+                    Perubahan koordinat slot disimpan otomatis di memori browser lokal laptop Anda (tanpa query realtime ke database). Data akan disimpan permanen ke database saat Anda menekan tombol "Simpan &amp; Publikasikan Frame".
+                </x-info-popover>
+            </div>
+            <span class="text-neutral-300">&bull;</span>
+            <x-badge class="bg-white text-[10px]" id="localSaveTime">Siap</x-badge>
+            <x-button variant="secondary" size="sm" type="button" onclick="clearLocalStorageDraft(true)" class="text-[11px] h-8 px-2.5" title="Reset draft lokal dan kembali ke awal">
+                Reset Draft
+            </x-button>
+        </div>
+    </div>
+
+    <!-- Alert Pemulihan Draft Lokal (Muncul otomatis jika ada data tersimpan di browser) -->
+    <div id="localDraftAlert" class="hidden p-3.5 border border-black bg-[#cdffea]/60 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            <span>Draft posisi terakhir dipulihkan dari memori browser laptop Anda (<span id="draftTimestamp" class="font-mono font-bold"></span>).</span>
+        </div>
+        <x-button variant="secondary" size="sm" class="text-[10px] h-7 px-2.5" type="button" onclick="clearLocalStorageDraft(true)">
+            Reset Awal
+        </x-button>
+    </div>
+
     <form method="POST" action="{{ route('creator.frames.store') }}" enctype="multipart/form-data" id="frameEditorForm">
         @csrf
 
@@ -49,121 +68,81 @@
                         <div class="flex items-center gap-3">
                             <h2 class="font-medium text-black text-base font-sans tracking-tight">Kanvas Penentu Lokasi Foto &amp; Rotasi</h2>
                             <span id="canvasDimensionBadge" class="font-mono text-xs text-neutral-500 uppercase">800 &times; 1200 PX</span>
+                            <x-info-popover title="Kanvas Koordinat">
+                                Ukuran kanvas virtual dalam piksel. Geser dan atur ukuran kotak slot agar pas dengan jendela foto pada desain frame Anda.
+                            </x-info-popover>
                         </div>
 
                         <!-- Tombol Rotasi Orientasi Kanvas -->
-                        <button type="button" onclick="rotateCanvasOrientation()" class="btn-secondary btn-sm text-[11px] gap-1.5" title="Putar orientasi kanvas 90 derajat antara Portrait dan Landscape">
+                        <x-button variant="secondary" size="sm" class="text-[11px] gap-1.5" type="button" onclick="rotateCanvasOrientation()" title="Putar orientasi kanvas 90 derajat antara Portrait dan Landscape">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
                             </svg>
-                            <span>Putar Orientasi Kanvas 90&deg;</span>
-                        </button>
+                            <span>Putar Kanvas 90&deg;</span>
+                        </x-button>
                     </div>
 
                     <div class="p-6">
-                        <!-- Banner Pemulihan Draft Lokal (Muncul otomatis jika ada data perpindahan lokasi tersimpan di laptop) -->
-                        <div id="localDraftAlert" class="hidden mb-6 p-4 border border-black bg-[#cdffea]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <div class="flex items-start gap-2.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 mt-1 flex-shrink-0 animate-pulse"></span>
-                                <div>
-                                    <p class="font-mono text-xs font-bold uppercase tracking-wider text-black">
-                                        Draft Posisi Frame Terdeteksi di Laptop Anda
-                                    </p>
-                                    <p class="text-xs text-neutral-700 font-light mt-0.5">
-                                        Perpindahan lokasi terakhir dipulihkan dari memori laptop Anda (<span id="draftTimestamp" class="font-mono font-medium"></span>). Data ini <strong>belum tersimpan di database</strong> sampai Anda menekan <em>"Simpan &amp; Publikasikan Frame"</em>.
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 flex-shrink-0">
-                                <button type="button" onclick="clearLocalStorageDraft(true)" class="btn-secondary btn-sm text-[11px] h-8 px-3">
-                                    Reset ke Konfigurasi Awal
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Bar Status Penyimpanan Lokal Laptop (Real-Time Local Only Tanpa Realtime ke DB) -->
-                        <div class="mb-6 p-3.5 bg-neutral-50 border border-black flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <span id="localStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
-                                <div>
-                                    <span class="font-mono font-semibold uppercase text-black text-[11px]">
-                                        Mode Penyimpanan: <span class="text-emerald-700">Lokal Laptop User</span>
-                                    </span>
-                                    <span class="text-neutral-400 mx-1.5">&bull;</span>
-                                    <span id="localStatusText" class="text-neutral-600 font-light text-[11px]">
-                                        Perpindahan lokasi otomatis disimpan di memori laptop lokal (tanpa query realtime ke DB).
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-3 font-mono text-[11px] text-neutral-500 flex-shrink-0">
-                                <span id="localSaveTime" class="badge-mono bg-white text-[10px]">Siap</span>
-                                <button type="button" onclick="clearLocalStorageDraft(true)" class="text-[10px] text-rose-600 hover:text-rose-800 underline uppercase" title="Hapus draft lokal dan kembali ke awal">
-                                    Reset Draft
-                                </button>
-                            </div>
-                        </div>
-
                         <!-- Toolbar Cepat: Preset Slot -->
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-neutral-200">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-neutral-200">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-[11px] font-mono text-neutral-500 uppercase font-semibold mr-1">Preset:</span>
-                                <button type="button" onclick="applyPreset('duo')" class="btn-secondary btn-sm text-[11px]">
+                                <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('duo')">
                                     2 Slot Duo
-                                </button>
-                                <button type="button" onclick="applyPreset('strip3')" class="btn-secondary btn-sm text-[11px]">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('strip3')">
                                     3 Slot Strip
-                                </button>
-                                <button type="button" onclick="applyPreset('tiltedArtsy')" class="btn-secondary btn-sm text-[11px] bg-emerald-50 text-teal-800">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px] bg-emerald-50 text-teal-800" type="button" onclick="applyPreset('tiltedArtsy')">
                                     &circlearrowright; Duo Miring Artsy (-6&deg;/+6&deg;)
-                                </button>
-                                <button type="button" onclick="applyPreset('polaroidTilt')" class="btn-secondary btn-sm text-[11px]">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('polaroidTilt')">
                                     Polaroid Miring (-5&deg;)
-                                </button>
-                                <button type="button" onclick="applyPreset('grid4')" class="btn-secondary btn-sm text-[11px]">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('grid4')">
                                     4 Slot (2x2)
-                                </button>
+                                </x-button>
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <button type="button" onclick="addNewSlot()" class="btn-primary btn-sm gap-1.5">
+                                <x-button size="sm" class="gap-1.5" type="button" onclick="addNewSlot()">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <line x1="12" y1="5" x2="12" y2="19"></line>
                                         <line x1="5" y1="12" x2="19" y2="12"></line>
                                     </svg>
-                                    <span>+ Tambah Slot Bingkai</span>
-                                </button>
+                                    <span>+ Tambah Slot</span>
+                                </x-button>
                             </div>
                         </div>
 
                         <!-- Panel Inspektur Rotasi Slot Aktif -->
-                        <div id="activeSlotInspector" class="mb-5 p-4 bg-neutral-50 border border-black flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                                    <span id="inspectorSlotTitle" class="font-mono text-xs uppercase font-bold text-black">PILIH SLOT DI KANVAS</span>
-                                </div>
-                                <span class="text-[11px] text-neutral-500 font-light mt-0.5 block">
-                                    Klik salah satu kotak slot di kanvas untuk mengatur sudut rotasi dan dimensi secara langsung.
-                                </span>
+                        <div id="activeSlotInspector" class="mb-5 p-3.5 bg-neutral-50 border border-black flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                                <span id="inspectorSlotTitle" class="font-mono text-xs uppercase font-bold text-black">PILIH SLOT DI KANVAS</span>
+                                <x-info-popover title="Sudut Rotasi Slot">
+                                    Klik salah satu kotak slot pada kanvas di bawah, lalu klik tombol rotasi derajat di samping untuk memiringkan slot foto.
+                                </x-info-popover>
                             </div>
 
                             <!-- Kontrol Sudut Rotasi Cepat -->
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <button type="button" onclick="stepActiveSlotRotation(-15)" class="btn-secondary btn-sm text-[11px] px-2.5" title="Putar ke kiri 15 derajat">
-                                    &larr; -15&deg;
-                                </button>
-                                <button type="button" onclick="stepActiveSlotRotation(15)" class="btn-secondary btn-sm text-[11px] px-2.5" title="Putar ke kanan 15 derajat">
-                                    +15&deg; &rarr;
-                                </button>
-                                <button type="button" onclick="stepActiveSlotRotation(-90)" class="btn-secondary btn-sm text-[11px] px-2.5" title="Putar -90 derajat">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-mono text-[10px] text-neutral-500 uppercase mr-1">Rotasi:</span>
+                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(-15)" title="Putar ke kiri 15 derajat">
+                                    -15&deg;
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(15)" title="Putar ke kanan 15 derajat">
+                                    +15&deg;
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(-90)" title="Putar -90 derajat">
                                     -90&deg;
-                                </button>
-                                <button type="button" onclick="stepActiveSlotRotation(90)" class="btn-secondary btn-sm text-[11px] px-2.5" title="Putar +90 derajat">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(90)" title="Putar +90 derajat">
                                     +90&deg;
-                                </button>
-                                <button type="button" onclick="setActiveSlotRotation(0)" class="btn-secondary btn-sm text-[11px] px-2.5" title="Tegakkan slot (0 derajat)">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="setActiveSlotRotation(0)" title="Tegakkan slot (0 derajat)">
                                     0&deg; Tegak
-                                </button>
+                                </x-button>
                             </div>
                         </div>
 
@@ -178,22 +157,22 @@
                                 <!-- Layer 0: Background Transparan Grid Pattern -->
                                 <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 16px 16px;"></div>
 
-                                <!-- Layer 1: Slot Rectangles (Interactive Drag, Resize, & Rotate) -->
-                                <div id="slotsLayer" class="absolute inset-0"></div>
-
-                                <!-- Layer 2: Overlay Image Preview -->
+                                <!-- Layer 1: Frame Image Preview (Z-Index dasar di bawah slot) -->
                                 <img 
                                     id="previewFrameImg" 
                                     src="{{ asset('storage/frames/seframe-duo-strip.png') }}" 
                                     alt="Frame Preview" 
-                                    class="absolute inset-0 w-full h-full object-contain pointer-events-none z-20"
+                                    class="absolute inset-0 w-full h-full object-contain pointer-events-none z-0"
                                 />
+
+                                <!-- Layer 2: Slot Rectangles (Interactive Drag, Resize, & Rotate di atas gambar frame) -->
+                                <div id="slotsLayer" class="absolute inset-0 z-10"></div>
 
                                 <!-- Watermark Helper Indicator -->
                                 <div class="absolute bottom-3 right-3 z-30 pointer-events-none">
-                                    <span id="canvasScaleBadge" class="badge-mono bg-white text-[9px] px-2 py-0.5">
+                                    <x-badge class="bg-white text-[9px] px-2 py-0.5" id="canvasScaleBadge">
                                         KANVAS: 800 &times; 1200 px
-                                    </span>
+                                    </x-badge>
                                 </div>
                             </div>
                         </div>
@@ -241,17 +220,27 @@
             <!-- Kolom Kanan: Informasi & Upload Asset (5 Kolom) -->
             <div class="lg:col-span-5 flex flex-col gap-8">
                 <div class="border border-black bg-white rounded-none">
-                    <div class="px-6 py-4 border-b border-black">
-                        <h2 class="font-medium text-black text-base font-sans tracking-tight">Upload File &amp; Properti Frame</h2>
+                    <div class="px-6 py-4 border-b border-black flex items-center justify-between">
+                        <h2 class="font-medium text-black text-base font-sans tracking-tight">Properti &amp; Berkas Frame</h2>
+                        <x-info-popover title="Panduan Berkas Frame">
+                            <ul class="list-disc list-inside space-y-1 text-[11px] leading-relaxed">
+                                <li>Pastikan slot foto sedikit lebih besar dari lubang frame agar tidak meninggalkan celah putih.</li>
+                                <li>Slot foto akan dirender di lapisan bawah, tertutup oleh bingkai di lapisan atas.</li>
+                                <li>Format file yang didukung: PNG transparan atau SVG (Maks 10MB).</li>
+                            </ul>
+                        </x-info-popover>
                     </div>
 
-                    <div class="p-6 space-y-6">
+                    <div class="p-6 space-y-5">
                         <!-- Upload Image Input -->
                         <div class="form-group mb-0">
-                            <label class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-2">
-                                File Frame Transparan (PNG / SVG) <span class="text-rose-600">*</span>
-                            </label>
-                            <div class="border border-black border-dashed rounded-[16px] p-6 text-center bg-neutral-50 hover:bg-neutral-100 transition cursor-pointer relative group">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
+                                    File Frame Transparan <span class="text-rose-600">*</span>
+                                </label>
+                                <span class="text-[10px] text-neutral-500 font-mono">PNG / SVG (Maks 10MB)</span>
+                            </div>
+                            <div class="border border-black border-dashed rounded-[16px] p-5 text-center bg-neutral-50 hover:bg-neutral-100 transition cursor-pointer relative group">
                                 <input 
                                     type="file" 
                                     name="overlay_image" 
@@ -259,11 +248,11 @@
                                     accept="image/png,image/svg+xml"
                                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                     onchange="handleImageUpload(event)"
-                                    required
+                                    required 
                                 />
                                 <div class="flex flex-col items-center pointer-events-none">
-                                    <div class="w-10 h-10 rounded-full bg-white border border-black flex items-center justify-center mb-2">
-                                        <svg class="w-5 h-5 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <div class="w-9 h-9 rounded-full bg-white border border-black flex items-center justify-center mb-1.5">
+                                        <svg class="w-4 h-4 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                             <polyline points="17 8 12 3 7 8"></polyline>
                                             <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -272,16 +261,32 @@
                                     <span class="text-xs font-semibold text-black" id="uploadLabel">
                                         Klik atau seret file PNG transparan ke sini
                                     </span>
-                                    <span class="text-[10px] text-neutral-500 mt-1">
-                                        Rekomendasi 800 &times; 1200 atau 1200 &times; 1800 px (Maks 10MB)
-                                    </span>
                                 </div>
+                            </div>
+                            <!-- Info Box Preview Ukuran & Dimensi File Terpilih -->
+                            <div id="fileInfoBox" class="hidden mt-3 p-3 border border-black bg-neutral-50 rounded-[14px] flex items-center justify-between gap-3 text-xs">
+                                <div class="flex items-center gap-2.5 overflow-hidden">
+                                    <div class="w-8 h-8 rounded-lg border border-black bg-white flex items-center justify-center flex-shrink-0 font-mono text-[10px] font-bold text-teal-800 uppercase" id="fileExtBadge">
+                                        PNG
+                                    </div>
+                                    <div class="truncate">
+                                        <div class="font-semibold text-black truncate text-xs" id="fileInfoName">-</div>
+                                        <div class="text-[10px] font-mono text-neutral-500 flex items-center gap-1.5 mt-0.5">
+                                            <span id="fileInfoSize" class="text-emerald-700 font-bold">-</span>
+                                            <span>&bull;</span>
+                                            <span id="fileInfoDimensions">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <x-badge variant="mint" class="text-[9px] flex-shrink-0 font-mono uppercase tracking-wide">
+                                    &check; Siap
+                                </x-badge>
                             </div>
                         </div>
 
                         <!-- Input Judul (DESIGN.md: rounded.md 16px) -->
                         <div>
-                            <label for="title" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-2">
+                            <label for="title" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-1.5">
                                 Nama Desain Frame <span class="text-rose-600">*</span>
                             </label>
                             <input 
@@ -295,15 +300,20 @@
                         </div>
 
                         <!-- Input Rasio & Harga -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label for="aspect_ratio" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-2">
-                                    Rasio Aspek <span class="text-rose-600">*</span>
-                                </label>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="aspect_ratio" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
+                                        Rasio Aspek <span class="text-rose-600">*</span>
+                                    </label>
+                                    <x-info-popover title="Rasio Aspek">
+                                        Ukuran orientasi bingkai: 2:3 untuk foto standar 4R, 1:3 untuk photostrip vertikal 3 foto, atau 1:1 untuk polaroid.
+                                    </x-info-popover>
+                                </div>
                                 <select 
                                     name="aspect_ratio" 
                                     id="aspect_ratio" 
-                                    class="w-full h-11 px-4 text-sm bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition cursor-pointer"
+                                    class="w-full h-11 px-3 text-xs bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition cursor-pointer"
                                     required
                                 >
                                     <option value="2:3">2:3 (Standar 4R / Duo)</option>
@@ -314,9 +324,14 @@
                             </div>
 
                             <div>
-                                <label for="price_points" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-2">
-                                    Harga Poin <span class="text-rose-600">*</span>
-                                </label>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="price_points" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
+                                        Harga Poin <span class="text-rose-600">*</span>
+                                    </label>
+                                    <x-info-popover title="Harga Poin">
+                                        Tentukan harga poin untuk memakai frame ini. Isi 0 untuk menjadikan frame gratis bagi semua user.
+                                    </x-info-popover>
+                                </div>
                                 <input 
                                     type="number" 
                                     name="price_points" 
@@ -326,21 +341,40 @@
                                     class="w-full h-11 px-4 text-sm bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition"
                                     required 
                                 />
-                                <span class="text-[10px] text-neutral-500 mt-1 block">0 = Gratis untuk semua user</span>
                             </div>
+                        </div>
+
+                        <!-- Pilihan Susunan Z-Index Layer -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="layer_mode" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
+                                    Susunan Z-Index Frame &amp; Foto <span class="text-rose-600">*</span>
+                                </label>
+                                <x-info-popover title="Susunan Z-Index">
+                                    Pilih "Foto di Atas Frame" jika gambar desain Anda tidak memiliki lubang transparan (gambar solid), foto akan otomatis tampil di atas desain. Pilih "Frame di Atas Foto" jika gambar PNG Anda sudah memiliki lubang transparan.
+                                </x-info-popover>
+                            </div>
+                            <select 
+                                name="layer_mode" 
+                                id="layer_mode" 
+                                class="w-full h-11 px-3 text-xs bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition cursor-pointer"
+                            >
+                                <option value="photo_on_top" selected>Foto di Atas Frame (Bisa untuk Gambar Tanpa Lubang Transparan)</option>
+                                <option value="frame_on_top">Frame di Atas Foto (Memerlukan PNG Berlubang Transparan)</option>
+                            </select>
                         </div>
 
                         <!-- Deskripsi -->
                         <div>
-                            <label for="description" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-2">
-                                Deskripsi / Cerita Desain
+                            <label for="description" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-1.5">
+                                Deskripsi / Catatan Desain
                             </label>
                             <textarea 
                                 name="description" 
                                 id="description" 
-                                rows="3" 
-                                placeholder="Keterangan tema frame, suasana pemotretan, atau rekomendasi pose..."
-                                class="w-full p-4 text-sm bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition"
+                                rows="2" 
+                                placeholder="Tema frame, anjuran pose, atau catatan khusus..."
+                                class="w-full p-3 text-sm bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition"
                             ></textarea>
                         </div>
 
@@ -348,40 +382,25 @@
                         <input type="hidden" name="layout_config" id="layoutConfigInput" value="{{ old('layout_config', '') }}" />
 
                         <!-- Submit Button (Pill Button per DESIGN.md) -->
-                        <div class="pt-4 border-t border-black space-y-3">
-                            <div class="p-3 bg-neutral-50 border border-neutral-200 text-xs text-neutral-600 font-light flex items-start gap-2">
-                                <svg class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                                </svg>
-                                <span class="leading-relaxed">
-                                    Perpindahan posisi frame diamankan di laptop Anda terlebih dahulu. Data baru akan dipublikasikan dan disimpan permanen ke Database saat Anda menekan tombol di bawah.
-                                </span>
-                            </div>
-
-                            <button type="submit" id="submitPublishBtn" class="btn-primary w-full h-12 text-sm justify-center gap-2">
+                        <div class="pt-4 border-t border-black space-y-2">
+                            <x-button class="w-full h-12 text-sm justify-center gap-2" type="submit" id="submitPublishBtn">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                                     <polyline points="17 21 17 13 7 13 7 21"></polyline>
                                     <polyline points="7 3 7 8 15 8"></polyline>
                                 </svg>
                                 <span>Simpan &amp; Publikasikan Frame</span>
-                            </button>
+                            </x-button>
+                            <div class="text-center">
+                                <span class="text-[11px] text-neutral-500 font-light inline-flex items-center gap-1">
+                                    <span>Tersimpan di database &amp; dapat langsung diuji coba</span>
+                                    <x-info-popover title="Publikasi Frame">
+                                        Data koordinat slot dan file overlay akan langsung disimpan permanen di server dan dapat diuji melalui Live Testing Compositor.
+                                    </x-info-popover>
+                                </span>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Kartu Bantuan / Panduan Cepat -->
-                <div class="border border-black bg-white p-6">
-                    <h3 class="font-mono text-xs font-semibold uppercase text-black mb-3 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                        <span>TIPS PENENTUAN SLOT</span>
-                    </h3>
-                    <ul class="text-xs text-neutral-600 space-y-2.5 list-disc list-inside font-light leading-relaxed">
-                        <li>Pastikan slot foto sedikit lebih besar dari lubang frame agar tidak meninggalkan celah putih.</li>
-                        <li>Slot foto akan dirender di lapisan bawah, tertutup oleh gambar frame transparan di lapisan atas.</li>
-                        <li>Format file yang didukung adalah PNG dengan latar belakang transparan.</li>
-                    </ul>
                 </div>
             </div>
         </div>
@@ -554,9 +573,18 @@
     /**
      * Menghapus draft lokal dan mengembalikan konfigurasi ke default
      */
-    function clearLocalStorageDraft(confirmReset = true) {
+    async function clearLocalStorageDraft(confirmReset = true) {
         if (confirmReset) {
-            if (!confirm('Apakah Anda ingin membuang editan posisi lokal di laptop ini dan kembali ke konfigurasi awal?')) {
+            const confirmed = await modalConfirm({
+                title: 'Buang Editan Posisi Lokal',
+                message: 'Apakah Anda ingin membuang editan posisi lokal di laptop ini dan kembali ke konfigurasi awal?',
+                confirmText: 'Ya, Kembalikan',
+                cancelText: 'Batal',
+                type: 'warning',
+                isDanger: true,
+                badge: 'RESET DRAFT'
+            });
+            if (!confirmed) {
                 return;
             }
         }
@@ -963,6 +991,7 @@
                 height: VIRTUAL_HEIGHT,
                 background_color: "#ffffff"
             },
+            layer_mode: document.getElementById('layer_mode')?.value || 'photo_on_top',
             slots: slots
         };
         const input = document.getElementById('layoutConfigInput');
@@ -971,16 +1000,59 @@
         }
     }
 
+    // Format ukuran byte ke format ramah (Bytes / KB / MB)
+    function formatBytes(bytes) {
+        if (!bytes || bytes === 0) return '0 Bytes';
+        const k = 1024;
+        if (bytes < k * 1024) {
+            return (bytes / k).toFixed(1) + ' KB';
+        }
+        return (bytes / (k * 1024)).toFixed(2) + ' MB';
+    }
+
     // Handler ketika file PNG diunggah oleh Creator
     function handleImageUpload(event) {
         const file = event.target.files[0];
+        const infoBox = document.getElementById('fileInfoBox');
         if (file) {
+            const maxBytes = 10 * 1024 * 1024; // 10MB
+            const formattedSize = formatBytes(file.size);
+
+            if (file.size > maxBytes) {
+                modalAlert({
+                    title: 'Ukuran File Terlalu Besar',
+                    message: 'Ukuran file frame yang dipilih (' + formattedSize + ') melebihi batas.\nMaksimal ukuran file PNG frame adalah 10 Megabyte.',
+                    type: 'error',
+                    badge: 'UKURAN MAKSIMAL',
+                    confirmText: 'Mengerti'
+                });
+                event.target.value = '';
+                if (infoBox) infoBox.classList.add('hidden');
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = function(e) {
-                document.getElementById('previewFrameImg').src = e.target.result;
-                document.getElementById('uploadLabel').textContent = file.name;
+                const img = new Image();
+                img.onload = function() {
+                    document.getElementById('previewFrameImg').src = e.target.result;
+                    document.getElementById('uploadLabel').textContent = `${file.name} (${formattedSize})`;
+
+                    // Tampilkan info preview file
+                    if (infoBox) {
+                        infoBox.classList.remove('hidden');
+                        document.getElementById('fileInfoName').textContent = file.name;
+                        document.getElementById('fileInfoSize').textContent = formattedSize;
+                        document.getElementById('fileInfoDimensions').textContent = `${img.naturalWidth || img.width} × ${img.naturalHeight || img.height} px`;
+                        const ext = file.name.split('.').pop().toUpperCase();
+                        document.getElementById('fileExtBadge').textContent = ext || 'PNG';
+                    }
+                };
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
+        } else {
+            if (infoBox) infoBox.classList.add('hidden');
         }
     }
 

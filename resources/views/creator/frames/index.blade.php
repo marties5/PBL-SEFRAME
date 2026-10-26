@@ -3,40 +3,6 @@
 
 @section('content')
 <div class="space-y-10">
-    <!-- Header Section (DESIGN.md: Serif-Sans Split & Generous Breathing Room) -->
-    <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
-        <div class="flex items-center gap-2 mb-3">
-            <a href="{{ route('creator.dashboard') }}" class="text-xs font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5">
-                &larr; Kembali ke Dashboard Creator
-            </a>
-        </div>
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-            <div>
-                <div class="flex items-center gap-2 mb-2 flex-wrap">
-                    <span class="badge-mint">STUDIO ASSETS</span>
-                    <span class="font-mono text-xs text-neutral-500 uppercase tracking-wider">CREATOR ENGINE</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl text-black tracking-tight">
-                    <span class="font-sans font-light">Koleksi Template</span>
-                    <span class="font-serif italic font-normal ml-1">Bingkai Photobooth.</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-neutral-500 font-light mt-2 max-w-2xl leading-relaxed">
-                    Unggah desain bingkai transparan (.PNG / .SVG), atur letak koordinat slot foto secara visual, dan publikasikan untuk digunakan oleh peserta bilik photobooth.
-                </p>
-            </div>
-
-            <div class="flex items-center gap-3 w-full sm:w-auto flex-shrink-0">
-                <a href="{{ route('creator.frames.create') }}" class="btn-primary w-full sm:w-auto">
-                    <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>+ Desain Frame Baru</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
     @if (session('success'))
         <x-alert type="success" class="mb-0">
             {{ session('success') }}
@@ -75,20 +41,29 @@
     <div class="border border-black bg-white p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="flex items-center gap-2 flex-wrap text-xs">
             <span class="font-mono text-neutral-500 uppercase font-semibold mr-1">Filter:</span>
-            <button type="button" class="btn-primary btn-sm">
+            <x-button size="sm" type="button">
                 Semua Frame ({{ $totalFrames }})
-            </button>
-            <button type="button" class="btn-secondary btn-sm text-neutral-600 hover:text-black">
+            </x-button>
+            <x-button variant="secondary" size="sm" class="text-neutral-600 hover:text-black" type="button">
                 Gratis
-            </button>
-            <button type="button" class="btn-secondary btn-sm text-neutral-600 hover:text-black">
+            </x-button>
+            <x-button variant="secondary" size="sm" class="text-neutral-600 hover:text-black" type="button">
                 Premium
-            </button>
+            </x-button>
         </div>
 
-        <div class="text-xs font-mono text-neutral-500 flex items-center gap-2">
-            <span>URUTAN:</span>
-            <span class="text-black font-medium">Terbaru Diunggah</span>
+        <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+            <div class="text-xs font-mono text-neutral-500 hidden md:flex items-center gap-2">
+                <span>URUTAN:</span>
+                <span class="text-black font-medium">Terbaru Diunggah</span>
+            </div>
+            <x-button size="sm" href="{{ route('creator.frames.create') }}">
+                <svg class="w-3.5 h-3.5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>+ Desain Frame Baru</span>
+            </x-button>
         </div>
     </div>
 
@@ -106,9 +81,9 @@
             <p class="text-xs sm:text-sm text-neutral-500 font-light max-w-md mb-6 leading-relaxed">
                 Mulai rancang frame photobooth pertama Anda dengan mengunggah gambar transparan (.PNG) dan mengatur letak slot foto secara presisi.
             </p>
-            <a href="{{ route('creator.frames.create') }}" class="btn-primary">
+            <x-button href="{{ route('creator.frames.create') }}">
                 + Buat Desain Frame Pertama
-            </a>
+            </x-button>
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -126,17 +101,17 @@
 
                             <!-- Badges -->
                             <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-                                <span class="badge-mono bg-white">
+                                <x-badge class="bg-white">
                                     {{ $frame->slot_count }} FOTO SLOT
-                                </span>
-                                <span class="badge-mono bg-white">
+                                </x-badge>
+                                <x-badge class="bg-white">
                                     RASIO {{ $frame->aspect_ratio }}
-                                </span>
+                                </x-badge>
                             </div>
 
                             <div class="absolute top-3 right-3">
                                 @if ($frame->isFree())
-                                    <span class="badge-mint">GRATIS</span>
+                                    <x-badge variant="mint">GRATIS</x-badge>
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-amber-400 bg-amber-50 text-amber-800 font-semibold">
                                         {{ $frame->price_points }} POIN
@@ -165,22 +140,22 @@
 
                     <!-- Action Bar -->
                     <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50/50 flex items-center justify-between gap-2">
-                        <a href="{{ route('creator.frames.show', $frame) }}" class="btn-primary btn-sm flex-1 text-center justify-center gap-1.5">
+                        <x-button size="sm" class="flex-1 text-center justify-center gap-1.5" href="{{ route('creator.frames.show', $frame) }}">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
                             </svg>
                             <span>Uji Compositor</span>
-                        </a>
+                        </x-button>
 
-                        <a href="{{ route('creator.frames.edit', $frame) }}" class="btn-secondary btn-sm px-3" title="Edit Frame &amp; Rotasi Slot">
+                        <x-button variant="secondary" size="sm" class="px-3" href="{{ route('creator.frames.edit', $frame) }}" title="Edit Frame &amp; Rotasi Slot">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 20h9"></path>
                                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
                             </svg>
                             <span class="hidden sm:inline">Edit</span>
-                        </a>
+                        </x-button>
 
-                        <form method="POST" action="{{ route('creator.frames.destroy', $frame) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus frame {{ addslashes($frame->title) }} ini?')">
+                        <form method="POST" action="{{ route('creator.frames.destroy', $frame) }}" data-confirm="Apakah Anda yakin ingin menghapus frame '{{ addslashes($frame->title) }}'? Tindakan ini tidak dapat dibatalkan." data-confirm-title="Hapus Frame" data-confirm-danger="true" data-confirm-button="Ya, Hapus Frame">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="w-8 h-8 rounded-full border border-neutral-300 flex items-center justify-center text-neutral-400 hover:text-rose-600 hover:border-rose-400 transition" title="Hapus Frame">

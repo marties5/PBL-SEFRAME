@@ -13,15 +13,7 @@
             {{ $title }}
         </span>
         @if ($badge)
-            @if ($badgeType === 'mint')
-                <span class="badge-mint">{{ $badge }}</span>
-            @elseif ($badgeType === 'danger')
-                <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full border border-rose-500 bg-rose-50 text-rose-700">
-                    {{ $badge }}
-                </span>
-            @else
-                <span class="badge-mono">{{ $badge }}</span>
-            @endif
+            <x-badge :variant="$badgeType">{{ $badge }}</x-badge>
         @endif
     </div>
 

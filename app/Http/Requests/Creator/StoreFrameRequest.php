@@ -50,6 +50,7 @@ class StoreFrameRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'overlay_image.uploaded' => 'File desain frame gagal diproses oleh server PHP. Pastikan file tidak rusak dan server mengizinkan penulisan berkas temporer.',
             'overlay_image.mimes' => 'File frame wajib berformat PNG transparan (.png) atau SVG (.svg).',
             'overlay_image.max' => 'Ukuran file frame tidak boleh melebihi 10 Megabyte.',
             'layout_config.required' => 'Anda harus menentukan minimal 1 slot lokasi foto pada frame.',

@@ -139,6 +139,47 @@ body {
     font-size: 15px;
 }
 
+.btn-danger,
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 9999px;
+    padding: 10px 18px;
+    height: 44px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+.btn-danger {
+    background-color: #e11d48;
+    color: #ffffff;
+    border: 1px solid #e11d48;
+}
+.btn-danger:hover {
+    background-color: #be123c;
+}
+.btn-ghost {
+    background-color: transparent;
+    color: #000000;
+    border: 1px solid transparent;
+}
+.btn-ghost:hover {
+    background-color: #f5f5f5;
+}
+.btn-danger:disabled,
+.btn-ghost:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Badges - Subtle & Clean */
 .badge-mint {
     display: inline-flex;
@@ -173,6 +214,34 @@ body {
     border: 1px solid #000000;
     background-color: #ffffff;
     color: #000000;
+}
+
+.badge-danger,
+.badge-warning,
+.badge-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.badge-danger {
+    background-color: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fda4af;
+}
+.badge-warning {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+}
+.badge-dark {
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #000000;
 }
 
 /* Section Nav Pill (DESIGN.md: surface-1 dark charcoal #3c3c3c) */

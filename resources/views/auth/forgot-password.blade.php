@@ -5,7 +5,7 @@
 <div class="auth-wrapper">
     <div class="auth-card">
         <div class="mb-6">
-            <span class="badge-mono mb-2">PEMULIHAN AKUN</span>
+            <x-badge class="mb-2">PEMULIHAN AKUN</x-badge>
             <h1 class="font-sans font-medium text-2xl sm:text-3xl text-black tracking-tight mb-1.5 mt-2">
                 Reset Password
             </h1>
@@ -30,9 +30,9 @@
                 @error('email') <div class="form-error">{{ $message }}</div> @enderror
             </div>
 
-            <button type="submit" class="btn-primary w-full h-11 text-sm">
+            <x-button class="w-full h-11 text-sm" type="submit">
                 Kirim Tautan Reset Password
-            </button>
+            </x-button>
         </form>
 
         <div class="mt-6 pt-5 border-t border-neutral-200 text-center text-xs">

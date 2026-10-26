@@ -3,12 +3,18 @@
 
 @section('content')
 <div class="space-y-10">
+    @if (session('success'))
+        <x-alert type="success">
+            {{ session('success') }}
+        </x-alert>
+    @endif
+
     <!-- Hero Welcome Section with Quick Actions (DESIGN.md: Serif-Sans Split & Asymmetric Breathing Room) -->
     <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
             <div>
                 <div class="flex items-center gap-2 mb-3">
-                    <span class="badge-mint">STUDIO PRIBADI</span>
+                    <x-badge variant="mint">STUDIO PRIBADI</x-badge>
                     <span class="font-mono text-xs text-neutral-500 uppercase tracking-wider">LDR PHOTOROOM</span>
                 </div>
                 <h1 class="text-3xl sm:text-4xl text-black tracking-tight mb-2">
@@ -22,22 +28,22 @@
 
             <!-- Quick CTAs -->
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
-                <button type="button" onclick="openCreateSessionModal()" class="btn-primary w-full sm:w-auto h-11 px-6 text-sm gap-2">
+                <x-button class="w-full sm:w-auto h-11 px-6 text-sm gap-2" href="{{ route('frames.index') }}">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
                     <span>+ Buat Sesi Baru</span>
-                </button>
+                </x-button>
 
-                <button type="button" onclick="openJoinSessionModal()" class="btn-secondary w-full sm:w-auto h-11 px-5 text-sm gap-2">
+                <x-button variant="secondary" class="w-full sm:w-auto h-11 px-5 text-sm gap-2" type="button" onclick="openJoinSessionModal()">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
                         <polyline points="10 17 15 12 10 7"></polyline>
                         <line x1="15" y1="12" x2="3" y2="12"></line>
                     </svg>
                     <span>Gabung Sesi Teman</span>
-                </button>
+                </x-button>
             </div>
         </div>
     </div>
@@ -81,67 +87,123 @@
         />
     </div>
 
-    <!-- Active Room Spotlight -->
-    <div class="border border-black bg-white p-6 sm:p-8 lg:p-10 relative">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-black">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center bg-[#cdffea]">
-                    <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-                    </svg>
+    <!-- Active Room Spotlight (Terhubung ke Database) -->
+    @if ($activeSession)
+        <div class="border border-black bg-white p-6 sm:p-8 lg:p-10 relative">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-black">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center bg-[#cdffea]">
+                        <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg font-medium text-black">Bilik Foto Aktif: {{ $activeSession->title }}</h2>
+                            <x-badge variant="mint">LIVE ROOM</x-badge>
+                        </div>
+                        <p class="text-xs text-neutral-500 font-light mt-0.5">
+                            Kode Ruangan: <span class="font-mono font-medium text-black">{{ $activeSession->session_code }}</span> 
+                            &bull; Dibuat oleh Anda ({{ $activeSession->photos->count() }} Foto Terambil)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                    <!-- Tombol Salin Tautan -->
+                    <x-button variant="secondary" size="sm" class="gap-2 flex-1 md:flex-initial" type="button" onclick="copySessionLink('{{ url('/room/' . $activeSession->session_code) }}')">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Salin Tautan</span>
+                    </x-button>
+
+                    <!-- Tombol Masuk Bilik Foto -->
+                    <x-button size="sm" class="gap-2 flex-1 md:flex-initial" href="{{ route('user.sessions.show', $activeSession->uuid) }}">
+                        <span>Masuk Bilik Foto &rarr;</span>
+                    </x-button>
+
+                    <!-- Tombol Hapus Sesi & Foto (Terhubung ke Database) -->
+                    <form id="delete-session-form" method="POST" action="{{ route('user.sessions.destroy', $activeSession) }}" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <x-button 
+                            variant="secondary" 
+                            size="sm" 
+                            type="button" 
+                            class="gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-300 hover:border-rose-600 transition" 
+                            onclick="confirmDeleteSession('{{ addslashes($activeSession->title) }}')"
+                            title="Hapus sesi aktif ini beserta seluruh foto yang ada di dalamnya secara permanen dari database"
+                        >
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18"></path>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                            <span>Hapus Sesi &amp; Foto</span>
+                        </x-button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Active Room Participants & Cam Feeds -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <!-- Participant 1 -->
+                <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                        <div>
+                            <div class="text-sm font-medium text-black">{{ auth()->user()->name }} (Kamu)</div>
+                            <div class="text-xs font-mono text-neutral-500">Kamera Depan 1080p &bull; {{ $activeSession->host_city }}</div>
+                        </div>
+                    </div>
+                    <x-badge variant="mint">TERHUBUNG</x-badge>
+                </div>
+
+                <!-- Participant 2 -->
+                <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
+                            {{ strtoupper(substr($activeSession->partner_name ?? 'E', 0, 1)) }}
+                        </div>
+                        <div>
+                            <div class="text-sm font-medium text-black">{{ $activeSession->partner_name }}</div>
+                            <div class="text-xs font-mono text-neutral-500">Kamera Laptop &bull; {{ $activeSession->partner_city }}</div>
+                        </div>
+                    </div>
+                    <x-badge variant="mint">TERHUBUNG</x-badge>
+                </div>
+            </div>
+        </div>
+    @else
+        <!-- Empty State ketika sesi sudah dihapus dari Database -->
+        <div class="border border-black bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full border border-black bg-neutral-100 flex items-center justify-center text-xl flex-shrink-0">
+                    📷
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-lg font-medium text-black">Bilik Foto Aktif: Sesi LDR #MLG-BDG</h2>
-                        <span class="badge-mint">LIVE ROOM</span>
+                        <h2 class="text-base font-medium text-black font-sans">Belum Ada Bilik Foto Aktif</h2>
+                        <x-badge variant="mono">TIDAK ADA SESI</x-badge>
                     </div>
-                    <p class="text-xs text-neutral-500 font-light mt-0.5">Kode Ruangan: <span class="font-mono font-medium text-black">SF-84920</span> &bull; Dibuat oleh Anda</p>
+                    <p class="text-xs text-neutral-500 font-light mt-1">
+                        Sesi bilik foto Anda saat ini kosong atau telah dihapus. Pilih bingkai dari koleksi kreator untuk membuka bilik baru.
+                    </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5 w-full md:w-auto">
-                <button type="button" onclick="copySessionLink('https://seframe.local/room/SF-84920')" class="btn-secondary btn-sm gap-2 flex-1 md:flex-initial">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                    <span>Salin Tautan</span>
-                </button>
-                <a href="{{ route('home') }}#frame" class="btn-primary btn-sm gap-2 flex-1 md:flex-initial">
-                    <span>Masuk Bilik Foto &rarr;</span>
-                </a>
-            </div>
+            <x-button class="h-10 px-5 text-xs whitespace-nowrap gap-1.5 flex-shrink-0" href="{{ route('frames.index') }}">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Buka Sesi Baru</span>
+            </x-button>
         </div>
-
-        <!-- Active Room Participants & Cam Feeds -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-            <!-- Participant 1 -->
-            <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-                    <div>
-                        <div class="text-sm font-medium text-black">{{ auth()->user()->name }} (Kamu)</div>
-                        <div class="text-xs font-mono text-neutral-500">Kamera Depan 1080p &bull; Malang</div>
-                    </div>
-                </div>
-                <span class="badge-mint">TERHUBUNG</span>
-            </div>
-
-            <!-- Participant 2 -->
-            <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
-                        N
-                    </div>
-                    <div>
-                        <div class="text-sm font-medium text-black">Nadia (Partner)</div>
-                        <div class="text-xs font-mono text-neutral-500">Kamera Laptop &bull; Bandung</div>
-                    </div>
-                </div>
-                <span class="badge-mint">TERHUBUNG</span>
-            </div>
-        </div>
-    </div>
+    @endif
 
     <!-- Section: Galeri Strip Kenangan -->
     <div id="galeri-strip" class="space-y-6">
@@ -152,9 +214,9 @@
                 <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Hasil jepretan yang berhasil disinkronkan dan siap diunduh dalam resolusi penuh.</p>
             </div>
 
-            <a href="{{ route('home') }}#frame" class="btn-secondary btn-sm">
+            <x-button variant="secondary" size="sm" href="{{ route('home') }}#frame">
                 Lihat Semua Foto (16)
-            </a>
+            </x-button>
         </div>
 
         <!-- Strip Cards Grid -->
@@ -182,18 +244,18 @@
 
                     <div class="flex items-center justify-between mb-1">
                         <h3 class="text-sm font-medium text-black">Classic Strip #04</h3>
-                        <span class="badge-mono">3 TAKE</span>
+                        <x-badge>3 TAKE</x-badge>
                     </div>
                     <p class="text-xs text-neutral-500 font-light">Malang &times; Bandung &bull; 03 Okt 2026</p>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <button type="button" onclick="alert('Mengunduh strip foto PNG resolusi penuh...')" class="btn-primary btn-sm flex-1">
+                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
                         Unduh PNG
-                    </button>
-                    <button type="button" onclick="copySessionLink('https://seframe.local/strip/SF-C4920')" class="btn-secondary btn-sm px-2.5" title="Salin tautan">
+                    </x-button>
+                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-C4920')" title="Salin tautan">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </button>
+                    </x-button>
                 </div>
             </div>
 
@@ -204,11 +266,11 @@
                         <div class="w-36 bg-white border border-black p-2 flex flex-col gap-1.5">
                             <div class="grid grid-cols-2 gap-1 bg-neutral-50 border border-neutral-200 h-16 items-center p-1 text-center">
                                 <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">KAMU</div>
-                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">NADIA</div>
+                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">Elmira</div>
                             </div>
                             <div class="grid grid-cols-2 gap-1 bg-neutral-50 border border-neutral-200 h-16 items-center p-1 text-center">
                                 <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">KAMU</div>
-                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">NADIA</div>
+                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">Elmira</div>
                             </div>
                             <div class="text-[7px] font-serif italic text-center pt-1 border-t border-neutral-200">
                                 Dua Kota Satu Cerita
@@ -218,18 +280,18 @@
 
                     <div class="flex items-center justify-between mb-1">
                         <h3 class="text-sm font-medium text-black">Duo Split Edition</h3>
-                        <span class="badge-mint">LDR BEST</span>
+                        <x-badge variant="mint">LDR BEST</x-badge>
                     </div>
                     <p class="text-xs text-neutral-500 font-light">Malang &times; Bandung &bull; 01 Okt 2026</p>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <button type="button" onclick="alert('Mengunduh strip foto PNG resolusi penuh...')" class="btn-primary btn-sm flex-1">
+                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
                         Unduh PNG
-                    </button>
-                    <button type="button" onclick="copySessionLink('https://seframe.local/strip/SF-D8820')" class="btn-secondary btn-sm px-2.5" title="Salin tautan">
+                    </x-button>
+                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-D8820')" title="Salin tautan">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </button>
+                    </x-button>
                 </div>
             </div>
 
@@ -255,18 +317,18 @@
 
                     <div class="flex items-center justify-between mb-1">
                         <h3 class="text-sm font-medium text-black">Film Reel Vintage</h3>
-                        <span class="badge-mono">ANALOG</span>
+                        <x-badge>ANALOG</x-badge>
                     </div>
                     <p class="text-xs text-neutral-500 font-light">Surabaya &times; Jakarta &bull; 28 Sep 2026</p>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <button type="button" onclick="alert('Mengunduh strip foto PNG resolusi penuh...')" class="btn-primary btn-sm flex-1">
+                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
                         Unduh PNG
-                    </button>
-                    <button type="button" onclick="copySessionLink('https://seframe.local/strip/SF-F1049')" class="btn-secondary btn-sm px-2.5" title="Salin tautan">
+                    </x-button>
+                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-F1049')" title="Salin tautan">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </button>
+                    </x-button>
                 </div>
             </div>
 
@@ -284,18 +346,18 @@
 
                     <div class="flex items-center justify-between mb-1">
                         <h3 class="text-sm font-medium text-black">Polaroid Keepsake</h3>
-                        <span class="badge-mono">SQUARE</span>
+                        <x-badge>SQUARE</x-badge>
                     </div>
                     <p class="text-xs text-neutral-500 font-light">Malang &times; Bandung &bull; 25 Sep 2026</p>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <button type="button" onclick="alert('Mengunduh strip foto PNG resolusi penuh...')" class="btn-primary btn-sm flex-1">
+                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
                         Unduh PNG
-                    </button>
-                    <button type="button" onclick="copySessionLink('https://seframe.local/strip/SF-P9932')" class="btn-secondary btn-sm px-2.5" title="Salin tautan">
+                    </x-button>
+                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-P9932')" title="Salin tautan">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </button>
+                    </x-button>
                 </div>
             </div>
         </div>
@@ -308,7 +370,7 @@
                 <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">DESAIN SIAP PAKAI</span>
                 <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Pilih Frame untuk Sesi Berikutnya</h2>
             </div>
-            <a href="{{ route('home') }}#frame" class="text-xs font-mono font-medium text-black underline">Lihat Semua Frame &rarr;</a>
+            <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline">Lihat Semua Frame &rarr;</a>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -343,7 +405,7 @@
     <div id="paket-kuota" class="border border-black p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gradient-to-r from-neutral-50 via-white to-emerald-50/30">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="badge-mint">PAKET AKTIF</span>
+                <x-badge variant="mint">PAKET AKTIF</x-badge>
                 <span class="font-mono text-xs text-neutral-500">GRATIS (8/10 TAKE TERSISA)</span>
             </div>
             <h3 class="font-sans font-medium text-xl text-black">Ingin jepret sepuasnya tanpa batas take?</h3>
@@ -352,9 +414,9 @@
             </p>
         </div>
 
-        <a href="{{ route('home') }}#harga" class="btn-primary h-11 px-6 text-xs whitespace-nowrap">
+        <x-button class="h-11 px-6 text-xs whitespace-nowrap" href="{{ route('home') }}#harga">
             Upgrade Rp 15.000 / Sesi &rarr;
-        </a>
+        </x-button>
     </div>
 
     <!-- Modal Buat Sesi Baru (DESIGN.md: Flat Hairline Border, Rounded 16px Inputs) -->
@@ -386,8 +448,8 @@
             </div>
 
             <div class="flex gap-2.5">
-                <button type="button" onclick="closeCreateSessionModal()" class="btn-secondary btn-md flex-1">Batal</button>
-                <a href="{{ route('home') }}#frame" class="btn-primary btn-md flex-1 text-center justify-center">Mulai Sesi &rarr;</a>
+                <x-button variant="secondary" class="flex-1" type="button" onclick="closeCreateSessionModal()">Batal</x-button>
+                <x-button class="flex-1 text-center justify-center" href="{{ route('home') }}#frame">Mulai Sesi &rarr;</x-button>
             </div>
         </div>
     </div>
@@ -404,15 +466,18 @@
                 Masukkan 6 karakter kode ruangan yang dibagikan oleh pasangan atau sahabatmu.
             </p>
 
-            <div class="form-group mb-6">
-                <label class="form-label">Kode Ruangan</label>
-                <input type="text" placeholder="Misal: SF-84920" class="form-input font-mono uppercase tracking-wider text-base" maxlength="8">
-            </div>
+            <form method="POST" action="{{ route('user.sessions.join') }}">
+                @csrf
+                <div class="form-group mb-6">
+                    <label class="form-label">Kode Ruangan</label>
+                    <input type="text" name="code" placeholder="Misal: SF-84920" class="form-input font-mono uppercase tracking-wider text-base" maxlength="10" required>
+                </div>
 
-            <div class="flex gap-2.5">
-                <button type="button" onclick="closeJoinSessionModal()" class="btn-secondary btn-md flex-1">Batal</button>
-                <a href="{{ route('home') }}#frame" class="btn-primary btn-md flex-1 text-center justify-center">Masuk Ruangan &rarr;</a>
-            </div>
+                <div class="flex gap-2.5">
+                    <x-button variant="secondary" class="flex-1" type="button" onclick="closeJoinSessionModal()">Batal</x-button>
+                    <x-button class="flex-1 text-center justify-center" type="submit">Masuk Ruangan &rarr;</x-button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -450,10 +515,36 @@
         function copySessionLink(url) {
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(url).then(() => {
-                    alert('Tautan sesi berhasil disalin ke clipboard: ' + url);
+                    showToast('Tautan sesi berhasil disalin ke clipboard!', 'success');
+                }).catch(() => {
+                    modalAlert({
+                        title: 'Tautan Sesi Bilik',
+                        message: 'Tautan sesi Anda:\n' + url,
+                        type: 'info'
+                    });
                 });
             } else {
-                alert('Tautan sesi: ' + url);
+                modalAlert({
+                    title: 'Tautan Sesi Bilik',
+                    message: 'Tautan sesi Anda:\n' + url,
+                    type: 'info'
+                });
+            }
+        }
+
+        async function confirmDeleteSession(title) {
+            const confirmed = await modalConfirm({
+                title: 'Hapus Sesi Bilik Foto?',
+                message: `Apakah Anda yakin ingin menghapus "${title}" beserta seluruh foto di dalamnya secara permanen dari database?\n\nTindakan ini tidak dapat dibatalkan.`,
+                confirmText: 'Ya, Hapus Permanen',
+                cancelText: 'Batal',
+                type: 'danger',
+                isDanger: true,
+                badge: 'HAPUS SESI'
+            });
+
+            if (confirmed) {
+                document.getElementById('delete-session-form').submit();
             }
         }
     </script>

@@ -8,7 +8,7 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div class="max-w-2xl">
                 <div class="flex items-center gap-2 mb-3 flex-wrap">
-                    <span class="badge-mint">ROOT ACCESS</span>
+                    <x-badge variant="mint">ROOT ACCESS</x-badge>
                     <span class="font-mono text-xs text-neutral-500 uppercase tracking-wider">SYSTEM GOVERNANCE</span>
                 </div>
                 <h1 class="text-3xl sm:text-4xl text-black tracking-tight mb-2">
@@ -75,14 +75,14 @@
                 <h2 class="font-sans font-medium text-xl sm:text-2xl text-black tracking-tight">Aktivitas Bilik Photobooth Terkini</h2>
                 <p class="text-xs sm:text-sm text-neutral-500 font-light mt-1">Sesi foto real-time yang sedang berlangsung antar kota</p>
             </div>
-            <button type="button" class="btn-secondary btn-sm flex-shrink-0">
+            <x-button variant="secondary" size="sm" class="flex-shrink-0" type="button">
                 <svg class="w-3.5 h-3.5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="23 4 23 10 17 10"></polyline>
                     <polyline points="1 20 1 14 7 14"></polyline>
                     <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                 </svg>
                 Refresh Data
-            </button>
+            </x-button>
         </div>
 
         <div class="overflow-x-auto">
@@ -101,10 +101,10 @@
                     <tr class="hover:bg-neutral-50 transition">
                         <td class="py-3.5 px-4 font-mono font-medium">SF-84920</td>
                         <td class="py-3.5 px-4 font-light">Rizky (Malang)</td>
-                        <td class="py-3.5 px-4 font-light">Nadia (Bandung)</td>
+                        <td class="py-3.5 px-4 font-light">Elmira (Bandung)</td>
                         <td class="py-3.5 px-4">Duo Split</td>
                         <td class="py-3.5 px-4 font-mono">4 / 10</td>
-                        <td class="py-3.5 px-4"><span class="badge-mint">AKTIF BERFOTO</span></td>
+                        <td class="py-3.5 px-4"><x-badge variant="mint">AKTIF BERFOTO</x-badge></td>
                     </tr>
                     <tr class="hover:bg-neutral-50 transition">
                         <td class="py-3.5 px-4 font-mono font-medium">SF-51029</td>
@@ -112,7 +112,7 @@
                         <td class="py-3.5 px-4 font-light">Citra (Yogyakarta)</td>
                         <td class="py-3.5 px-4">Film Roll 400</td>
                         <td class="py-3.5 px-4 font-mono">8 / 10</td>
-                        <td class="py-3.5 px-4"><span class="badge-mint">AKTIF BERFOTO</span></td>
+                        <td class="py-3.5 px-4"><x-badge variant="mint">AKTIF BERFOTO</x-badge></td>
                     </tr>
                     <tr class="hover:bg-neutral-50 transition">
                         <td class="py-3.5 px-4 font-mono font-medium">SF-33918</td>
@@ -120,7 +120,7 @@
                         <td class="py-3.5 px-4 font-light">Ayu (Bali)</td>
                         <td class="py-3.5 px-4">Classic Strip</td>
                         <td class="py-3.5 px-4 font-mono">3 / 6</td>
-                        <td class="py-3.5 px-4"><span class="badge-mono">MENUNGGU COUNTDOWN</span></td>
+                        <td class="py-3.5 px-4"><x-badge>MENUNGGU COUNTDOWN</x-badge></td>
                     </tr>
                 </tbody>
             </table>
@@ -134,7 +134,7 @@
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="font-mono text-[11px] text-neutral-500 uppercase font-semibold tracking-widest">WebRTC Engine</h3>
-                    <span class="badge-mint">ONLINE</span>
+                    <x-badge variant="mint">ONLINE</x-badge>
                 </div>
                 <div class="text-3xl font-medium text-black font-sans">99.8%</div>
             </div>
@@ -148,7 +148,7 @@
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="font-mono text-[11px] text-neutral-500 uppercase font-semibold tracking-widest">Canvas Compositor</h3>
-                    <span class="badge-mint">AKTIF</span>
+                    <x-badge variant="mint">AKTIF</x-badge>
                 </div>
                 <div class="text-3xl font-medium text-black font-sans">Client-Side</div>
             </div>
@@ -162,7 +162,7 @@
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="font-mono text-[11px] text-neutral-500 uppercase font-semibold tracking-widest">Privacy Compliance</h3>
-                    <span class="badge-mint">AMAN</span>
+                    <x-badge variant="mint">AMAN</x-badge>
                 </div>
                 <div class="text-3xl font-medium text-black font-sans">0 Insiden</div>
             </div>

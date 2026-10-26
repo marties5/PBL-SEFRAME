@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             UserSeeder::class,
             FrameSeeder::class,
+            PhotoSessionSeeder::class,
         ]);
     }
 }

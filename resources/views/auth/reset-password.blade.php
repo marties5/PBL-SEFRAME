@@ -5,7 +5,7 @@
 <div class="auth-wrapper">
     <div class="auth-card">
         <div class="mb-6">
-            <span class="badge-mono mb-2">PEMBARUAN KREDENSIAL</span>
+            <x-badge class="mb-2">PEMBARUAN KREDENSIAL</x-badge>
             <h1 class="font-sans font-medium text-2xl sm:text-3xl text-black tracking-tight mb-1.5 mt-2">
                 Password Baru
             </h1>
@@ -31,9 +31,9 @@
                 <input id="password_confirmation" type="password" name="password_confirmation" placeholder="••••••••" class="form-input" required>
             </div>
 
-            <button type="submit" class="btn-primary w-full h-11 text-sm">
+            <x-button class="w-full h-11 text-sm" type="submit">
                 Simpan &amp; Perbarui Password
-            </button>
+            </x-button>
         </form>
     </div>
 </div>

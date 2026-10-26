@@ -15,9 +15,7 @@
                     <div class="flex items-center gap-2.5">
                         <h3 class="font-medium text-black text-base tracking-tight font-sans">{{ $title }}</h3>
                         @if ($badge)
-                            <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full border border-black bg-neutral-100">
-                                {{ $badge }}
-                            </span>
+                            <x-badge>{{ $badge }}</x-badge>
                         @endif
                     </div>
                     @if ($subtitle)

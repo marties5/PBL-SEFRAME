@@ -35,27 +35,39 @@
                     &larr; Landing Page
                 </a>
 
-                <!-- User Profile Pill -->
-                <div class="flex items-center gap-2.5 pl-3 border-l border-neutral-200">
-                    <div class="w-8 h-8 rounded-full border border-black bg-white flex items-center justify-center font-medium text-xs">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                @auth
+                    <!-- User Profile Pill -->
+                    <div class="flex items-center gap-2.5 pl-3 border-l border-neutral-200">
+                        <div class="w-8 h-8 rounded-full border border-black bg-white flex items-center justify-center font-medium text-xs">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                        <div class="hidden sm:flex flex-col">
+                            <span class="text-xs font-medium text-black leading-tight">{{ auth()->user()->name }}</span>
+                            <span class="text-[10px] font-mono text-neutral-500 uppercase">{{ auth()->user()->roleSlug()->label() }}</span>
+                        </div>
+                        <x-badge variant="mint">
+                            {{ auth()->user()->roleSlug()->label() }}
+                        </x-badge>
                     </div>
-                    <div class="hidden sm:flex flex-col">
-                        <span class="text-xs font-medium text-black leading-tight">{{ auth()->user()->name }}</span>
-                        <span class="text-[10px] font-mono text-neutral-500 uppercase">{{ auth()->user()->roleSlug()->label() }}</span>
-                    </div>
-                    <span class="badge-mint">
-                        {{ auth()->user()->roleSlug()->label() }}
-                    </span>
-                </div>
 
-                <!-- Sign Out -->
-                <form method="POST" action="{{ route('logout') }}" class="inline ml-1">
-                    @csrf
-                    <button type="submit" class="btn-secondary btn-sm">
-                        Keluar
-                    </button>
-                </form>
+                    <!-- Sign Out -->
+                    <form method="POST" action="{{ route('logout') }}" class="inline ml-1">
+                        @csrf
+                        <x-button variant="secondary" size="sm" type="submit">
+                            Keluar
+                        </x-button>
+                    </form>
+                @else
+                    <div class="flex items-center gap-2 pl-3 border-l border-neutral-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border border-black bg-neutral-50 shadow-[1px_1px_0px_#000]">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            TAMU BILIK (GUEST)
+                        </span>
+                        <x-button size="sm" href="{{ route('login') }}" class="text-xs">
+                            Masuk
+                        </x-button>
+                    </div>
+                @endauth
             </div>
         </div>
 
@@ -63,45 +75,74 @@
         <div class="bg-white border-t border-neutral-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto text-xs py-2">
                 @php
-                    $isOverview = (!request()->routeIs('creator.frames.*') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
-                    $isFrames = request()->routeIs('creator.frames.*');
+                    $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
+                    $isFramesIndex = request()->routeIs('creator.frames.index');
+                    $isFramesCreate = request()->routeIs('creator.frames.create');
+                    $isPublicCatalog = request()->routeIs('frames.index');
                 @endphp
 
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isOverview ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isOverview ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span>{{ auth()->user()->hasRole('creator') ? 'Studio Desain' : (auth()->user()->hasRole('superadmin') ? 'Admin Panel' : 'Overview Bilik') }}</span>
+                    </a>
+                @else
+                    <a href="{{ route('home') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>Beranda</span>
+                    </a>
+                @endauth
+
+                <a href="{{ route('frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
-                    <span>Overview Bilik</span>
+                    <span>Koleksi Frame</span>
                 </a>
 
                 @if (auth()->check() && auth()->user()->hasRole('creator', 'superadmin'))
-                    <a href="{{ route('creator.frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFrames ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                    <a href="{{ route('creator.frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesIndex ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                         </svg>
-                        <span>Studio Frame</span>
+                        <span>Katalog Frame</span>
+                    </a>
+
+                    <a href="{{ route('creator.frames.create') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesCreate ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>+ Rancang Frame</span>
                     </a>
                 @endif
 
-                <a href="#galeri-strip" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <polyline points="21 15 16 10 5 21"></polyline>
-                    </svg>
-                    <span>Galeri Strip</span>
-                </a>
+                @if (auth()->check() && !auth()->user()->hasRole('creator', 'superadmin'))
+                    <a href="#galeri-strip" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>Galeri Strip</span>
+                    </a>
 
-                <a href="#paket-kuota" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    <span>Paket Kuota</span>
-                </a>
+                    <a href="#paket-kuota" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span>Paket Kuota</span>
+                    </a>
+                @endif
             </div>
         </div>
     </header>
@@ -125,5 +166,7 @@
             </div>
         </div>
     </footer>
+
+    @include('partials.dialogs')
 </body>
 </html>

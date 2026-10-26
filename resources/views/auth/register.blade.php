@@ -13,7 +13,7 @@
                     <circle cx="12" cy="12" r="3" fill="#000000"/>
                     <circle cx="12" cy="12" r="1.2" fill="#3cd9b3"/>
                 </svg>
-                <span class="badge-mint">DAFTAR BILIK SEFRAME</span>
+                <x-badge variant="mint">DAFTAR BILIK SEFRAME</x-badge>
             </div>
             <h1 class="font-sans font-medium text-2xl sm:text-3xl text-black tracking-tight mb-1.5">
                 Buat Akun Baru
@@ -72,18 +72,18 @@
                                     @endif
                                 </span>
                             </div>
-                            <span class="badge-mono ml-auto">
+                            <x-badge class="ml-auto">
                                 {{ strtoupper($role) }}
-                            </span>
+                            </x-badge>
                         </label>
                     @endforeach
                 </div>
                 @error('role') <div class="form-error">{{ $message }}</div> @enderror
             </div>
 
-            <button type="submit" class="btn-primary w-full h-11 text-sm mt-2">
+            <x-button class="w-full h-11 text-sm mt-2" type="submit">
                 Daftar &amp; Buka Bilik Foto
-            </button>
+            </x-button>
         </form>
 
         <!-- Footer link -->

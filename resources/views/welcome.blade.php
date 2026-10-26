@@ -39,20 +39,20 @@
             <!-- Buttons & Microcopy -->
             <div class="flex flex-col gap-3 mb-8">
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" class="btn-primary gap-2" onclick="openStudioModal('classic')">
+                    <x-button class="gap-2" type="button" onclick="openStudioModal('classic')">
                         <span>Coba Sesi Foto (Demo)</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="5 3 19 12 5 21 5 3"></polygon>
                         </svg>
-                    </button>
+                    </x-button>
                     @auth
-                        <a href="{{ route('dashboard') }}" class="btn-secondary">
+                        <x-button variant="secondary" href="{{ route('dashboard') }}">
                             Buka Sesi Saya
-                        </a>
+                        </x-button>
                     @else
-                        <a href="{{ route('register') }}" class="btn-secondary">
+                        <x-button variant="secondary" href="{{ route('register') }}">
                             Buat Sesi Pertamamu
-                        </a>
+                        </x-button>
                     @endauth
                 </div>
                 <span class="text-xs font-light text-neutral-500">
@@ -355,13 +355,13 @@
             </div>
 
             <!-- Dedicated Trigger Button -->
-            <button type="button" class="btn-primary gap-2" onclick="openStudioModal('classic')">
+            <x-button class="gap-2" type="button" onclick="openStudioModal('classic')">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
                 </svg>
                 <span>Buka Simulasi Sesi Foto</span>
-            </button>
+            </x-button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -697,7 +697,7 @@
             &ldquo;Aku di Malang, dia di Bandung. Selama dua tahun LDR, foto bareng kami cuma hasil screenshot yang pecah. Waktu pertama kali coba SEFRAME dan cetak hasilnya, rasanya seperti kami habis kencan betulan.&rdquo;
         </blockquote>
         <div class="flex flex-col items-center gap-1">
-            <span class="font-medium text-base text-black">Nadia &amp; Rizky</span>
+            <span class="font-medium text-base text-black">Elmira &amp; Rizky</span>
             <span class="text-xs text-neutral-500 font-mono">LDR Malang &ndash; Bandung &bull; 2 Tahun Bersama</span>
         </div>
     </div>
@@ -749,9 +749,9 @@
                         </li>
                     </ul>
                 </div>
-                <button type="button" class="btn-secondary w-full" onclick="openStudioModal('classic')">
+                <x-button variant="secondary" class="w-full" type="button" onclick="openStudioModal('classic')">
                     Mulai Sesi Gratis
-                </button>
+                </x-button>
             </div>
 
             <!-- Paket Premium -->
@@ -762,7 +762,7 @@
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-xs font-mono font-bold uppercase tracking-wider text-black">SATU MOMEN</span>
-                        <span class="badge-mint text-[11px]">Best Value</span>
+                        <x-badge variant="mint" class="text-[11px]">Best Value</x-badge>
                     </div>
                     <div class="mb-6">
                         <div class="text-4xl font-medium text-black font-sans">Rp 15.000</div>
@@ -791,9 +791,9 @@
                         </li>
                     </ul>
                 </div>
-                <a href="{{ route('register') }}" class="btn-primary w-full text-center">
+                <x-button class="w-full text-center" href="{{ route('register') }}">
                     Beli untuk Satu Sesi &rarr;
-                </a>
+                </x-button>
             </div>
         </div>
     </div>
@@ -887,17 +887,17 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-4">
-            <button type="button" class="btn-primary text-base h-12 px-8" onclick="openStudioModal('classic')">
+            <x-button class="text-base h-12 px-8" type="button" onclick="openStudioModal('classic')">
                 <span>Coba Simulasi Sesi Foto Sekarang</span>
-            </button>
+            </x-button>
             @auth
-                <a href="{{ route('dashboard') }}" class="btn-secondary text-base h-12 px-8 bg-white">
+                <x-button variant="secondary" class="text-base h-12 px-8 bg-white" href="{{ route('dashboard') }}">
                     Masuk ke Dashboard
-                </a>
+                </x-button>
             @else
-                <a href="{{ route('register') }}" class="btn-secondary text-base h-12 px-8 bg-white">
+                <x-button variant="secondary" class="text-base h-12 px-8 bg-white" href="{{ route('register') }}">
                     Daftar Akun Gratis
-                </a>
+                </x-button>
             @endauth
         </div>
         <p class="text-xs font-light text-neutral-500 mt-4">
@@ -1006,9 +1006,9 @@
 
                             <!-- Pose selector pills -->
                             <div class="flex gap-1 mt-2 flex-wrap justify-center">
-                                <button type="button" class="btn-secondary text-[11px] h-6 px-2.5 bg-white text-black" onclick="setUserPose('smile')">😊 Senyum</button>
-                                <button type="button" class="btn-secondary text-[11px] h-6 px-2.5 bg-white text-black" onclick="setUserPose('peace')">✌️ Peace</button>
-                                <button type="button" class="btn-secondary text-[11px] h-6 px-2.5 bg-white text-black" onclick="setUserPose('love')">🫶 Love</button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('smile')">😊 Senyum</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('peace')">✌️ Peace</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('love')">🫶 Love</x-button>
                             </div>
                         </div>
 
@@ -1030,9 +1030,9 @@
 
                             <!-- Partner Pose selector -->
                             <div class="flex gap-1 mt-2 flex-wrap justify-center">
-                                <button type="button" class="btn-secondary text-[11px] h-6 px-2.5 bg-white text-black" onclick="setPartnerPose('smile')">😊 Senyum</button>
-                                <button type="button" class="btn-secondary text-[11px] h-6 px-2.5 bg-white text-black" onclick="setPartnerPose('wink')">😉 Kedip</button>
-                                <button type="button" class="btn-secondary text-[11px] h-6 px-2.5 bg-white text-black" onclick="setPartnerPose('love')">🫶 Love</button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('smile')">😊 Senyum</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('wink')">😉 Kedip</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('love')">🫶 Love</x-button>
                             </div>
                         </div>
                     </div>
@@ -1040,21 +1040,21 @@
 
                 <!-- Shutter Trigger Controls -->
                 <div class="mt-4 flex flex-col gap-2.5">
-                    <button type="button" id="btn-studio-shutter" class="btn-primary w-full h-11 text-sm font-medium gap-2" onclick="triggerStudioShutter()">
+                    <x-button class="w-full h-11 text-sm font-medium gap-2" type="button" id="btn-studio-shutter" onclick="triggerStudioShutter()">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
                         <span>Jepret Serentak (Take <span id="btn-take-num">1</span>)</span>
-                    </button>
+                    </x-button>
 
                     <div class="flex gap-2">
-                        <button type="button" class="btn-secondary flex-1 h-8 text-xs bg-white" onclick="resetStudioTakes()">
+                        <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="resetStudioTakes()">
                             Reset Ulang
-                        </button>
-                        <button type="button" class="btn-secondary flex-1 h-8 text-xs bg-white" onclick="fillAllRandomTakes()">
+                        </x-button>
+                        <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="fillAllRandomTakes()">
                             Auto-Fill 4 Take ✨
-                        </button>
+                        </x-button>
                     </div>
 
                     <p class="text-xs font-light text-neutral-500 mt-1">
@@ -1120,18 +1120,18 @@
 
                 <!-- Download & Save action -->
                 <div class="mt-4 w-full max-w-[320px] flex flex-col gap-2">
-                    <button type="button" class="btn-primary w-full h-10 text-xs gap-2" onclick="downloadStudioStrip()">
+                    <x-button class="w-full h-10 text-xs gap-2" type="button" onclick="downloadStudioStrip()">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
                             <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
                         <span>Unduh Foto (PNG Canvas)</span>
-                    </button>
+                    </x-button>
 
-                    <a href="{{ route('register') }}" class="btn-secondary w-full h-9 text-xs text-center bg-white">
+                    <x-button variant="secondary" class="w-full h-9 text-xs text-center bg-white" href="{{ route('register') }}">
                         Buat Sesi Asli Bareng Dia &rarr;
-                    </a>
+                    </x-button>
                 </div>
             </div>
         </div>

@@ -1,15 +1,32 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Creator\DashboardController as CreatorDashboardController;
 use App\Http\Controllers\Creator\FrameController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FrameCatalogController;
+use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\PhotoSessionController;
 use Illuminate\Support\Facades\Route;
 
 // Publik (guest + semua role)
 Route::view('/', 'welcome')->name('home');
+
+// Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
+Route::get('/room/{code}', [PhotoSessionController::class, 'joinByCode'])->name('room.join');
+
+Route::prefix('user')->name('user.')->group(function () {
+    Route::get('/sessions/{session:uuid}', [PhotoSessionController::class, 'show'])->name('sessions.show');
+    Route::post('/sessions/{session:uuid}/photos', [PhotoSessionController::class, 'uploadPhoto'])->name('sessions.photos.store');
+    Route::post('/sessions/join', [PhotoSessionController::class, 'join'])->name('sessions.join');
+});
+
+// Alias rute sesi langsung: /sessions/{uuid}
+Route::get('/sessions/{session:uuid}', [PhotoSessionController::class, 'show']);
 
 // Khusus guest
 Route::middleware('guest')->group(function () {
@@ -35,16 +52,22 @@ Route::middleware('auth')->group(function () {
     // Redirect otomatis sesuai role
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+    // Katalog publik semua frame yang dipublikasikan kreator
+    Route::get('/frames', [FrameCatalogController::class, 'index'])->name('frames.index');
+
     Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
     });
 
     Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {
-        Route::view('/dashboard', 'creator.dashboard')->name('dashboard');
+        Route::get('/dashboard', CreatorDashboardController::class)->name('dashboard');
         Route::resource('frames', FrameController::class);
     });
 
-    Route::middleware('role:user')->prefix('user')->name('user.')->group(function () {
-        Route::view('/dashboard', 'user.dashboard')->name('dashboard');
+    // Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('/dashboard', UserDashboardController::class)->middleware('role:user')->name('dashboard');
+        Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');
+        Route::delete('/sessions/{session}', [PhotoSessionController::class, 'destroy'])->name('sessions.destroy');
     });
 });

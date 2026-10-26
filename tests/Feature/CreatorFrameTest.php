@@ -53,16 +53,23 @@ class CreatorFrameTest extends TestCase
         $response = $this->actingAs($creator)->get(route('creator.dashboard'));
         $response->assertOk();
         $response->assertSee('Studio Desain');
+        $response->assertDontSee('Galeri Strip');
+        $response->assertDontSee('Paket Kuota');
 
         $response = $this->actingAs($creator)->get(route('creator.frames.index'));
         $response->assertOk();
-        $response->assertSee('Koleksi Template');
+        $response->assertSee('TOTAL FRAME ANDA');
+        $response->assertSee('+ Desain Frame Baru');
+        $response->assertDontSee('Galeri Strip');
+        $response->assertDontSee('Paket Kuota');
 
         $response = $this->actingAs($creator)->get(route('creator.frames.create'));
         $response->assertOk();
-        $response->assertSee('Visual Frame');
+        $response->assertSee('Kanvas Penentu Lokasi Foto');
         $response->assertSee('Lokal Laptop User');
         $response->assertSee('Simpan &amp; Publikasikan Frame', false);
+        $response->assertDontSee('Galeri Strip');
+        $response->assertDontSee('Paket Kuota');
     }
 
     public function test_creator_can_create_and_view_frame(): void
@@ -169,6 +176,48 @@ class CreatorFrameTest extends TestCase
         $response->assertSee('15');
     }
 
+    public function test_creator_can_update_frame_with_new_image_file(): void
+    {
+        Storage::fake('public');
+
+        $creator = User::factory()->creator()->create();
+
+        $frame = Frame::create([
+            'creator_id' => $creator->id,
+            'title' => 'Original Frame',
+            'slug' => 'original-frame-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/old.png',
+            'preview_path' => 'frames/old.png',
+            'layout_config' => ['slots' => []],
+            'slot_count' => 1,
+            'price_points' => 0,
+            'is_active' => true,
+        ]);
+
+        $updatePayload = [
+            'title' => 'Updated Frame With New Image',
+            'aspect_ratio' => '2:3',
+            'price_points' => 5,
+            'layout_config' => json_encode([
+                'canvas' => ['width' => 800, 'height' => 1200, 'background_color' => '#ffffff'],
+                'slots' => [
+                    ['id' => 1, 'order' => 1, 'label' => 'Slot 1', 'x' => 50, 'y' => 100, 'width' => 700, 'height' => 450, 'rotation' => 0],
+                ],
+            ]),
+            'overlay_image' => UploadedFile::fake()->image('new-frame.png', 800, 1200),
+        ];
+
+        $response = $this->actingAs($creator)->put(route('creator.frames.update', $frame), $updatePayload);
+        $response->assertRedirect(route('creator.frames.show', $frame));
+        $response->assertSessionHas('success');
+
+        $frame->refresh();
+        $this->assertEquals('Updated Frame With New Image', $frame->title);
+        $this->assertNotEquals('frames/old.png', $frame->overlay_path);
+        Storage::disk('public')->assertExists($frame->overlay_path);
+    }
+
     public function test_creator_cannot_edit_another_creators_frame(): void
     {
         $creatorA = User::factory()->creator()->create();
@@ -197,6 +246,53 @@ class CreatorFrameTest extends TestCase
             'layout_config' => json_encode(['slots' => []]),
         ]);
         $response->assertForbidden();
+    }
+
+    public function test_creator_can_view_own_draft_frame(): void
+    {
+        $creator = User::factory()->creator()->create();
+
+        $draft = Frame::create([
+            'creator_id' => $creator->id,
+            'title' => 'Draft Frame Uji Coba',
+            'slug' => 'draft-frame-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/test.png',
+            'preview_path' => 'frames/test.png',
+            'layout_config' => ['canvas' => ['width' => 800, 'height' => 1200], 'slots' => []],
+            'slot_count' => 1,
+            'price_points' => 0,
+            'is_active' => false,
+        ]);
+
+        // Pemilik bisa melihat frame draft miliknya sendiri
+        $response = $this->actingAs($creator)->get(route('creator.frames.show', $draft));
+        $response->assertOk();
+        $response->assertSee('Draft Frame Uji Coba');
+        $response->assertSee('DRAF');
+    }
+
+    public function test_other_creator_cannot_view_draft_frame(): void
+    {
+        $creatorA = User::factory()->creator()->create();
+        $creatorB = User::factory()->creator()->create();
+
+        $draftFrame = Frame::create([
+            'creator_id' => $creatorA->id,
+            'title' => 'Private Draft Frame',
+            'slug' => 'private-draft-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/test.png',
+            'preview_path' => 'frames/test.png',
+            'layout_config' => ['canvas' => ['width' => 800, 'height' => 1200], 'slots' => []],
+            'slot_count' => 1,
+            'price_points' => 0,
+            'is_active' => false,
+        ]);
+
+        // Creator B tidak boleh melihat draft frame milik Creator A
+        $response = $this->actingAs($creatorB)->get(route('creator.frames.show', $draftFrame));
+        $response->assertNotFound();
     }
 
     public function test_superadmin_can_edit_any_frame(): void

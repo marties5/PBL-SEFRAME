@@ -13,7 +13,7 @@
                     <circle cx="12" cy="12" r="3" fill="#000000"/>
                     <circle cx="12" cy="12" r="1.2" fill="#3cd9b3"/>
                 </svg>
-                <span class="badge-mint">AKSES BILIK SEFRAME</span>
+                <x-badge variant="mint">AKSES BILIK SEFRAME</x-badge>
             </div>
             <h1 class="font-sans font-medium text-2xl sm:text-3xl text-black tracking-tight mb-1.5">
                 Masuk ke Akun
@@ -58,9 +58,9 @@
                 </label>
             </div>
 
-            <button type="submit" class="btn-primary w-full h-11 text-sm">
+            <x-button class="w-full h-11 text-sm" type="submit">
                 Masuk ke Bilik Foto
-            </button>
+            </x-button>
         </form>
 
         <!-- Footer link -->
