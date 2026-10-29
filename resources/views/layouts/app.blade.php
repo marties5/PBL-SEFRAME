@@ -77,7 +77,7 @@
                 @php
                     $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
                     $isFramesIndex = request()->routeIs('creator.frames.index');
-                    $isFramesCreate = request()->routeIs('creator.frames.create');
+                    $isFramesCreate = request()->routeIs('creator.frames.create', 'creator.frames.select-ratio');
                     $isPublicCatalog = request()->routeIs('frames.index');
                 @endphp
 
@@ -116,7 +116,7 @@
                         <span>Katalog Frame</span>
                     </a>
 
-                    <a href="{{ route('creator.frames.create') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesCreate ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                    <a href="{{ route('creator.frames.select-ratio') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesCreate ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>

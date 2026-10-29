@@ -333,4 +333,25 @@ class CreatorFrameTest extends TestCase
         $this->assertEquals('Admin Updated Frame', $frame->title);
         $this->assertEquals(90, $frame->layout_config['slots'][0]['rotation']);
     }
+
+    public function test_creator_can_access_select_ratio_and_create_with_selected_ratio(): void
+    {
+        $creator = User::factory()->creator()->create();
+
+        // 1. Creator dapat mengakses halaman pilih ratio
+        $response = $this->actingAs($creator)->get(route('creator.frames.select-ratio'));
+        $response->assertOk();
+        $response->assertSee('Pilih Format Rasio Bingkai Photobooth');
+        $response->assertSee('2:3 Standar');
+        $response->assertSee('1:3 Strip');
+        $response->assertSee('1:1 Square');
+        $response->assertSee('16:9 Lebar');
+
+        // 2. Creator membuka create dengan parameter ratio=1:3
+        $response = $this->actingAs($creator)->get(route('creator.frames.create', ['ratio' => '1:3']));
+        $response->assertOk();
+        $response->assertDontSee('Susunan Z-Index Frame &amp; Foto', false);
+        $response->assertDontSee('Sudut Rotasi Slot');
+        $response->assertDontSee('SLOT AKTIF');
+    }
 }

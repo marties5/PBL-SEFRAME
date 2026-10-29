@@ -51,7 +51,7 @@
                 <p class="text-xs sm:text-sm text-neutral-500 font-light mt-1">Daftar desain frame yang telah Anda unggah, dilengkapi ringkasan rasio, slot, dan aksi pengujian</p>
             </div>
             <div class="flex items-center gap-3">
-                <x-button size="sm" class="flex-shrink-0" href="{{ route('creator.frames.create') }}">
+                <x-button size="sm" class="flex-shrink-0" href="{{ route('creator.frames.select-ratio') }}">
                     + Buat Frame Baru
                 </x-button>
                 <x-button variant="secondary" size="sm" class="flex-shrink-0" href="{{ route('creator.frames.index') }}">
@@ -161,7 +161,7 @@
                     <p class="text-xs sm:text-sm text-neutral-500 font-light max-w-md mb-6 leading-relaxed">
                         Anda belum memiliki desain frame. Mulai rancang templat frame pertama Anda dan atur koordinat slot foto secara visual.
                     </p>
-                    <x-button href="{{ route('creator.frames.create') }}">
+                    <x-button href="{{ route('creator.frames.select-ratio') }}">
                         + Rancang Frame Pertama
                     </x-button>
                 </div>

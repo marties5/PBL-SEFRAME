@@ -31,11 +31,24 @@ class FrameController extends Controller
     }
 
     /**
+     * Tampilkan halaman pemilihan rasio bingkai sebelum masuk ke editor.
+     */
+    public function selectRatio(): View
+    {
+        return view('creator.frames.select-ratio');
+    }
+
+    /**
      * Tampilkan formulir unggah frame dan Visual Interactive Slot Editor.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('creator.frames.create');
+        $selectedRatio = $request->query('ratio', '2:3');
+        if (! in_array($selectedRatio, ['1:3', '2:3', '1:1', '16:9'], true)) {
+            $selectedRatio = '2:3';
+        }
+
+        return view('creator.frames.create', compact('selectedRatio'));
     }
 
     /**

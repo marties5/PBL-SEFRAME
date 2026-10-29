@@ -21,6 +21,9 @@
             <a href="{{ route('creator.frames.index') }}" class="font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5 mr-1">
                 &larr; Katalog Frame
             </a>
+            <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5 mr-1">
+                &larr; Ganti Rasio Bingkai
+            </a>
             <x-badge variant="mint">SLOT EDITOR</x-badge>
             <span class="font-sans font-medium text-black text-sm">Visual Frame &amp; Slot Editor</span>
             <x-info-popover title="Visual Slot Editor">
@@ -62,7 +65,81 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <!-- Kolom Kiri: Visual Canvas Slot Editor (7 Kolom) -->
-            <div class="lg:col-span-7 flex flex-col gap-8">
+            <div class="lg:col-span-7 flex flex-col gap-6">
+
+                <!-- Pilihan Rasio Aspek (Tab Segmented Bar di atas Kanvas) -->
+                <div class="border border-black bg-white p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <label class="font-mono text-xs uppercase tracking-wider font-bold text-black flex items-center gap-1.5">
+                                <span>Rasio Aspek Bingkai</span>
+                                <span class="text-rose-600">*</span>
+                            </label>
+                            <x-info-popover title="Rasio Aspek Bingkai">
+                                Klik salah satu tab rasio untuk mengubah proporsi bingkai secara live. Ukuran kanvas penentu lokasi foto akan otomatis beradaptasi.
+                            </x-info-popover>
+                        </div>
+                        <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-[11px] text-neutral-500 hover:text-black transition">
+                            &larr; Panduan Format Rasio
+                        </a>
+                    </div>
+
+                    <!-- Hidden Input for Form Submission -->
+                    <input type="hidden" name="aspect_ratio" id="aspect_ratio" value="{{ old('aspect_ratio', $selectedRatio ?? '2:3') }}" required />
+
+                    <!-- Tabs Pilihan Rasio Aspek -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="aspectRatioTabs" role="tablist">
+                        <!-- Tab 2:3 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="2:3"
+                            onclick="selectAspectRatioTab('2:3')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '2:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">2:3</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Standar 4R</span>
+                        </button>
+
+                        <!-- Tab 1:3 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="1:3"
+                            onclick="selectAspectRatioTab('1:3')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '1:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">1:3</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Strip Vertikal</span>
+                        </button>
+
+                        <!-- Tab 1:1 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="1:1"
+                            onclick="selectAspectRatioTab('1:1')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '1:1' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">1:1</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Square / Polaroid</span>
+                        </button>
+
+                        <!-- Tab 16:9 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="16:9"
+                            onclick="selectAspectRatioTab('16:9')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '16:9' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">16:9</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Landscape</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="border border-black bg-white rounded-none">
                     <div class="px-6 py-4 border-b border-black flex items-center justify-between flex-wrap gap-3">
                         <div class="flex items-center gap-3">
@@ -115,36 +192,7 @@
                             </div>
                         </div>
 
-                        <!-- Panel Inspektur Rotasi Slot Aktif -->
-                        <div id="activeSlotInspector" class="mb-5 p-3.5 bg-neutral-50 border border-black flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                                <span id="inspectorSlotTitle" class="font-mono text-xs uppercase font-bold text-black">PILIH SLOT DI KANVAS</span>
-                                <x-info-popover title="Sudut Rotasi Slot">
-                                    Klik salah satu kotak slot pada kanvas di bawah, lalu klik tombol rotasi derajat di samping untuk memiringkan slot foto.
-                                </x-info-popover>
-                            </div>
 
-                            <!-- Kontrol Sudut Rotasi Cepat -->
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-mono text-[10px] text-neutral-500 uppercase mr-1">Rotasi:</span>
-                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(-15)" title="Putar ke kiri 15 derajat">
-                                    -15&deg;
-                                </x-button>
-                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(15)" title="Putar ke kanan 15 derajat">
-                                    +15&deg;
-                                </x-button>
-                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(-90)" title="Putar -90 derajat">
-                                    -90&deg;
-                                </x-button>
-                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="stepActiveSlotRotation(90)" title="Putar +90 derajat">
-                                    +90&deg;
-                                </x-button>
-                                <x-button variant="secondary" size="sm" class="text-[11px] h-7 px-2" type="button" onclick="setActiveSlotRotation(0)" title="Tegakkan slot (0 derajat)">
-                                    0&deg; Tegak
-                                </x-button>
-                            </div>
-                        </div>
 
                         <!-- Area Interactive Viewport Kanvas (Flat Hairline Wrapper) -->
                         <div class="relative bg-neutral-100 border border-black p-6 flex items-center justify-center overflow-x-auto min-h-[520px]" style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;">
@@ -299,69 +347,25 @@
                             />
                         </div>
 
-                        <!-- Input Rasio & Harga -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <label for="aspect_ratio" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
-                                        Rasio Aspek <span class="text-rose-600">*</span>
-                                    </label>
-                                    <x-info-popover title="Rasio Aspek">
-                                        Ukuran orientasi bingkai: 2:3 untuk foto standar 4R, 1:3 untuk photostrip vertikal 3 foto, atau 1:1 untuk polaroid.
-                                    </x-info-popover>
-                                </div>
-                                <select 
-                                    name="aspect_ratio" 
-                                    id="aspect_ratio" 
-                                    class="w-full h-11 px-3 text-xs bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition cursor-pointer"
-                                    required
-                                >
-                                    <option value="2:3">2:3 (Standar 4R / Duo)</option>
-                                    <option value="1:3">1:3 (Strip Vertikal)</option>
-                                    <option value="1:1">1:1 (Persegi / Polaroid)</option>
-                                    <option value="16:9">16:9 (Landscape)</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <label for="price_points" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
-                                        Harga Poin <span class="text-rose-600">*</span>
-                                    </label>
-                                    <x-info-popover title="Harga Poin">
-                                        Tentukan harga poin untuk memakai frame ini. Isi 0 untuk menjadikan frame gratis bagi semua user.
-                                    </x-info-popover>
-                                </div>
-                                <input 
-                                    type="number" 
-                                    name="price_points" 
-                                    id="price_points" 
-                                    value="0" 
-                                    min="0"
-                                    class="w-full h-11 px-4 text-sm bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition"
-                                    required 
-                                />
-                            </div>
-                        </div>
-
-                        <!-- Pilihan Susunan Z-Index Layer -->
+                        <!-- Input Harga Poin -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label for="layer_mode" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
-                                    Susunan Z-Index Frame &amp; Foto <span class="text-rose-600">*</span>
+                                <label for="price_points" class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">
+                                    Harga Poin <span class="text-rose-600">*</span>
                                 </label>
-                                <x-info-popover title="Susunan Z-Index">
-                                    Pilih "Foto di Atas Frame" jika gambar desain Anda tidak memiliki lubang transparan (gambar solid), foto akan otomatis tampil di atas desain. Pilih "Frame di Atas Foto" jika gambar PNG Anda sudah memiliki lubang transparan.
+                                <x-info-popover title="Harga Poin">
+                                    Tentukan harga poin untuk memakai frame ini. Isi 0 untuk menjadikan frame gratis bagi semua user.
                                 </x-info-popover>
                             </div>
-                            <select 
-                                name="layer_mode" 
-                                id="layer_mode" 
-                                class="w-full h-11 px-3 text-xs bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition cursor-pointer"
-                            >
-                                <option value="photo_on_top" selected>Foto di Atas Frame (Bisa untuk Gambar Tanpa Lubang Transparan)</option>
-                                <option value="frame_on_top">Frame di Atas Foto (Memerlukan PNG Berlubang Transparan)</option>
-                            </select>
+                            <input 
+                                type="number" 
+                                name="price_points" 
+                                id="price_points" 
+                                value="0" 
+                                min="0"
+                                class="w-full h-11 px-4 text-sm bg-white border border-black font-sans text-black rounded-[16px] outline-none focus:ring-1 focus:ring-black transition"
+                                required 
+                            />
                         </div>
 
                         <!-- Deskripsi -->
@@ -411,18 +415,70 @@
 <script>
     // Kunci penyimpanan lokal laptop user (Client-Side Storage)
     const STORAGE_KEY = 'seframe_local_frame_create_draft';
+    const INITIAL_SELECTED_RATIO = "{{ old('aspect_ratio', $selectedRatio ?? '2:3') }}";
 
-    // Dimensi kanvas virtual dasar (800 x 1200 px)
-    let VIRTUAL_WIDTH = 800;
-    let VIRTUAL_HEIGHT = 1200;
-    let SCALE = 400 / VIRTUAL_WIDTH; // Tampilan layar 400px (rasio 0.5)
+    // Konfigurasi Dimensi & Skala Live untuk Setiap Rasio Aspek Bingkai
+    const ASPECT_CONFIGS = {
+        '2:3': {
+            width: 800,
+            height: 1200,
+            containerWidth: 400,
+            containerHeight: 600,
+            scale: 0.5,
+            badge: '800 × 1200 PX',
+            defaultSlots: [
+                { id: 1, order: 1, label: "Slot 1 (Atas)", x: 50, y: 95, width: 700, height: 460, rotation: 0 },
+                { id: 2, order: 2, label: "Slot 2 (Bawah)", x: 50, y: 610, width: 700, height: 460, rotation: 0 }
+            ]
+        },
+        '1:3': {
+            width: 600,
+            height: 1800,
+            containerWidth: 200,
+            containerHeight: 600,
+            scale: 200 / 600,
+            badge: '600 × 1800 PX',
+            defaultSlots: [
+                { id: 1, order: 1, label: "Slot 1 (Atas)", x: 50, y: 80, width: 500, height: 500, rotation: 0 },
+                { id: 2, order: 2, label: "Slot 2 (Tengah)", x: 50, y: 640, width: 500, height: 500, rotation: 0 },
+                { id: 3, order: 3, label: "Slot 3 (Bawah)", x: 50, y: 1200, width: 500, height: 500, rotation: 0 }
+            ]
+        },
+        '1:1': {
+            width: 800,
+            height: 800,
+            containerWidth: 460,
+            containerHeight: 460,
+            scale: 460 / 800,
+            badge: '800 × 800 PX',
+            defaultSlots: [
+                { id: 1, order: 1, label: "Slot 1 (Utama)", x: 70, y: 70, width: 660, height: 660, rotation: 0 }
+            ]
+        },
+        '16:9': {
+            width: 1280,
+            height: 720,
+            containerWidth: 560,
+            containerHeight: 315,
+            scale: 560 / 1280,
+            badge: '1280 × 720 PX',
+            defaultSlots: [
+                { id: 1, order: 1, label: "Slot 1 (Kiri)", x: 60, y: 60, width: 550, height: 600, rotation: 0 },
+                { id: 2, order: 2, label: "Slot 2 (Kanan)", x: 670, y: 60, width: 550, height: 600, rotation: 0 }
+            ]
+        }
+    };
+
+    let currentRatio = INITIAL_SELECTED_RATIO in ASPECT_CONFIGS ? INITIAL_SELECTED_RATIO : '2:3';
+    let currentConfig = ASPECT_CONFIGS[currentRatio];
+
+    // Dimensi kanvas virtual dasar
+    let VIRTUAL_WIDTH = currentConfig.width;
+    let VIRTUAL_HEIGHT = currentConfig.height;
+    let SCALE = currentConfig.scale;
 
     // State list slots bawaan
-    const DEFAULT_SLOTS = [
-        { id: 1, order: 1, label: "Slot 1 (Atas)", x: 50, y: 95, width: 700, height: 460, rotation: 0 },
-        { id: 2, order: 2, label: "Slot 2 (Bawah)", x: 50, y: 610, width: 700, height: 460, rotation: 0 }
-    ];
-
+    const DEFAULT_SLOTS = currentConfig.defaultSlots;
     let slots = JSON.parse(JSON.stringify(DEFAULT_SLOTS));
     let activeSlotId = 1;
 
@@ -453,6 +509,69 @@
     };
 
     /**
+     * Pilih rasio aspek melalui tab bar
+     */
+    function selectAspectRatioTab(ratio) {
+        handleAspectRatioChange(ratio, false);
+    }
+
+    /**
+     * Live perubahan dimensi kanvas & container saat memilih rasio aspek bingkai
+     */
+    function handleAspectRatioChange(ratio, resetSlots = false) {
+        if (!ASPECT_CONFIGS[ratio]) return;
+        currentRatio = ratio;
+        currentConfig = ASPECT_CONFIGS[ratio];
+
+        VIRTUAL_WIDTH = currentConfig.width;
+        VIRTUAL_HEIGHT = currentConfig.height;
+        SCALE = currentConfig.scale;
+
+        const container = document.getElementById('canvasContainer');
+        if (container) {
+            container.style.width = currentConfig.containerWidth + 'px';
+            container.style.height = currentConfig.containerHeight + 'px';
+        }
+
+        const badgeDim = document.getElementById('canvasDimensionBadge');
+        if (badgeDim) badgeDim.textContent = currentConfig.badge;
+        const badgeScale = document.getElementById('canvasScaleBadge');
+        if (badgeScale) badgeScale.textContent = `KANVAS: ${currentConfig.badge} (${ratio})`;
+
+        const inputEl = document.getElementById('aspect_ratio');
+        if (inputEl && inputEl.value !== ratio) {
+            inputEl.value = ratio;
+        }
+
+        // Sinkronisasi status visual tab
+        const tabBtns = document.querySelectorAll('.ratio-tab-btn');
+        tabBtns.forEach(btn => {
+            const btnRatio = btn.getAttribute('data-ratio');
+            if (btnRatio === ratio) {
+                btn.className = 'ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none bg-black text-white font-semibold shadow-none';
+            } else {
+                btn.className = 'ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none bg-white text-neutral-700 hover:bg-neutral-100 font-normal';
+            }
+        });
+
+        if (resetSlots) {
+            slots = JSON.parse(JSON.stringify(currentConfig.defaultSlots));
+            activeSlotId = slots[0]?.id || null;
+        } else {
+            // Pastikan koordinat slot tidak berada di luar kanvas baru
+            slots.forEach(slot => {
+                if (slot.width > VIRTUAL_WIDTH) slot.width = Math.max(80, VIRTUAL_WIDTH - 60);
+                if (slot.height > VIRTUAL_HEIGHT) slot.height = Math.max(80, VIRTUAL_HEIGHT - 60);
+                if (slot.x + slot.width > VIRTUAL_WIDTH) slot.x = Math.max(0, VIRTUAL_WIDTH - slot.width);
+                if (slot.y + slot.height > VIRTUAL_HEIGHT) slot.y = Math.max(0, VIRTUAL_HEIGHT - slot.height);
+            });
+        }
+
+        renderSlots(true);
+        saveToLocalStorage(true);
+    }
+
+    /**
      * Simpan proses perpindahan lokasi frame ke memori lokal laptop user (localStorage)
      * Tanpa melakukan koneksi realtime / query ke Database.
      */
@@ -461,6 +580,7 @@
             const timeNow = new Date();
             const timeFormatted = timeNow.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const payload = {
+                aspect_ratio: currentRatio,
                 canvas: {
                     width: VIRTUAL_WIDTH,
                     height: VIRTUAL_HEIGHT,
@@ -518,15 +638,34 @@
                 } catch (err) {}
             }
 
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlRatio = urlParams.get('ratio');
+
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return false;
+            if (!raw) {
+                if (urlRatio && ASPECT_CONFIGS[urlRatio]) {
+                    handleAspectRatioChange(urlRatio, true);
+                } else if (INITIAL_SELECTED_RATIO && ASPECT_CONFIGS[INITIAL_SELECTED_RATIO]) {
+                    handleAspectRatioChange(INITIAL_SELECTED_RATIO, true);
+                }
+                return false;
+            }
 
             const data = JSON.parse(raw);
             if (data && Array.isArray(data.slots) && data.slots.length > 0) {
+                // Jika pengguna sengaja memilih rasio baru dari URL awal, terapkan rasio baru tersebut
+                if (urlRatio && ASPECT_CONFIGS[urlRatio] && data.aspect_ratio && data.aspect_ratio !== urlRatio) {
+                    handleAspectRatioChange(urlRatio, true);
+                    return false;
+                }
+
                 slots = data.slots;
                 activeSlotId = slots[0]?.id || 1;
 
-                if (data.canvas && data.canvas.width && data.canvas.height) {
+                const savedRatio = data.aspect_ratio || INITIAL_SELECTED_RATIO;
+                if (savedRatio && ASPECT_CONFIGS[savedRatio]) {
+                    handleAspectRatioChange(savedRatio, false);
+                } else if (data.canvas && data.canvas.width && data.canvas.height) {
                     VIRTUAL_WIDTH = data.canvas.width;
                     VIRTUAL_HEIGHT = data.canvas.height;
 
@@ -731,13 +870,7 @@
     }
 
     function updateActiveSlotInspector() {
-        const slot = slots.find(s => s.id === activeSlotId);
-        const titleEl = document.getElementById('inspectorSlotTitle');
-        if (slot) {
-            titleEl.textContent = `SLOT AKTIF #${slot.order}: ${slot.label.toUpperCase()} (${slot.rotation || 0}°)`;
-        } else {
-            titleEl.textContent = 'PILIH SLOT DI KANVAS';
-        }
+        // Panel inspektur slot telah dihapus dari formulir create
     }
 
     // Render kotak slot di kanvas dan perbarui tabel koordinat
@@ -991,7 +1124,7 @@
                 height: VIRTUAL_HEIGHT,
                 background_color: "#ffffff"
             },
-            layer_mode: document.getElementById('layer_mode')?.value || 'photo_on_top',
+            layer_mode: 'photo_on_top',
             slots: slots
         };
         const input = document.getElementById('layoutConfigInput');
@@ -1083,9 +1216,14 @@
     // Inisialisasi awal saat halaman dibuka di laptop pengguna
     document.addEventListener('DOMContentLoaded', () => {
         const recovered = loadFromLocalStorage();
-        renderSlots();
         if (!recovered) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlRatio = urlParams.get('ratio');
+            const ratioToApply = (urlRatio && ASPECT_CONFIGS[urlRatio]) ? urlRatio : INITIAL_SELECTED_RATIO;
+            handleAspectRatioChange(ratioToApply, true);
             saveToLocalStorage(true);
+        } else {
+            renderSlots();
         }
     });
 </script>

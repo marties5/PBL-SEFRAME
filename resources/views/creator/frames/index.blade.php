@@ -57,7 +57,7 @@
                 <span>URUTAN:</span>
                 <span class="text-black font-medium">Terbaru Diunggah</span>
             </div>
-            <x-button size="sm" href="{{ route('creator.frames.create') }}">
+            <x-button size="sm" href="{{ route('creator.frames.select-ratio') }}">
                 <svg class="w-3.5 h-3.5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -81,7 +81,7 @@
             <p class="text-xs sm:text-sm text-neutral-500 font-light max-w-md mb-6 leading-relaxed">
                 Mulai rancang frame photobooth pertama Anda dengan mengunggah gambar transparan (.PNG) dan mengatur letak slot foto secara presisi.
             </p>
-            <x-button href="{{ route('creator.frames.create') }}">
+            <x-button href="{{ route('creator.frames.select-ratio') }}">
                 + Buat Desain Frame Pertama
             </x-button>
         </div>
