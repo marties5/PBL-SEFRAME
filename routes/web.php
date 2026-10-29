@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {
         Route::get('/dashboard', CreatorDashboardController::class)->name('dashboard');
+        Route::get('/frames/select-ratio', [FrameController::class, 'selectRatio'])->name('frames.select-ratio');
         Route::resource('frames', FrameController::class);
     });
 

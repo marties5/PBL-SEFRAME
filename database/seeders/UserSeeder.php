@@ -46,6 +46,20 @@ class UserSeeder extends Seeder
                 'password' => 'password123',
                 'is_active' => true,
             ],
+            [
+                'name' => 'Zhidan Marties',
+                'email' => 'zhidanmarties@gmail.com',
+                'role' => RoleSlug::Creator,
+                'password' => '$2y$12$Ezw1C/Pn93FrdweJb8bfAe8GdT3Si7ctjLNcRv8jwwu37xp6vPvaK',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'zhidan maries',
+                'email' => 'zhidancreator@gmail.com',
+                'role' => RoleSlug::Creator,
+                'password' => '$2y$12$3rawY4Gd1gIBq8Y8ZGc5heGi3XRpPd6xpEtXexNPoLxmb0fdqHp0m',
+                'is_active' => true,
+            ],
 
             // 3. Akun User (Pengguna Biasa)
             [
@@ -60,6 +74,41 @@ class UserSeeder extends Seeder
                 'email' => 'user@example.com',
                 'role' => RoleSlug::User,
                 'password' => 'password123',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Zhidan Marties',
+                'email' => 'user@gmail.com',
+                'role' => RoleSlug::User,
+                'password' => '$2y$12$PWxz08kY7GJSpj29RiUge.IKSkufEDRTfJMKZKCc4YrcGs0tBiwsm',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'alex marquest',
+                'email' => 'martieszhidan@gmail.com',
+                'role' => RoleSlug::User,
+                'password' => '$2y$12$5YFWFehipoJ1H2FufENXB.8tyPlyQUc/M4qw1XE58WQwrRIfESGAO',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'zhidan maries',
+                'email' => 'martieszhidan55@gmail.com',
+                'role' => RoleSlug::User,
+                'password' => '$2y$12$jIZQd8Uv8Dv7PINkNcdS0emxDKu6eLLQx8HfQX8P6KqcLRTEeubEy',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'zhidan maries',
+                'email' => 'martieszhidan5555@gmail.com',
+                'role' => RoleSlug::User,
+                'password' => '$2y$12$9lLE2WHKuA1eQRkg1adSROYBG/b97/1vssc.5oheiExw/Auuis..i',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'zhidan maries',
+                'email' => 'martieszhidan999@gmail.com',
+                'role' => RoleSlug::User,
+                'password' => '$2y$12$C2aPsRPgaTjRzdKmFe3xt.rb81jKKOzv3Rl2MqUB4wflGMXaBG49K',
                 'is_active' => true,
             ],
         ];
