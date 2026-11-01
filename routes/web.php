@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\SessionController as AdminSessionController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -57,6 +58,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/sessions', [AdminSessionController::class, 'index'])->name('sessions.index');
+        Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy'])->name('sessions.destroy');
+        Route::delete('/sessions', [AdminSessionController::class, 'destroyBatch'])->name('sessions.destroy-batch');
     });
 
     Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {
