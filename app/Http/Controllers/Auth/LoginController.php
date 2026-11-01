@@ -26,6 +26,7 @@ class LoginController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->put('login_at', now()->timestamp);
 
         return redirect()->route('dashboard');
     }

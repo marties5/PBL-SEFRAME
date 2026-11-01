@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Services\Session;
+
+use App\Models\Session;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+
+class SessionQueryService
+{
+    public function __construct(
+        protected UserAgentParser $agentParser,
+        protected IpLocationService $locationService,
+    ) {}
+
+    /**
+     * Hitung metrik statistik sesi untuk widget atas dashboard:
+     * - Total Sesi Aktif
+     * - Pengguna Unik
+     * - Perangkat Unik
+     * - Rata-rata Durasi
+     *
+     * @return array{
+     *     total_sessions: int,
+     *     unique_users: int,
+     *     unique_devices: int,
+     *     average_duration_seconds: int,
+     *     average_duration_formatted: string
+     * }
+     */
+    public function getMetrics(): array
+    {
+        $threshold = $this->getActiveThreshold();
+
+        $activeSessionsQuery = Session::query()->where('last_activity', '>=', $threshold);
+
+        $totalSessions = (clone $activeSessionsQuery)->count();
+        $uniqueUsers = (clone $activeSessionsQuery)->whereNotNull('user_id')->distinct()->count('user_id');
+        $uniqueDevices = (clone $activeSessionsQuery)->distinct()->count('user_agent');
+
+        // Kalkulasi durasi rata-rata sesi aktif
+        $activeSessions = (clone $activeSessionsQuery)->get(['payload', 'last_activity']);
+        $totalDuration = 0;
+        $sessionCount = 0;
+
+        foreach ($activeSessions as $session) {
+            $duration = $this->calculateSessionDuration($session->payload, $session->last_activity);
+            $totalDuration += $duration;
+            $sessionCount++;
+        }
+
+        $averageSeconds = $sessionCount > 0 ? (int) round($totalDuration / $sessionCount) : 0;
+
+        return [
+            'total_sessions' => $totalSessions,
+            'unique_users' => $uniqueUsers,
+            'unique_devices' => $uniqueDevices,
+            'average_duration_seconds' => $averageSeconds,
+            'average_duration_formatted' => $this->formatDuration($averageSeconds),
+        ];
+    }
+
+    /**
+     * Query data sesi dengan filter pencarian, role, perangkat, status, dan rentang waktu.
+     *
+     * @param  array{
+     *     search?: ?string,
+     *     role?: ?string,
+     *     device?: ?string,
+     *     status?: ?string,
+     *     start_date?: ?string,
+     *     end_date?: ?string
+     * }  $filters
+     */
+    public function getSessionsQuery(array $filters = []): Builder
+    {
+        $threshold = $this->getActiveThreshold();
+
+        $query = Session::query()
+            ->with(['user.role'])
+            ->orderByDesc('last_activity');
+
+        // Filter status: active (default), expired, all
+        $status = $filters['status'] ?? 'active';
+        if ($status === 'active') {
+            $query->where('last_activity', '>=', $threshold);
+        } elseif ($status === 'expired') {
+            $query->where('last_activity', '<', $threshold);
+        }
+
+        // Filter pencarian: nama, email, ip, device/user agent
+        if (! empty($filters['search'])) {
+            $search = trim($filters['search']);
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('ip_address', 'like', "%{$search}%")
+                    ->orWhere('user_agent', 'like', "%{$search}%")
+                    ->orWhereHas('user', function (Builder $userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Filter role pengguna
+        if (! empty($filters['role']) && $filters['role'] !== 'all') {
+            $role = $filters['role'];
+            $query->whereHas('user.role', function (Builder $roleQuery) use ($role) {
+                $roleQuery->where('slug', $role);
+            });
+        }
+
+        // Filter tipe perangkat (desktop, mobile, tablet)
+        if (! empty($filters['device']) && $filters['device'] !== 'all') {
+            $device = strtolower($filters['device']);
+            if ($device === 'mobile') {
+                $query->where(function (Builder $q) {
+                    $q->where('user_agent', 'like', '%Mobile%')
+                        ->orWhere('user_agent', 'like', '%iPhone%')
+                        ->orWhere('user_agent', 'like', '%Android%');
+                });
+            } elseif ($device === 'tablet') {
+                $query->where(function (Builder $q) {
+                    $q->where('user_agent', 'like', '%iPad%')
+                        ->orWhere('user_agent', 'like', '%Tablet%');
+                });
+            } elseif ($device === 'desktop') {
+                $query->where(function (Builder $q) {
+                    $q->where('user_agent', 'not like', '%Mobile%')
+                        ->where('user_agent', 'not like', '%iPhone%')
+                        ->where('user_agent', 'not like', '%iPad%')
+                        ->where('user_agent', 'not like', '%Android%');
+                });
+            }
+        }
+
+        // Filter rentang tanggal (berdasarkan last_activity)
+        if (! empty($filters['start_date'])) {
+            $startTime = Carbon::parse($filters['start_date'])->startOfDay()->timestamp;
+            $query->where('last_activity', '>=', $startTime);
+        }
+
+        if (! empty($filters['end_date'])) {
+            $endTime = Carbon::parse($filters['end_date'])->endOfDay()->timestamp;
+            $query->where('last_activity', '<=', $endTime);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Ambil data sesi terpaginasi lengkap dengan data hasil olahan (parsed UA, lokasi, durasi).
+     *
+     * @param  array{
+     *     search?: ?string,
+     *     role?: ?string,
+     *     device?: ?string,
+     *     status?: ?string,
+     *     start_date?: ?string,
+     *     end_date?: ?string
+     * }  $filters
+     */
+    public function getPaginatedSessions(array $filters = [], int $perPage = 10): LengthAwarePaginator
+    {
+        $paginator = $this->getSessionsQuery($filters)->paginate($perPage)->withQueryString();
+
+        $paginator->getCollection()->transform(function (Session $session) {
+            return $this->enrichSessionData($session);
+        });
+
+        return $paginator;
+    }
+
+    /**
+     * Memperkaya model Session dengan properti tambahan untuk tampilan dashboard.
+     */
+    public function enrichSessionData(Session $session): Session
+    {
+        // 1. Parsing User Agent
+        $parsedAgent = $this->agentParser->parse($session->user_agent);
+        $session->parsed_agent = $parsedAgent;
+
+        // 2. Resolving Lokasi Geolocation IP
+        $location = $this->locationService->resolve($session->ip_address);
+        $session->location_short = $location['short'];
+        $session->location_full = $location['full'];
+
+        // 3. Menghitung Durasi Sesi & Login Pada
+        $durationSeconds = $this->calculateSessionDuration($session->payload, $session->last_activity);
+        $session->duration_seconds = $durationSeconds;
+        $session->duration_formatted = $this->formatDuration($durationSeconds);
+
+        // 4. Status Aktif
+        $threshold = $this->getActiveThreshold();
+        $session->is_active_session = ($session->last_activity >= $threshold);
+
+        // 5. Terakhir Aktif
+        $session->last_active_human = $session->last_activity
+            ? Carbon::createFromTimestamp($session->last_activity)->diffForHumans()
+            : '-';
+
+        // 6. Tanggal Login
+        $loginTimestamp = $this->extractLoginTimestamp($session->payload);
+        $session->login_at = $loginTimestamp ? Carbon::createFromTimestamp($loginTimestamp) : null;
+        $session->login_at_formatted = $session->login_at
+            ? $session->login_at->translatedFormat('d M Y, H:i')
+            : ($session->last_activity ? Carbon::createFromTimestamp($session->last_activity)->translatedFormat('d M Y, H:i') : '-');
+
+        return $session;
+    }
+
+    /**
+     * Hapus sebuah sesi berdasarkan ID.
+     */
+    public function deleteSession(string $sessionId): bool
+    {
+        return (bool) Session::where('id', $sessionId)->delete();
+    }
+
+    /**
+     * Hapus beberapa sesi sekaligus berdasarkan kumpulan ID.
+     *
+     * @param  array<int, string>  $sessionIds
+     */
+    public function deleteMultipleSessions(array $sessionIds): int
+    {
+        return Session::whereIn('id', $sessionIds)->delete();
+    }
+
+    /**
+     * Threshold Unix timestamp untuk sesi aktif.
+     */
+    public function getActiveThreshold(): int
+    {
+        $lifetime = config('session.lifetime', 120);
+
+        return now()->subMinutes($lifetime)->getTimestamp();
+    }
+
+    /**
+     * Hitung durasi sesi dalam detik dari payload atau last_activity.
+     */
+    protected function calculateSessionDuration(?string $payload, ?int $lastActivity): int
+    {
+        if (! $lastActivity) {
+            return 0;
+        }
+
+        $loginTimestamp = $this->extractLoginTimestamp($payload);
+
+        if ($loginTimestamp && $loginTimestamp <= $lastActivity) {
+            return max(0, $lastActivity - $loginTimestamp);
+        }
+
+        // Estimasi fallback: selisih antara waktu sekarang dan last_activity jika login_at tidak ada
+        return max(60, now()->getTimestamp() - $lastActivity);
+    }
+
+    /**
+     * Ekstrak timestamp login dari payload sesi jika ada.
+     */
+    protected function extractLoginTimestamp(?string $payload): ?int
+    {
+        if (empty($payload)) {
+            return null;
+        }
+
+        try {
+            $decoded = base64_decode($payload);
+            $data = @unserialize($decoded);
+
+            if (is_array($data) && ! empty($data['login_at'])) {
+                return (int) $data['login_at'];
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Format durasi dalam detik ke format ringkas (misal: "2j 18m" atau "42m").
+     */
+    protected function formatDuration(int $seconds): string
+    {
+        $hours = intdiv($seconds, 3600);
+        $minutes = intdiv($seconds % 3600, 60);
+
+        if ($hours > 0) {
+            return "{$hours}j {$minutes}m";
+        }
+
+        return max(1, $minutes).'m';
+    }
+}
