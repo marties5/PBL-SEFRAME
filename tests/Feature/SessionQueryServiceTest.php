@@ -163,14 +163,173 @@ class SessionQueryServiceTest extends TestCase
         $this->assertEquals('1j 24m', $results->items()[0]->duration_formatted);
         $this->assertEquals('desktop', $results->items()[0]->parsed_agent['device_type']);
 
-        // 2. Filter by role superadmin
+        // 2. Search by email
+        $resultsEmail = $this->service->getPaginatedSessions(['search' => 'dewi@example.com']);
+        $this->assertCount(1, $resultsEmail->items());
+        $this->assertEquals('sess_user', $resultsEmail->items()[0]->id);
+
+        // 3. Search by IP address
+        $resultsIp = $this->service->getPaginatedSessions(['search' => '103.12.45.67']);
+        $this->assertCount(1, $resultsIp->items());
+        $this->assertEquals('sess_superadmin', $resultsIp->items()[0]->id);
+
+        // 4. Filter by role superadmin
         $resultsRole = $this->service->getPaginatedSessions(['role' => RoleSlug::Superadmin->value]);
         $this->assertCount(1, $resultsRole->items());
         $this->assertEquals('sess_superadmin', $resultsRole->items()[0]->id);
 
-        // 3. Filter by device mobile
+        // 5. Filter by device mobile
         $resultsMobile = $this->service->getPaginatedSessions(['device' => 'mobile']);
         $this->assertCount(1, $resultsMobile->items());
         $this->assertEquals('sess_user', $resultsMobile->items()[0]->id);
+
+        // 6. Filter by date range (hari ini mencakup $now)
+        $today = now()->format('Y-m-d');
+        $resultsDate = $this->service->getPaginatedSessions([
+            'start_date' => $today,
+            'end_date' => $today,
+        ]);
+        $this->assertCount(2, $resultsDate->items());
+
+        // Tanggal masa lalu tidak mencakup sesi hari ini
+        $pastDate = now()->subDays(10)->format('Y-m-d');
+        $pastResults = $this->service->getPaginatedSessions([
+            'start_date' => $pastDate,
+            'end_date' => $pastDate,
+        ]);
+        $this->assertCount(0, $pastResults->items());
+    }
+
+    public function test_get_paginated_sessions_filters_by_guest_role_and_status(): void
+    {
+        $activeUser = User::factory()->create(['name' => 'Active User']);
+
+        $now = now()->timestamp;
+
+        Session::create([
+            'id' => 'sess_active_user',
+            'user_id' => $activeUser->id,
+            'ip_address' => '103.12.45.67',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0',
+            'payload' => base64_encode(serialize(['login_at' => $now - 600])),
+            'last_activity' => $now,
+        ]);
+
+        Session::create([
+            'id' => 'sess_expired_user',
+            'user_id' => $activeUser->id,
+            'ip_address' => '103.12.45.68',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0',
+            'payload' => base64_encode(serialize(['login_at' => now()->subDay()->timestamp])),
+            'last_activity' => now()->subHours(5)->timestamp,
+        ]);
+
+        Session::create([
+            'id' => 'sess_guest',
+            'user_id' => null,
+            'ip_address' => '114.5.23.189',
+            'user_agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile Safari',
+            'payload' => base64_encode(serialize(['login_at' => $now - 300])),
+            'last_activity' => $now,
+        ]);
+
+        $activeSessions = $this->service->getPaginatedSessions(['status' => 'active']);
+        $this->assertEqualsCanonicalizing(
+            ['sess_active_user', 'sess_guest'],
+            array_column($activeSessions->items(), 'id'),
+        );
+
+        $expiredSessions = $this->service->getPaginatedSessions(['status' => 'expired']);
+        $this->assertCount(1, $expiredSessions->items());
+        $this->assertEquals('sess_expired_user', $expiredSessions->items()[0]->id);
+
+        $allSessions = $this->service->getPaginatedSessions(['status' => 'all']);
+        $this->assertCount(3, $allSessions->items());
+
+        $guestSessions = $this->service->getPaginatedSessions(['role' => 'guest']);
+        $this->assertCount(1, $guestSessions->items());
+        $this->assertEquals('sess_guest', $guestSessions->items()[0]->id);
+    }
+
+    public function test_get_paginated_sessions_filters_by_device_type_and_date_range(): void
+    {
+        $user = User::factory()->create();
+
+        $now = now()->timestamp;
+
+        Session::create([
+            'id' => 'sess_desktop_today',
+            'user_id' => $user->id,
+            'ip_address' => '103.12.45.67',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0 Safari/537.36',
+            'payload' => base64_encode(serialize(['login_at' => $now - 600])),
+            'last_activity' => $now,
+        ]);
+
+        Session::create([
+            'id' => 'sess_tablet_today',
+            'user_id' => $user->id,
+            'ip_address' => '103.12.45.68',
+            'user_agent' => 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+            'payload' => base64_encode(serialize(['login_at' => $now - 600])),
+            'last_activity' => $now,
+        ]);
+
+        Session::create([
+            'id' => 'sess_mobile_today',
+            'user_id' => $user->id,
+            'ip_address' => '114.5.23.189',
+            'user_agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1',
+            'payload' => base64_encode(serialize(['login_at' => $now - 600])),
+            'last_activity' => $now,
+        ]);
+
+        Session::create([
+            'id' => 'sess_desktop_past',
+            'user_id' => $user->id,
+            'ip_address' => '103.12.45.69',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0 Safari/537.36',
+            'payload' => base64_encode(serialize(['login_at' => now()->subDays(10)->subHour()->timestamp])),
+            'last_activity' => now()->subDays(10)->timestamp,
+        ]);
+
+        $tabletSessions = $this->service->getPaginatedSessions([
+            'device' => 'tablet',
+            'status' => 'all',
+        ]);
+        $this->assertCount(1, $tabletSessions->items());
+        $this->assertEquals('sess_tablet_today', $tabletSessions->items()[0]->id);
+
+        // Perangkat tablet tidak boleh ikut terhitung sebagai mobile.
+        $mobileSessions = $this->service->getPaginatedSessions([
+            'device' => 'mobile',
+            'status' => 'all',
+        ]);
+        $this->assertCount(1, $mobileSessions->items());
+        $this->assertEquals('sess_mobile_today', $mobileSessions->items()[0]->id);
+
+        $desktopSessions = $this->service->getPaginatedSessions([
+            'device' => 'desktop',
+            'status' => 'all',
+        ]);
+        $this->assertEqualsCanonicalizing(
+            ['sess_desktop_today', 'sess_desktop_past'],
+            array_column($desktopSessions->items(), 'id'),
+        );
+
+        // Rentang tanggal hari ini mencakup tiga sesi hari ini.
+        $todayRange = $this->service->getPaginatedSessions([
+            'date_range' => now()->format('Y-m-d').' to '.now()->format('Y-m-d'),
+            'status' => 'all',
+        ]);
+        $this->assertCount(3, $todayRange->items());
+
+        // Rentang tanggal masa lalu hanya mencakup sesi desktop lama.
+        $pastRange = $this->service->getPaginatedSessions([
+            'date_range' => now()->subDays(10)->format('Y-m-d').' to '.now()->subDays(10)->format('Y-m-d'),
+            'status' => 'all',
+        ]);
+        $this->assertCount(1, $pastRange->items());
+        $this->assertEquals('sess_desktop_past', $pastRange->items()[0]->id);
     }
 }

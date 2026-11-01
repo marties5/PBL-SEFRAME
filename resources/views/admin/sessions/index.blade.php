@@ -141,15 +141,16 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:flex items-center gap-2.5">
                 <!-- Role Dropdown -->
-                <select name="role" class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white focus:border-black focus:outline-none font-sans text-neutral-700">
+                <select name="role" class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white focus:border-black focus:outline-none font-sans text-neutral-700 h-[38px]">
                     <option value="">Semua Role</option>
                     <option value="superadmin" {{ ($filters['role'] ?? '') === 'superadmin' ? 'selected' : '' }}>Super Admin</option>
                     <option value="creator" {{ ($filters['role'] ?? '') === 'creator' ? 'selected' : '' }}>Creator</option>
                     <option value="user" {{ ($filters['role'] ?? '') === 'user' ? 'selected' : '' }}>User</option>
+                    <option value="guest" {{ ($filters['role'] ?? '') === 'guest' ? 'selected' : '' }}>Tamu / Guest</option>
                 </select>
 
                 <!-- Device Dropdown -->
-                <select name="device" class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white focus:border-black focus:outline-none font-sans text-neutral-700">
+                <select name="device" class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white focus:border-black focus:outline-none font-sans text-neutral-700 h-[38px]">
                     <option value="">Semua Perangkat</option>
                     <option value="desktop" {{ ($filters['device'] ?? '') === 'desktop' ? 'selected' : '' }}>Desktop</option>
                     <option value="mobile" {{ ($filters['device'] ?? '') === 'mobile' ? 'selected' : '' }}>Mobile</option>
@@ -157,11 +158,100 @@
                 </select>
 
                 <!-- Status Dropdown -->
-                <select name="status" class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white focus:border-black focus:outline-none font-sans text-neutral-700">
-                    <option value="active" {{ ($filters['status'] ?? 'active') === 'active' ? 'selected' : '' }}>Sesi Aktif</option>
+                <select name="status" class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white focus:border-black focus:outline-none font-sans text-neutral-700 h-[38px]">
+                    <option value="active" {{ ($filters['status'] ?? 'active') === 'active' ? 'selected' : '' }}>Semua Status Aktif</option>
                     <option value="expired" {{ ($filters['status'] ?? '') === 'expired' ? 'selected' : '' }}>Sesi Kadaluarsa</option>
-                    <option value="all" {{ ($filters['status'] ?? '') === 'all' ? 'selected' : '' }}>Semua Status</option>
+                    <option value="all" {{ ($filters['status'] ?? '') === 'all' ? 'selected' : '' }}>Semua Riwayat Sesi</option>
                 </select>
+
+                <!-- Date Range Dropdown / Picker -->
+                <div class="relative" id="date-range-container">
+                    <button 
+                        type="button" 
+                        id="date-range-toggle-btn"
+                        onclick="toggleDateRangePicker()"
+                        class="border border-neutral-300 py-2 px-3 text-xs rounded-none bg-white hover:border-black flex items-center justify-between gap-2 font-sans text-neutral-700 whitespace-nowrap h-[38px] transition cursor-pointer"
+                    >
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span id="date-range-label">
+                                @if (!empty($filters['start_date']) || !empty($filters['end_date']))
+                                    {{ $filters['start_date'] ?? '...' }} s/d {{ $filters['end_date'] ?? '...' }}
+                                @else
+                                    Pilih Rentang Tanggal
+                                @endif
+                            </span>
+                        </span>
+                        <svg class="w-3 h-3 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+
+                    <!-- Date Range Dropdown Panel -->
+                    <div 
+                        id="date-range-dropdown" 
+                        class="absolute right-0 top-full mt-1.5 w-72 bg-white border border-black shadow-lg p-4 z-50 text-xs" 
+                        style="display: none;"
+                    >
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Dari Tanggal:</label>
+                                <input 
+                                    type="date" 
+                                    name="start_date" 
+                                    id="filter-start-date" 
+                                    value="{{ $filters['start_date'] ?? '' }}"
+                                    class="w-full border border-neutral-300 p-1.5 text-xs rounded-none focus:border-black focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Sampai Tanggal:</label>
+                                <input 
+                                    type="date" 
+                                    name="end_date" 
+                                    id="filter-end-date" 
+                                    value="{{ $filters['end_date'] ?? '' }}"
+                                    class="w-full border border-neutral-300 p-1.5 text-xs rounded-none focus:border-black focus:outline-none"
+                                />
+                            </div>
+                            <div class="pt-2 border-t border-neutral-200 flex items-center justify-between gap-2">
+                                <button 
+                                    type="button" 
+                                    onclick="setDatePreset('today')"
+                                    class="text-[10px] text-neutral-500 hover:text-black hover:underline cursor-pointer"
+                                >
+                                    Hari Ini
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onclick="setDatePreset('7days')"
+                                    class="text-[10px] text-neutral-500 hover:text-black hover:underline cursor-pointer"
+                                >
+                                    7 Hari
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onclick="setDatePreset('30days')"
+                                    class="text-[10px] text-neutral-500 hover:text-black hover:underline cursor-pointer"
+                                >
+                                    30 Hari
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onclick="clearDatePreset()"
+                                    class="text-[10px] text-rose-600 hover:underline cursor-pointer"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Filter Button -->
                 <button type="submit" class="btn-primary btn-sm flex items-center justify-center gap-1.5 px-4 h-[38px] text-xs">
@@ -170,6 +260,26 @@
                     </svg>
                     <span>Filter</span>
                 </button>
+
+                <!-- Reset Filter Button if active -->
+                @php
+                    $hasActiveFilters = !empty($filters['search']) 
+                        || !empty($filters['role']) 
+                        || !empty($filters['device']) 
+                        || ($filters['status'] ?? 'active') !== 'active' 
+                        || !empty($filters['date_range'])
+                        || !empty($filters['start_date']) 
+                        || !empty($filters['end_date']);
+                @endphp
+                @if ($hasActiveFilters)
+                    <a href="{{ route('admin.sessions.index') }}" class="btn-secondary btn-sm flex items-center justify-center gap-1 px-3 h-[38px] text-xs" title="Reset Semua Filter">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                @endif
             </div>
         </div>
     </form>
@@ -765,6 +875,111 @@ window.SessionRevoker = {
         }
     }
 };
+
+/**
+ * Logika Interaktif UI: Filter Rentang Tanggal
+ */
+function formatDateForInput(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+function toggleDateRangePicker() {
+    const dropdown = document.getElementById('date-range-dropdown');
+    if (!dropdown) {
+        return;
+    }
+
+    const isHidden = dropdown.style.display === 'none' || dropdown.style.display === '';
+
+    dropdown.style.display = isHidden ? 'block' : 'none';
+}
+
+function updateDateRangeLabel() {
+    const startInput = document.getElementById('filter-start-date');
+    const endInput = document.getElementById('filter-end-date');
+    const label = document.getElementById('date-range-label');
+
+    if (!startInput || !endInput || !label) {
+        return;
+    }
+
+    const startDate = startInput.value;
+    const endDate = endInput.value;
+
+    if (startDate || endDate) {
+        label.textContent = `${startDate || '...'} s/d ${endDate || '...'}`;
+    } else {
+        label.textContent = 'Pilih Rentang Tanggal';
+    }
+}
+
+function setDatePreset(preset) {
+    const startInput = document.getElementById('filter-start-date');
+    const endInput = document.getElementById('filter-end-date');
+
+    if (!startInput || !endInput) {
+        return;
+    }
+
+    const today = new Date();
+    const startDate = new Date(today);
+
+    if (preset === '7days') {
+        startDate.setDate(startDate.getDate() - 6);
+    } else if (preset === '30days') {
+        startDate.setDate(startDate.getDate() - 29);
+    }
+
+    startInput.value = formatDateForInput(startDate);
+    endInput.value = formatDateForInput(today);
+
+    updateDateRangeLabel();
+}
+
+function clearDatePreset() {
+    const startInput = document.getElementById('filter-start-date');
+    const endInput = document.getElementById('filter-end-date');
+
+    if (!startInput || !endInput) {
+        return;
+    }
+
+    startInput.value = '';
+    endInput.value = '';
+
+    updateDateRangeLabel();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const startInput = document.getElementById('filter-start-date');
+    const endInput = document.getElementById('filter-end-date');
+
+    startInput?.addEventListener('change', updateDateRangeLabel);
+    endInput?.addEventListener('change', updateDateRangeLabel);
+
+    // Tutup panel tanggal saat klik di luar area atau tekan Escape.
+    document.addEventListener('click', (event) => {
+        const container = document.getElementById('date-range-container');
+        const dropdown = document.getElementById('date-range-dropdown');
+
+        if (container && dropdown && !container.contains(event.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            const dropdown = document.getElementById('date-range-dropdown');
+            if (dropdown) {
+                dropdown.style.display = 'none';
+            }
+        }
+    });
+});
 
 /**
  * Logika Interaktif UI: Select All, Checkbox, Drawer Detail Sesi

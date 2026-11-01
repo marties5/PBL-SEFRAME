@@ -25,6 +25,7 @@ class SessionController extends Controller
             'role' => $request->input('role'),
             'device' => $request->input('device'),
             'status' => $request->input('status', 'active'),
+            'date_range' => $request->input('date_range'),
             'start_date' => $request->input('start_date'),
             'end_date' => $request->input('end_date'),
         ];

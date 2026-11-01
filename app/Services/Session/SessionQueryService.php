@@ -69,6 +69,7 @@ class SessionQueryService
      *     role?: ?string,
      *     device?: ?string,
      *     status?: ?string,
+     *     date_range?: ?string,
      *     start_date?: ?string,
      *     end_date?: ?string
      * }  $filters
@@ -104,10 +105,14 @@ class SessionQueryService
 
         // Filter role pengguna
         if (! empty($filters['role']) && $filters['role'] !== 'all') {
-            $role = $filters['role'];
-            $query->whereHas('user.role', function (Builder $roleQuery) use ($role) {
-                $roleQuery->where('slug', $role);
-            });
+            $role = strtolower($filters['role']);
+            if ($role === 'guest') {
+                $query->whereNull('user_id');
+            } else {
+                $query->whereHas('user.role', function (Builder $roleQuery) use ($role) {
+                    $roleQuery->where('slug', $role);
+                });
+            }
         }
 
         // Filter tipe perangkat (desktop, mobile, tablet)
@@ -115,9 +120,12 @@ class SessionQueryService
             $device = strtolower($filters['device']);
             if ($device === 'mobile') {
                 $query->where(function (Builder $q) {
-                    $q->where('user_agent', 'like', '%Mobile%')
-                        ->orWhere('user_agent', 'like', '%iPhone%')
-                        ->orWhere('user_agent', 'like', '%Android%');
+                    $q->where(function (Builder $q) {
+                        $q->where('user_agent', 'like', '%Mobile%')
+                            ->orWhere('user_agent', 'like', '%iPhone%');
+                    })
+                        ->where('user_agent', 'not like', '%iPad%')
+                        ->where('user_agent', 'not like', '%Tablet%');
                 });
             } elseif ($device === 'tablet') {
                 $query->where(function (Builder $q) {
@@ -129,20 +137,37 @@ class SessionQueryService
                     $q->where('user_agent', 'not like', '%Mobile%')
                         ->where('user_agent', 'not like', '%iPhone%')
                         ->where('user_agent', 'not like', '%iPad%')
+                        ->where('user_agent', 'not like', '%Tablet%')
                         ->where('user_agent', 'not like', '%Android%');
                 });
             }
         }
 
         // Filter rentang tanggal (berdasarkan last_activity)
+        if (! empty($filters['date_range'])) {
+            $parts = preg_split('/\s+(to|-)\s+/i', trim($filters['date_range']));
+            if (! empty($parts[0])) {
+                $filters['start_date'] = $parts[0];
+            }
+            if (! empty($parts[1])) {
+                $filters['end_date'] = $parts[1];
+            }
+        }
+
         if (! empty($filters['start_date'])) {
-            $startTime = Carbon::parse($filters['start_date'])->startOfDay()->timestamp;
-            $query->where('last_activity', '>=', $startTime);
+            try {
+                $startTime = Carbon::parse($filters['start_date'])->startOfDay()->timestamp;
+                $query->where('last_activity', '>=', $startTime);
+            } catch (\Throwable) {
+            }
         }
 
         if (! empty($filters['end_date'])) {
-            $endTime = Carbon::parse($filters['end_date'])->endOfDay()->timestamp;
-            $query->where('last_activity', '<=', $endTime);
+            try {
+                $endTime = Carbon::parse($filters['end_date'])->endOfDay()->timestamp;
+                $query->where('last_activity', '<=', $endTime);
+            } catch (\Throwable) {
+            }
         }
 
         return $query;
@@ -156,6 +181,7 @@ class SessionQueryService
      *     role?: ?string,
      *     device?: ?string,
      *     status?: ?string,
+     *     date_range?: ?string,
      *     start_date?: ?string,
      *     end_date?: ?string
      * }  $filters
