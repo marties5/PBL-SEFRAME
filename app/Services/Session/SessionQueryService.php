@@ -240,6 +240,185 @@ class SessionQueryService
     }
 
     /**
+     * Ambil detail lengkap satu sesi untuk panel detail admin.
+     *
+     * @return array<string, mixed>
+     */
+    public function getSessionDetail(Session $session): array
+    {
+        $session->loadMissing('user.role');
+        $session = $this->enrichSessionData($session);
+        $lastPage = $this->extractLastPage($session->payload);
+
+        return [
+            'id' => $session->id,
+            'name' => $session->user?->name ?? 'Tamu / Guest',
+            'email' => $session->user?->email ?? '-',
+            'role' => $session->user?->role?->name ?? 'Guest',
+            'role_slug' => $session->user?->role?->slug ?? 'guest',
+            'account_active' => (bool) ($session->user?->is_active ?? false),
+            'ip' => $session->ip_address ?? '-',
+            'location' => $session->location_full,
+            'location_short' => $session->location_short,
+            'login_at' => $session->login_at_formatted,
+            'last_active' => $session->last_active_human,
+            'duration' => $session->duration_formatted,
+            'duration_seconds' => $session->duration_seconds,
+            'is_active' => $session->is_active_session,
+            'is_current' => $session->is_current,
+            'browser' => $session->parsed_agent['browser_full'],
+            'platform' => $session->parsed_agent['platform_full'],
+            'device_type' => $session->parsed_agent['device_type'],
+            'device_summary' => $session->parsed_agent['summary'],
+            'user_agent' => $session->user_agent ?? '-',
+            'last_page' => $lastPage,
+            'activity' => $this->buildActivityHistory($session, $lastPage),
+        ];
+    }
+
+    /**
+     * Susun riwayat aktivitas yang tersedia dari payload dan timestamp sesi.
+     *
+     * @param  array{path: string, route: ?string}|null  $lastPage
+     * @return array<int, array{
+     *     type: string,
+     *     title: string,
+     *     description: string,
+     *     timestamp: ?string,
+     *     at: ?string,
+     *     at_human: ?string
+     * }>
+     */
+    protected function buildActivityHistory(Session $session, ?array $lastPage): array
+    {
+        $events = [];
+        $lastActiveAt = $session->last_activity
+            ? Carbon::createFromTimestamp($session->last_activity)
+            : null;
+
+        if ($session->login_at) {
+            $events[] = $this->makeActivityEvent(
+                type: 'login',
+                title: 'Login ke Sistem',
+                description: 'Sesi dibuat setelah pengguna berhasil masuk.',
+                timestamp: $session->login_at,
+            );
+        }
+
+        if ($lastActiveAt) {
+            if ($session->login_at) {
+                $description = $lastPage
+                    ? "Terakhir mengunjungi {$lastPage['path']}."
+                    : 'Permintaan terakhir yang tercatat pada sesi ini.';
+            } else {
+                $description = $session->user_id
+                    ? 'Aktivitas terakhir yang tersedia; waktu login tidak tercatat pada payload sesi.'
+                    : 'Sesi tamu dibuat pada aktivitas terakhir yang tersedia.';
+
+                if ($lastPage) {
+                    $description .= " Halaman terakhir: {$lastPage['path']}.";
+                }
+            }
+
+            $events[] = $this->makeActivityEvent(
+                type: $session->login_at ? 'activity' : ($session->user_id ? 'login' : 'guest'),
+                title: 'Aktivitas Terakhir',
+                description: $description,
+                timestamp: $lastActiveAt,
+            );
+        }
+
+        $events[] = [
+            'type' => $session->is_active_session ? 'active' : 'expired',
+            'title' => $session->is_active_session ? 'Sesi Aktif' : 'Sesi Kadaluarsa',
+            'description' => $session->is_active_session
+                ? 'Perangkat masih terhubung dan sesi dapat digunakan.'
+                : 'Sesi telah melewati batas waktu aktif dan tidak lagi terhubung.',
+            'timestamp' => null,
+            'at' => null,
+            'at_human' => null,
+        ];
+
+        return $events;
+    }
+
+    /**
+     * @return array{
+     *     type: string,
+     *     title: string,
+     *     description: string,
+     *     timestamp: ?string,
+     *     at: ?string,
+     *     at_human: ?string
+     * }
+     */
+    protected function makeActivityEvent(string $type, string $title, string $description, Carbon $timestamp): array
+    {
+        return [
+            'type' => $type,
+            'title' => $title,
+            'description' => $description,
+            'timestamp' => $timestamp->toIso8601String(),
+            'at' => $timestamp->translatedFormat('d M Y, H:i'),
+            'at_human' => $timestamp->diffForHumans(),
+        ];
+    }
+
+    /**
+     * Ambil halaman terakhir yang tercatat pada payload sesi (jika tersedia).
+     *
+     * @return array{path: string, route: ?string}|null
+     */
+    protected function extractLastPage(?string $payload): ?array
+    {
+        $data = $this->parseSessionPayload($payload);
+        $previous = $data['_previous'] ?? null;
+
+        if (! is_array($previous) || empty($previous['url']) || ! is_string($previous['url'])) {
+            return null;
+        }
+
+        $path = parse_url($previous['url'], PHP_URL_PATH);
+
+        if (! is_string($path) || $path === '') {
+            return null;
+        }
+
+        return [
+            'path' => $path,
+            'route' => is_string($previous['route'] ?? null) ? $previous['route'] : null,
+        ];
+    }
+
+    /**
+     * Decode payload sesi Laravel yang dapat berupa JSON maupun PHP serialization.
+     *
+     * @return array<string, mixed>
+     */
+    protected function parseSessionPayload(?string $payload): array
+    {
+        if (empty($payload)) {
+            return [];
+        }
+
+        $decoded = base64_decode($payload, true);
+
+        if ($decoded === false) {
+            return [];
+        }
+
+        $data = json_decode($decoded, true);
+
+        if (is_array($data)) {
+            return $data;
+        }
+
+        $data = @unserialize($decoded, ['allowed_classes' => false]);
+
+        return is_array($data) ? $data : [];
+    }
+
+    /**
      * Hapus sebuah sesi berdasarkan ID.
      */
     public function deleteSession(string $sessionId): bool
@@ -291,22 +470,13 @@ class SessionQueryService
      */
     protected function extractLoginTimestamp(?string $payload): ?int
     {
-        if (empty($payload)) {
+        $data = $this->parseSessionPayload($payload);
+
+        if (! isset($data['login_at']) || ! is_numeric($data['login_at'])) {
             return null;
         }
 
-        try {
-            $decoded = base64_decode($payload);
-            $data = @unserialize($decoded);
-
-            if (is_array($data) && ! empty($data['login_at'])) {
-                return (int) $data['login_at'];
-            }
-        } catch (\Throwable) {
-            return null;
-        }
-
-        return null;
+        return (int) $data['login_at'];
     }
 
     /**

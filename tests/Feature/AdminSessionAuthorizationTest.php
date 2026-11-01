@@ -25,10 +25,13 @@ class AdminSessionAuthorizationTest extends TestCase
         // 1. View session management
         $this->get('/admin/sessions')->assertRedirect('/login');
 
-        // 2. Revoke single session
+        // 2. View session detail
+        $this->get('/admin/sessions/dummy_session')->assertRedirect('/login');
+
+        // 3. Revoke single session
         $this->delete('/admin/sessions/dummy_session')->assertRedirect('/login');
 
-        // 3. Revoke batch sessions
+        // 4. Revoke batch sessions
         $this->delete('/admin/sessions', ['session_ids' => ['dummy_1']])->assertRedirect('/login');
     }
 
@@ -48,10 +51,13 @@ class AdminSessionAuthorizationTest extends TestCase
         // 1. Coba lihat halaman session management -> 403 Forbidden
         $this->actingAs($user)->get('/admin/sessions')->assertForbidden();
 
-        // 2. Coba revoke sesi sendiri maupun orang lain lewat endpoint admin -> 403 Forbidden
+        // 2. Coba lihat detail sesi -> 403 Forbidden
+        $this->actingAs($user)->getJson("/admin/sessions/{$session->id}")->assertForbidden();
+
+        // 3. Coba revoke sesi sendiri maupun orang lain lewat endpoint admin -> 403 Forbidden
         $this->actingAs($user)->delete("/admin/sessions/{$session->id}")->assertForbidden();
 
-        // 3. Coba batch revoke -> 403 Forbidden
+        // 4. Coba batch revoke -> 403 Forbidden
         $this->actingAs($user)->delete('/admin/sessions', [
             'session_ids' => [$session->id],
         ])->assertForbidden();
@@ -75,6 +81,7 @@ class AdminSessionAuthorizationTest extends TestCase
 
         // Creator dilarang mengakses modul administrasi sesi
         $this->actingAs($creator)->get('/admin/sessions')->assertForbidden();
+        $this->actingAs($creator)->getJson("/admin/sessions/{$session->id}")->assertForbidden();
         $this->actingAs($creator)->delete("/admin/sessions/{$session->id}")->assertForbidden();
         $this->actingAs($creator)->delete('/admin/sessions', ['session_ids' => [$session->id]])->assertForbidden();
 
@@ -107,12 +114,36 @@ class AdminSessionAuthorizationTest extends TestCase
         $response = $this->actingAs($superadmin)->get('/admin/sessions');
         $response->assertOk();
 
-        // 2. Superadmin mencabut (delete) satu sesi
+        // 2. Superadmin boleh melihat detail sesi
+        $detailResponse = $this->actingAs($superadmin)->getJson("/admin/sessions/{$session1->id}");
+        $detailResponse->assertOk()
+            ->assertJsonPath('id', $session1->id)
+            ->assertJsonPath('name', $superadmin->name)
+            ->assertJsonStructure([
+                'id',
+                'name',
+                'email',
+                'role',
+                'ip',
+                'location',
+                'login_at',
+                'last_active',
+                'duration',
+                'is_active',
+                'browser',
+                'platform',
+                'device_type',
+                'user_agent',
+                'last_page',
+                'activity',
+            ]);
+
+        // 3. Superadmin mencabut (delete) satu sesi
         $deleteResponse = $this->actingAs($superadmin)->delete("/admin/sessions/{$session1->id}");
         $deleteResponse->assertRedirect();
         $this->assertDatabaseMissing('sessions', ['id' => $session1->id]);
 
-        // 3. Superadmin mencabut kumpulan sesi (batch delete)
+        // 4. Superadmin mencabut kumpulan sesi (batch delete)
         $batchResponse = $this->actingAs($superadmin)->delete('/admin/sessions', [
             'session_ids' => [$session2->id],
         ]);
@@ -123,6 +154,10 @@ class AdminSessionAuthorizationTest extends TestCase
     public function test_revoke_non_existent_session_returns_404(): void
     {
         $superadmin = User::factory()->superadmin()->create();
+
+        $this->actingAs($superadmin)
+            ->getJson('/admin/sessions/non_existent_session_id')
+            ->assertNotFound();
 
         $this->actingAs($superadmin)
             ->delete('/admin/sessions/non_existent_session_id')

@@ -348,24 +348,6 @@
                                     'creator' => 'bg-emerald-50 text-emerald-800 border-emerald-300',
                                     default => 'bg-neutral-100 text-neutral-700 border-neutral-300',
                                 };
-
-                                $sessionDataJson = json_encode([
-                                    'id' => $session->id,
-                                    'name' => $session->user?->name ?? 'Tamu / Guest',
-                                    'email' => $session->user?->email ?? '-',
-                                    'role' => $roleName,
-                                    'ip' => $session->ip_address ?? '-',
-                                    'location' => $session->location_full ?? $session->location_short ?? '-',
-                                    'login_at' => $session->login_at_formatted ?? '-',
-                                    'last_active' => $session->last_active_human ?? '-',
-                                    'duration' => $session->duration_formatted ?? '0m',
-                                    'is_active' => $session->is_active_session,
-                                    'is_current' => $session->is_current,
-                                    'browser' => $session->parsed_agent['browser_full'] ?? 'Unknown',
-                                    'platform' => $session->parsed_agent['platform_full'] ?? 'Unknown',
-                                    'device_type' => $session->parsed_agent['device_type'] ?? 'desktop',
-                                    'user_agent' => $session->user_agent ?? '-'
-                                ]);
                             @endphp
                             <tr 
                                 id="row-{{ $session->id }}" 
@@ -475,7 +457,7 @@
                                         <!-- Tombol Lihat Detail Sesi -->
                                         <button 
                                             type="button"
-                                            onclick='openSessionDetail({!! $sessionDataJson !!})'
+                                            onclick="openSessionDetail('{{ $session->id }}')"
                                             class="w-7 h-7 rounded border border-neutral-300 flex items-center justify-center text-neutral-500 hover:text-black hover:border-black transition cursor-pointer"
                                             title="Lihat Detail Sesi"
                                             aria-label="Lihat detail sesi {{ $session->id }}"
@@ -537,7 +519,12 @@
         >
             <!-- Card Header -->
             <div class="flex items-center justify-between pb-4 border-b border-neutral-200">
-                <h3 class="font-medium text-sm text-black tracking-tight">Detail Session</h3>
+                <div class="flex items-center gap-2">
+                    <h3 class="font-medium text-sm text-black tracking-tight">Detail Session</h3>
+                    <span id="detail-loading" class="text-[10px] font-mono text-neutral-400 uppercase tracking-wider" style="display: none;">
+                        Memuat...
+                    </span>
+                </div>
                 <button 
                     type="button" 
                     onclick="closeSessionDetail()"
@@ -555,15 +542,18 @@
             <div class="flex items-center justify-between gap-3 my-5">
                 <div class="flex items-center gap-3 min-w-0">
                     <div id="detail-avatar" class="w-10 h-10 rounded-full border border-black bg-neutral-100 flex items-center justify-center font-semibold text-sm text-black flex-shrink-0">
-                        S
+                        -
                     </div>
                     <div class="min-w-0">
-                        <div id="detail-name" class="font-medium text-xs sm:text-sm text-black truncate">Super Admin SEFRAME</div>
-                        <div id="detail-email" class="text-[11px] text-neutral-500 font-light truncate">admin@pbl-seframe.id</div>
+                        <div id="detail-name" class="font-medium text-xs sm:text-sm text-black truncate">-</div>
+                        <div id="detail-email" class="text-[11px] text-neutral-500 font-light truncate">-</div>
                     </div>
                 </div>
                 <div id="detail-status-badge">
-                    <span class="badge-mint text-[10px] py-0.5 px-2.5">Aktif</span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 text-neutral-500 border border-neutral-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-neutral-400"></span>
+                        -
+                    </span>
                 </div>
             </div>
 
@@ -605,9 +595,20 @@
                         </svg>
                         Role
                     </span>
-                    <span id="detail-role" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-teal-50 text-teal-800 border border-teal-300">
-                        Super Admin
+                    <span id="detail-role" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 text-neutral-700 border border-neutral-300">
+                        -
                     </span>
+                </div>
+
+                <div class="flex items-center justify-between py-1">
+                    <span class="text-neutral-500 flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Status Akun
+                    </span>
+                    <span id="detail-account-status" class="text-black font-medium">-</span>
                 </div>
 
                 <div class="flex items-center justify-between py-1">
@@ -619,7 +620,7 @@
                         </svg>
                         IP Address
                     </span>
-                    <span id="detail-ip" class="font-mono text-black font-medium">103.12.45.67</span>
+                    <span id="detail-ip" class="font-mono text-black font-medium">-</span>
                 </div>
 
                 <div class="flex items-center justify-between py-1">
@@ -630,7 +631,7 @@
                         </svg>
                         Lokasi
                     </span>
-                    <span id="detail-location" class="text-black font-medium">Malang, Indonesia</span>
+                    <span id="detail-location" class="text-black font-medium">-</span>
                 </div>
 
                 <div class="flex items-center justify-between py-1">
@@ -643,7 +644,7 @@
                         </svg>
                         Login Pada
                     </span>
-                    <span id="detail-login-at" class="text-black font-medium">29 Okt 2026, 09:14</span>
+                    <span id="detail-login-at" class="text-black font-medium">-</span>
                 </div>
 
                 <div class="flex items-center justify-between py-1">
@@ -654,7 +655,7 @@
                         </svg>
                         Terakhir Aktif
                     </span>
-                    <span id="detail-last-active" class="text-black font-medium">Baru saja</span>
+                    <span id="detail-last-active" class="text-black font-medium">-</span>
                 </div>
 
                 <div class="flex items-center justify-between py-1">
@@ -664,7 +665,7 @@
                         </svg>
                         Durasi Sesi
                     </span>
-                    <span id="detail-duration" class="font-mono text-black font-medium">1 jam 24 menit</span>
+                    <span id="detail-duration" class="font-mono text-black font-medium">-</span>
                 </div>
             </div>
 
@@ -672,42 +673,56 @@
             <div id="tab-content-device" class="space-y-3.5 text-xs" style="display: none;">
                 <div class="flex items-center justify-between py-1">
                     <span class="text-neutral-500">Browser</span>
-                    <span id="detail-browser" class="font-medium text-black">Chrome 128</span>
+                    <span id="detail-browser" class="font-medium text-black">-</span>
                 </div>
                 <div class="flex items-center justify-between py-1">
                     <span class="text-neutral-500">Sistem Operasi</span>
-                    <span id="detail-platform" class="font-medium text-black">Windows 11</span>
+                    <span id="detail-platform" class="font-medium text-black">-</span>
                 </div>
                 <div class="flex items-center justify-between py-1">
                     <span class="text-neutral-500">Tipe Perangkat</span>
-                    <span id="detail-device-type" class="font-medium text-black uppercase text-[11px]">Desktop</span>
+                    <span id="detail-device-type" class="font-medium text-black uppercase text-[11px]">-</span>
+                </div>
+                <div class="flex items-center justify-between py-1">
+                    <span class="text-neutral-500">Ringkasan</span>
+                    <span id="detail-device-summary" class="font-medium text-black text-right">-</span>
                 </div>
                 <div class="pt-2">
                     <span class="text-neutral-500 block mb-1.5 font-medium">User Agent String</span>
                     <div id="detail-user-agent" class="p-2.5 bg-neutral-50 border border-neutral-200 font-mono text-[10px] text-neutral-700 break-all max-h-24 overflow-y-auto leading-relaxed">
-                        Mozilla/5.0...
+                        -
                     </div>
                 </div>
             </div>
 
             <!-- Tab Content: Aktivitas -->
-            <div id="tab-content-activity" class="space-y-3.5 text-xs" style="display: none;">
+            <div id="tab-content-activity" class="space-y-4 text-xs" style="display: none;">
                 <div>
                     <span class="text-neutral-500 block mb-1">Session ID</span>
                     <div id="detail-session-id" class="p-2 bg-neutral-50 border border-neutral-200 font-mono text-[10px] text-neutral-700 break-all">
-                        sess_123
+                        -
                     </div>
                 </div>
-                <div class="flex items-center justify-between py-1">
-                    <span class="text-neutral-500">Status Keamanan</span>
-                    <span class="text-emerald-700 font-medium flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        Aman &amp; Terverifikasi
-                    </span>
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-neutral-500 font-medium">Riwayat Aktivitas</span>
+                        <span id="detail-last-page" class="font-mono text-[9px] text-neutral-400 truncate max-w-[150px]" title="-">-</span>
+                    </div>
+
+                    <ol id="detail-activity-list" class="relative border-l border-neutral-200 ml-1.5 space-y-4"></ol>
+
+                    <p id="detail-activity-empty" class="text-[11px] text-neutral-500 font-light" style="display: none;">
+                        Belum ada riwayat aktivitas yang tersedia untuk sesi ini.
+                    </p>
                 </div>
-                <div class="flex items-center justify-between py-1">
-                    <span class="text-neutral-500">Enkripsi Payload</span>
-                    <span class="font-mono text-neutral-600">AES-256 / Base64</span>
+
+                <div class="flex items-center justify-between py-1 border-t border-neutral-200 pt-3">
+                    <span class="text-neutral-500">Status Sesi</span>
+                    <span id="detail-activity-status" class="inline-flex items-center gap-1.5 font-medium text-neutral-500">
+                        <span class="w-2 h-2 rounded-full bg-neutral-400"></span>
+                        -
+                    </span>
                 </div>
             </div>
 
@@ -1015,70 +1030,238 @@ function triggerBulkRevoke() {
 }
 
 let currentSelectedSession = null;
+let detailRequestId = 0;
 
-function openSessionDetail(session) {
-    currentSelectedSession = session;
+const sessionDetailUrlTemplate = '{{ route('admin.sessions.show', ['session' => '__SESSION__']) }}';
 
+function setDetailLoading(isLoading) {
+    const loadingEl = document.getElementById('detail-loading');
     const card = document.getElementById('detail-session-card');
-    card.style.display = 'block';
 
-    // Populate data
+    if (loadingEl) {
+        loadingEl.style.display = isLoading ? 'inline' : 'none';
+    }
+
+    if (card) {
+        card.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+    }
+}
+
+function openSessionDetail(sessionId) {
+    const card = document.getElementById('detail-session-card');
+
+    if (!card || !sessionId) {
+        return;
+    }
+
+    const requestId = ++detailRequestId;
+
+    card.style.display = 'block';
+    setDetailLoading(true);
+    switchDetailTab('info');
+
+    fetch(sessionDetailUrlTemplate.replace('__SESSION__', encodeURIComponent(sessionId)), {
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error('Gagal memuat detail sesi.');
+            }
+
+            return response.json();
+        })
+        .then((session) => {
+            if (requestId !== detailRequestId) {
+                return;
+            }
+
+            currentSelectedSession = session;
+            populateSessionDetail(session);
+        })
+        .catch((error) => {
+            if (requestId !== detailRequestId) {
+                return;
+            }
+
+            closeSessionDetail();
+
+            const message = error.message || 'Gagal memuat detail sesi.';
+
+            if (typeof window.showToast === 'function') {
+                window.showToast(message, 'error');
+            } else {
+                alert(message);
+            }
+        })
+        .finally(() => {
+            if (requestId === detailRequestId) {
+                setDetailLoading(false);
+            }
+        });
+
+    if (window.innerWidth < 1280) {
+        card.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+function populateSessionDetail(session) {
     document.getElementById('detail-avatar').textContent = (session.name || 'G').charAt(0).toUpperCase();
     document.getElementById('detail-name').textContent = session.name || 'Tamu / Guest';
     document.getElementById('detail-email').textContent = session.email || '-';
-    
-    // Status Badge
-    const statusContainer = document.getElementById('detail-status-badge');
-    if (session.is_active) {
-        statusContainer.innerHTML = '<span class="badge-mint text-[10px] py-0.5 px-2.5">Aktif</span>';
-    } else {
-        statusContainer.innerHTML = '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 text-neutral-500 border border-neutral-300"><span class="w-1.5 h-1.5 rounded-full bg-neutral-400"></span>Kadaluarsa</span>';
-    }
 
-    // Role
+    const statusContainer = document.getElementById('detail-status-badge');
+    statusContainer.innerHTML = session.is_active
+        ? '<span class="badge-mint text-[10px] py-0.5 px-2.5">Aktif</span>'
+        : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-100 text-neutral-500 border border-neutral-300"><span class="w-1.5 h-1.5 rounded-full bg-neutral-400"></span>Kadaluarsa</span>';
+
     const roleEl = document.getElementById('detail-role');
     roleEl.textContent = session.role || 'Guest';
+    roleEl.className = roleBadgeClass(session.role_slug);
 
-    // Info Fields
+    const accountStatusEl = document.getElementById('detail-account-status');
+    accountStatusEl.textContent = session.role_slug === 'guest'
+        ? 'Tamu (tanpa akun)'
+        : (session.account_active ? 'Aktif' : 'Nonaktif');
+    accountStatusEl.className = session.role_slug === 'guest' || !session.account_active
+        ? 'text-neutral-500 font-medium'
+        : 'text-emerald-700 font-medium';
+
     document.getElementById('detail-ip').textContent = session.ip || '-';
     document.getElementById('detail-location').textContent = session.location || '-';
     document.getElementById('detail-login-at').textContent = session.login_at || '-';
     document.getElementById('detail-last-active').textContent = session.last_active || '-';
     document.getElementById('detail-duration').textContent = session.duration || '0m';
 
-    // Device Fields
     document.getElementById('detail-browser').textContent = session.browser || '-';
     document.getElementById('detail-platform').textContent = session.platform || '-';
-    document.getElementById('detail-device-type').textContent = session.device_type || 'Desktop';
+    document.getElementById('detail-device-type').textContent = session.device_type || '-';
+    document.getElementById('detail-device-summary').textContent = session.device_summary || '-';
     document.getElementById('detail-user-agent').textContent = session.user_agent || '-';
 
-    // Activity Fields
-    document.getElementById('detail-session-id').textContent = session.id;
+    document.getElementById('detail-session-id').textContent = session.id || '-';
 
-    // Revoke button action
+    const lastPageEl = document.getElementById('detail-last-page');
+    lastPageEl.textContent = session.last_page?.path || '-';
+    lastPageEl.title = session.last_page?.path || '-';
+
+    const activityStatusEl = document.getElementById('detail-activity-status');
+    activityStatusEl.className = session.is_active
+        ? 'inline-flex items-center gap-1.5 font-medium text-emerald-700'
+        : 'inline-flex items-center gap-1.5 font-medium text-neutral-500';
+
+    const statusDot = document.createElement('span');
+    statusDot.className = session.is_active
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-neutral-400';
+
+    activityStatusEl.replaceChildren(statusDot, document.createTextNode(session.is_active ? 'Aktif' : 'Kadaluarsa'));
+
+    renderActivityHistory(session.activity);
+
     const revokeBtn = document.getElementById('detail-revoke-action-btn');
     revokeBtn.onclick = function() {
         window.SessionRevoker.revokeSingle(
-            session.id, 
-            session.name, 
-            `${session.browser} (${session.platform})`, 
+            session.id,
+            session.name,
+            session.device_summary || `${session.browser} (${session.platform})`,
             session.is_current
         );
     };
+}
 
-    // Default to info tab
-    switchDetailTab('info');
+function roleBadgeClass(roleSlug) {
+    const baseClass = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border';
 
-    // Smooth scroll into view on small screens
-    if (window.innerWidth < 1280) {
-        card.scrollIntoView({ behavior: 'smooth' });
+    if (roleSlug === 'superadmin') {
+        return `${baseClass} bg-teal-50 text-teal-800 border-teal-300`;
     }
+
+    if (roleSlug === 'creator') {
+        return `${baseClass} bg-emerald-50 text-emerald-800 border-emerald-300`;
+    }
+
+    return `${baseClass} bg-neutral-100 text-neutral-700 border-neutral-300`;
+}
+
+function activityDotClass(type) {
+    if (type === 'login' || type === 'active') {
+        return 'bg-emerald-400';
+    }
+
+    if (type === 'activity') {
+        return 'bg-teal-400';
+    }
+
+    return 'bg-neutral-400';
+}
+
+function renderActivityHistory(events) {
+    const list = document.getElementById('detail-activity-list');
+    const emptyState = document.getElementById('detail-activity-empty');
+
+    if (!list || !emptyState) {
+        return;
+    }
+
+    list.innerHTML = '';
+
+    if (!Array.isArray(events) || events.length === 0) {
+        emptyState.style.display = 'block';
+
+        return;
+    }
+
+    emptyState.style.display = 'none';
+
+    events.forEach((event) => {
+        const item = document.createElement('li');
+        item.className = 'ml-4 relative';
+
+        const dot = document.createElement('span');
+        dot.className = `absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full border border-black ${activityDotClass(event.type)}`;
+        item.appendChild(dot);
+
+        const row = document.createElement('div');
+        row.className = 'flex items-start justify-between gap-2';
+
+        const textWrapper = document.createElement('div');
+        textWrapper.className = 'min-w-0';
+
+        const title = document.createElement('div');
+        title.className = 'font-medium text-black';
+        title.textContent = event.title || 'Aktivitas';
+        textWrapper.appendChild(title);
+
+        if (event.description) {
+            const description = document.createElement('div');
+            description.className = 'text-[11px] text-neutral-500 font-light break-words';
+            description.textContent = event.description;
+            textWrapper.appendChild(description);
+        }
+
+        row.appendChild(textWrapper);
+
+        if (event.at) {
+            const time = document.createElement('span');
+            time.className = 'font-mono text-[9px] text-neutral-500 whitespace-nowrap text-right leading-relaxed';
+            time.textContent = event.at;
+            time.title = event.at_human || event.at;
+            row.appendChild(time);
+        }
+
+        item.appendChild(row);
+        list.appendChild(item);
+    });
 }
 
 function closeSessionDetail() {
+    detailRequestId++;
     const card = document.getElementById('detail-session-card');
     card.style.display = 'none';
     currentSelectedSession = null;
+    setDetailLoading(false);
 }
 
 function switchDetailTab(tabName) {
@@ -1096,33 +1279,17 @@ function switchDetailTab(tabName) {
     });
 }
 
-// Auto-open first session detail if available on wide screen
+// Auto-open detail sesi pertama pada layar lebar.
 document.addEventListener('DOMContentLoaded', () => {
-    @if ($sessions->isNotEmpty())
-        @php
-            $first = $sessions->first();
-            $firstJson = json_encode([
-                'id' => $first->id,
-                'name' => $first->user?->name ?? 'Tamu / Guest',
-                'email' => $first->user?->email ?? '-',
-                'role' => $first->user?->role?->name ?? 'Guest',
-                'ip' => $first->ip_address ?? '-',
-                'location' => $first->location_full ?? $first->location_short ?? '-',
-                'login_at' => $first->login_at_formatted ?? '-',
-                'last_active' => $first->last_active_human ?? '-',
-                'duration' => $first->duration_formatted ?? '0m',
-                'is_active' => $first->is_active_session,
-                'is_current' => $first->is_current,
-                'browser' => $first->parsed_agent['browser_full'] ?? 'Unknown',
-                'platform' => $first->parsed_agent['platform_full'] ?? 'Unknown',
-                'device_type' => $first->parsed_agent['device_type'] ?? 'desktop',
-                'user_agent' => $first->user_agent ?? '-'
-            ]);
-        @endphp
-        if (window.innerWidth >= 1280) {
-            openSessionDetail({!! $firstJson !!});
-        }
-    @endif
+    if (window.innerWidth < 1280) {
+        return;
+    }
+
+    const firstSession = document.querySelector('.session-checkbox');
+
+    if (firstSession) {
+        openSessionDetail(firstSession.value);
+    }
 });
 </script>
 @endpush

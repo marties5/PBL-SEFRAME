@@ -12,6 +12,7 @@ use App\Services\Session\UserAgentParser;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class SessionQueryServiceTest extends TestCase
@@ -249,6 +250,11 @@ class SessionQueryServiceTest extends TestCase
         $guestSessions = $this->service->getPaginatedSessions(['role' => 'guest']);
         $this->assertCount(1, $guestSessions->items());
         $this->assertEquals('sess_guest', $guestSessions->items()[0]->id);
+
+        $guestDetail = $this->service->getSessionDetail($guestSessions->items()[0]);
+        $this->assertSame('Tamu / Guest', $guestDetail['name']);
+        $this->assertSame('-', $guestDetail['email']);
+        $this->assertSame('guest', $guestDetail['role_slug']);
     }
 
     public function test_get_paginated_sessions_filters_by_device_type_and_date_range(): void
@@ -331,5 +337,64 @@ class SessionQueryServiceTest extends TestCase
         ]);
         $this->assertCount(1, $pastRange->items());
         $this->assertEquals('sess_desktop_past', $pastRange->items()[0]->id);
+    }
+
+    public function test_session_detail_parses_json_payload_and_builds_activity_history(): void
+    {
+        $user = User::factory()->creator()->create([
+            'name' => 'Rina Kartika',
+            'email' => 'rina@example.com',
+        ]);
+
+        $lastActivity = now()->timestamp;
+        $loginAt = $lastActivity - 1800;
+
+        $session = Session::create([
+            'id' => 'sess_detail_json',
+            'user_id' => $user->id,
+            'ip_address' => '114.5.23.189',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/128.0.0.0 Safari/537.36',
+            'payload' => base64_encode(json_encode([
+                'login_at' => $loginAt,
+                '_previous' => [
+                    'url' => 'http://localhost/admin/sessions?search=rina',
+                    'route' => 'admin.sessions.index',
+                ],
+            ])),
+            'last_activity' => $lastActivity,
+        ]);
+
+        $detail = $this->service->getSessionDetail($session);
+
+        $this->assertSame('sess_detail_json', $detail['id']);
+        $this->assertSame('Rina Kartika', $detail['name']);
+        $this->assertSame('rina@example.com', $detail['email']);
+        $this->assertSame('Creator', $detail['role']);
+        $this->assertSame('creator', $detail['role_slug']);
+        $this->assertTrue($detail['account_active']);
+        $this->assertSame('114.5.23.189', $detail['ip']);
+        $this->assertSame('Chrome 128', $detail['browser']);
+        $this->assertSame('Windows 11', $detail['platform']);
+        $this->assertSame('desktop', $detail['device_type']);
+        $this->assertSame(
+            ['path' => '/admin/sessions', 'route' => 'admin.sessions.index'],
+            $detail['last_page'],
+        );
+        $this->assertSame(
+            Carbon::createFromTimestamp($loginAt)->translatedFormat('d M Y, H:i'),
+            $detail['login_at'],
+        );
+        $this->assertSame('30m', $detail['duration']);
+
+        $this->assertCount(3, $detail['activity']);
+        $this->assertSame('login', $detail['activity'][0]['type']);
+        $this->assertSame('Login ke Sistem', $detail['activity'][0]['title']);
+        $this->assertSame('activity', $detail['activity'][1]['type']);
+        $this->assertSame(
+            'Terakhir mengunjungi /admin/sessions.',
+            $detail['activity'][1]['description'],
+        );
+        $this->assertSame('active', $detail['activity'][2]['type']);
+        $this->assertSame('Sesi Aktif', $detail['activity'][2]['title']);
     }
 }

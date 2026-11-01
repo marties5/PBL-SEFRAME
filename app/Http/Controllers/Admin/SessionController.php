@@ -46,6 +46,16 @@ class SessionController extends Controller
     }
 
     /**
+     * Tampilkan detail satu sesi untuk panel detail admin.
+     */
+    public function show(Session $session, SessionQueryService $sessionService): JsonResponse
+    {
+        Gate::authorize('view', $session);
+
+        return response()->json($sessionService->getSessionDetail($session));
+    }
+
+    /**
      * Cabut (revoke/delete) satu sesi tertentu dengan proteksi validasi sesi sendiri.
      */
     public function destroy(Request $request, string $sessionId, SessionQueryService $sessionService): RedirectResponse|JsonResponse
