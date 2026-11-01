@@ -232,6 +232,112 @@ class AdminSessionAuthorizationTest extends TestCase
         $this->assertDatabaseMissing('sessions', ['id' => $currentSessionId]);
     }
 
+    public function test_revoking_session_immediately_invalidates_target_user_authentication(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $targetUser = User::factory()->create();
+
+        // 1. Simulasikan targetUser login dan memiliki cookie session
+        $targetSessionId = str_repeat('u', 40);
+        $cookieName = config('session.cookie');
+
+        // Payload sesi autentikasi Laravel yang menyimpan login ID targetUser
+        $sessionPayload = serialize([
+            '_token' => 'dummy_csrf_token',
+            'login_web_'.sha1('App\Models\User') => $targetUser->id,
+            'login_at' => now()->timestamp,
+        ]);
+
+        Session::create([
+            'id' => $targetSessionId,
+            'user_id' => $targetUser->id,
+            'ip_address' => '192.168.1.50',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+            'payload' => base64_encode($sessionPayload),
+            'last_activity' => now()->timestamp,
+        ]);
+
+        // Verifikasi bahwa sebelum dicabut, sesi ada di database
+        $this->assertDatabaseHas('sessions', [
+            'id' => $targetSessionId,
+            'user_id' => $targetUser->id,
+        ]);
+
+        // 2. Superadmin mencabut sesi targetUser
+        $response = $this->actingAs($superadmin)
+            ->deleteJson("/admin/sessions/{$targetSessionId}");
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+            ]);
+
+        // 3. Pastikan record sesi di database sudah terhapus
+        $this->assertDatabaseMissing('sessions', ['id' => $targetSessionId]);
+
+        // 4. Pastikan user dengan session ID tersebut kini tidak lagi terautentikasi (sesi autentikasi tercabut)
+        // Flush auth state dari actingAs superadmin
+        auth()->logout();
+
+        $checkResponse = $this->withCookie($cookieName, $targetSessionId)
+            ->get('/dashboard');
+
+        $checkResponse->assertRedirect('/login');
+    }
+
+    public function test_revoking_session_immediately_invalidates_target_user_authentication(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $targetUser = User::factory()->create();
+
+        // 1. Simulasikan targetUser login dan memiliki cookie session
+        $targetSessionId = str_repeat('u', 40);
+        $cookieName = config('session.cookie');
+
+        // Payload sesi autentikasi Laravel yang menyimpan login ID targetUser
+        $sessionPayload = serialize([
+            '_token' => 'dummy_csrf_token',
+            'login_web_' . sha1('App\Models\User') => $targetUser->id,
+            'login_at' => now()->timestamp,
+        ]);
+
+        Session::create([
+            'id' => $targetSessionId,
+            'user_id' => $targetUser->id,
+            'ip_address' => '192.168.1.50',
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+            'payload' => base64_encode($sessionPayload),
+            'last_activity' => now()->timestamp,
+        ]);
+
+        // Verifikasi bahwa sebelum dicabut, sesi ada di database
+        $this->assertDatabaseHas('sessions', [
+            'id' => $targetSessionId,
+            'user_id' => $targetUser->id,
+        ]);
+
+        // 2. Superadmin mencabut sesi targetUser
+        $response = $this->actingAs($superadmin)
+            ->deleteJson("/admin/sessions/{$targetSessionId}");
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+            ]);
+
+        // 3. Pastikan record sesi di database sudah terhapus
+        $this->assertDatabaseMissing('sessions', ['id' => $targetSessionId]);
+
+        // 4. Pastikan user dengan session ID tersebut kini tidak lagi terautentikasi (sesi autentikasi tercabut)
+        // Flush auth state dari actingAs superadmin
+        auth()->logout();
+
+        $checkResponse = $this->withCookie($cookieName, $targetSessionId)
+            ->get('/dashboard');
+
+        $checkResponse->assertRedirect('/login');
+    }
+
     public function test_bulk_revoke_automatically_skips_self_session(): void
     {
         $superadmin = User::factory()->superadmin()->create();
