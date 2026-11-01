@@ -206,6 +206,10 @@ class SessionQueryService
             ? $session->login_at->translatedFormat('d M Y, H:i')
             : ($session->last_activity ? Carbon::createFromTimestamp($session->last_activity)->translatedFormat('d M Y, H:i') : '-');
 
+        // 7. Penanda apakah ini sesi yang sedang digunakan oleh user saat ini
+        $currentSessionId = request()->hasSession() ? request()->session()->getId() : null;
+        $session->is_current = ($currentSessionId !== null && $session->id === $currentSessionId);
+
         return $session;
     }
 

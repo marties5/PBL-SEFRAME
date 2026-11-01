@@ -168,5 +168,6 @@
     </footer>
 
     @include('partials.dialogs')
+    @stack('scripts')
 </body>
 </html>

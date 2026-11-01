@@ -128,4 +128,118 @@ class AdminSessionAuthorizationTest extends TestCase
             ->delete('/admin/sessions/non_existent_session_id')
             ->assertNotFound();
     }
+
+    public function test_superadmin_cannot_revoke_own_active_session_without_confirm_self(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $currentSessionId = str_repeat('a', 40);
+
+        Session::create([
+            'id' => $currentSessionId,
+            'user_id' => $superadmin->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Current Browser',
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $cookieName = config('session.cookie');
+
+        // Coba hapus sesi sendiri tanpa parameter confirm_self
+        $response = $this->actingAs($superadmin)
+            ->withCredentials()
+            ->withCookie($cookieName, $currentSessionId)
+            ->deleteJson("/admin/sessions/{$currentSessionId}");
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'is_current_session' => true,
+                'requires_confirmation' => true,
+            ]);
+
+        // Sesi tetap aman di database
+        $this->assertDatabaseHas('sessions', ['id' => $currentSessionId]);
+    }
+
+    public function test_superadmin_can_revoke_own_session_with_confirm_self(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $currentSessionId = str_repeat('b', 40);
+
+        Session::create([
+            'id' => $currentSessionId,
+            'user_id' => $superadmin->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Current Browser',
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $cookieName = config('session.cookie');
+
+        // Hapus sesi sendiri dengan confirm_self=true
+        $response = $this->actingAs($superadmin)
+            ->withCredentials()
+            ->withCookie($cookieName, $currentSessionId)
+            ->deleteJson("/admin/sessions/{$currentSessionId}", [
+                'confirm_self' => true,
+            ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'is_current_session' => true,
+            ]);
+
+        $this->assertDatabaseMissing('sessions', ['id' => $currentSessionId]);
+    }
+
+    public function test_bulk_revoke_automatically_skips_self_session(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $currentSessionId = str_repeat('c', 40);
+
+        Session::create([
+            'id' => $currentSessionId,
+            'user_id' => $superadmin->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Current Browser',
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $otherSession = Session::create([
+            'id' => str_repeat('d', 40),
+            'user_id' => $superadmin->id,
+            'ip_address' => '192.168.1.5',
+            'user_agent' => 'Other Device',
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $cookieName = config('session.cookie');
+
+        // Bulk revoke mengirim kedua sesi
+        $response = $this->actingAs($superadmin)
+            ->withCredentials()
+            ->withCookie($cookieName, $currentSessionId)
+            ->deleteJson('/admin/sessions', [
+                'session_ids' => [$currentSessionId, $otherSession->id],
+            ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'count' => 1,
+                'skipped_current' => true,
+            ]);
+
+        // Sesi lain terhapus, tetapi sesi sendiri tetap aman
+        $this->assertDatabaseMissing('sessions', ['id' => $otherSession->id]);
+        $this->assertDatabaseHas('sessions', ['id' => $currentSessionId]);
+    }
 }

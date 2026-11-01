@@ -31,19 +31,21 @@ class SessionController extends Controller
 
         $metrics = $sessionService->getMetrics();
         $sessions = $sessionService->getPaginatedSessions($filters, 10);
+        $currentSessionId = $request->session()->getId();
 
         if ($request->wantsJson()) {
             return response()->json([
                 'metrics' => $metrics,
                 'sessions' => $sessions,
+                'current_session_id' => $currentSessionId,
             ]);
         }
 
-        return view('admin.sessions.index', compact('metrics', 'sessions', 'filters'));
+        return view('admin.sessions.index', compact('metrics', 'sessions', 'filters', 'currentSessionId'));
     }
 
     /**
-     * Cabut (revoke/delete) satu sesi tertentu.
+     * Cabut (revoke/delete) satu sesi tertentu dengan proteksi validasi sesi sendiri.
      */
     public function destroy(Request $request, string $sessionId, SessionQueryService $sessionService): RedirectResponse|JsonResponse
     {
@@ -51,12 +53,38 @@ class SessionController extends Controller
 
         Gate::authorize('delete', $session);
 
+        $isCurrentSession = ($sessionId === $request->session()->getId());
+
+        // Penanganan Khusus: Jika Super Admin mencoba menghapus sesi yang sedang aktif ia gunakan
+        if ($isCurrentSession && ! $request->boolean('confirm_self')) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'is_current_session' => true,
+                    'requires_confirmation' => true,
+                    'message' => 'Anda sedang menggunakan sesi ini. Mencabutnya akan otomatis mengeluarkan Anda dari sistem.',
+                ], 422);
+            }
+
+            return back()->with('warning', 'Sesi ini adalah sesi Anda yang sedang aktif. Harap konfirmasi jika benar-benar ingin keluar.');
+        }
+
+        // Hapus sesi dari database
         $sessionService->deleteSession($sessionId);
 
-        // Jika superadmin mencabut sesi yang sedang dipakainya sendiri
-        if ($sessionId === $request->session()->getId()) {
+        // Jika sesi yang dicabut adalah sesi sendiri yang sudah terkonfirmasi
+        if ($isCurrentSession) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'is_current_session' => true,
+                    'redirect' => route('login'),
+                    'message' => 'Sesi Anda telah dicabut. Anda telah dikeluarkan dari sistem.',
+                ]);
+            }
 
             return redirect()->route('login')->with('info', 'Sesi Anda saat ini telah dicabut.');
         }
@@ -72,7 +100,8 @@ class SessionController extends Controller
     }
 
     /**
-     * Cabut (revoke/delete) beberapa sesi yang dipilih sekaligus.
+     * Cabut (revoke/delete) beberapa sesi yang dipilih sekaligus (Bulk Revoke)
+     * dengan pengecualian otomatis pada sesi aktif saat ini demi keamanan.
      */
     public function destroyBatch(Request $request, SessionQueryService $sessionService): RedirectResponse|JsonResponse
     {
@@ -83,24 +112,59 @@ class SessionController extends Controller
             'session_ids.*' => ['required', 'string'],
         ]);
 
-        $deletedCount = $sessionService->deleteMultipleSessions($validated['session_ids']);
+        $currentSessionId = $request->session()->getId();
+        $hasCurrentSession = in_array($currentSessionId, $validated['session_ids'], true);
 
-        // Jika salah satu sesi yang dihapus adalah sesi aktif saat ini
-        if (in_array($request->session()->getId(), $validated['session_ids'], true)) {
+        // Kecualikan sesi sendiri kecuali jika konfirmasi khusus diberikan
+        $idsToDelete = $validated['session_ids'];
+        $skippedCurrent = false;
+
+        if ($hasCurrentSession && ! $request->boolean('confirm_self')) {
+            $idsToDelete = array_values(array_diff($validated['session_ids'], [$currentSessionId]));
+            $skippedCurrent = true;
+        }
+
+        if (empty($idsToDelete)) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Sesi yang dipilih adalah sesi aktif Anda sendiri dan dilewati demi keamanan.',
+                ], 422);
+            }
+
+            return back()->with('warning', 'Sesi yang dipilih adalah sesi aktif Anda sendiri dan dilewati demi keamanan.');
+        }
+
+        $deletedCount = $sessionService->deleteMultipleSessions($idsToDelete);
+
+        // Jika sesi sendiri ikut dicabut karena confirm_self
+        if ($hasCurrentSession && ! $skippedCurrent) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('info', 'Sesi Anda saat ini telah dicabut.');
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'count' => $deletedCount,
+                    'redirect' => route('login'),
+                    'message' => "{$deletedCount} sesi dicabut. Sesi Anda ikut dicabut dan Anda telah keluar.",
+                ]);
+            }
+
+            return redirect()->route('login')->with('info', 'Sesi aktif Anda ikut dicabut. Anda telah dikeluarkan.');
         }
+
+        $message = "{$deletedCount} sesi berhasil dicabut.".($skippedCurrent ? ' Sesi aktif Anda saat ini dilewati demi keamanan.' : '');
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'count' => $deletedCount,
-                'message' => "{$deletedCount} sesi berhasil dicabut.",
+                'skipped_current' => $skippedCurrent,
+                'message' => $message,
             ]);
         }
 
-        return back()->with('success', "{$deletedCount} sesi berhasil dicabut.");
+        return back()->with('success', $message);
     }
 }
