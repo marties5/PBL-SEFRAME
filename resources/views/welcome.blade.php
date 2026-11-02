@@ -53,6 +53,14 @@
                         <x-button variant="secondary" href="{{ route('register') }}">
                             Buat Sesi Pertamamu
                         </x-button>
+                        <x-button variant="secondary" href="{{ route('creator.register') }}" class="gap-2 border-black hover:bg-neutral-100">
+                            <svg class="w-4 h-4 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                                <path d="M2 2l7.586 7.586"></path>
+                            </svg>
+                            <span>Gabung Creator</span>
+                        </x-button>
                     @endauth
                 </div>
                 <span class="text-xs font-light text-neutral-500">
@@ -142,7 +150,7 @@
                     <div class="bg-neutral-100 p-2 border border-neutral-300 flex items-center justify-around h-24">
                         <div class="flex items-center gap-4">
                             <span class="text-xs font-mono font-medium text-neutral-600">Take 2: Pose Peace</span>
-                            <span class="text-base">✌️ 😊 &times; ✌️ 😉</span>
+                            <span class="text-base">ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€¦Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â  &times; ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€¦Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°</span>
                         </div>
                     </div>
 
@@ -530,7 +538,7 @@
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
                         <div class="w-32 bg-[#ffedbe] border border-black p-2 flex flex-col gap-1">
                             <div class="h-12 bg-white border border-black/30 flex items-center justify-center text-xs">
-                                🌸 ✨ 🌸
+                                ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â¸ ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€šÃ‚Â¨ ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â¸
                             </div>
                             <div class="text-[8px] font-serif italic text-center">Pastel Romance</div>
                         </div>
@@ -898,6 +906,10 @@
                 <x-button variant="secondary" class="text-base h-12 px-8 bg-white" href="{{ route('register') }}">
                     Daftar Akun Gratis
                 </x-button>
+                <x-button variant="secondary" class="text-base h-12 px-8 bg-white border-black gap-2" href="{{ route('creator.register') }}">
+                    <span>Daftar Sebagai Creator</span>
+                    <span class="font-serif italic text-teal-700">&rarr;</span>
+                </x-button>
             @endauth
         </div>
         <p class="text-xs font-light text-neutral-500 mt-4">
@@ -933,6 +945,7 @@
             <a href="#frame" class="hover:text-black transition">FRAME</a>
             <a href="#fitur" class="hover:text-black transition">FITUR</a>
             <a href="#harga" class="hover:text-black transition">HARGA</a>
+            <a href="{{ route('creator.register') }}" class="hover:text-black text-black font-semibold transition">GABUNG CREATOR &rarr;</a>
         </div>
     </div>
 </footer>
@@ -1006,9 +1019,9 @@
 
                             <!-- Pose selector pills -->
                             <div class="flex gap-1 mt-2 flex-wrap justify-center">
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('smile')">😊 Senyum</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('peace')">✌️ Peace</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('love')">🫶 Love</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('smile')">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â  Senyum</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('peace')">ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€¦Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â Peace</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('love')">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â«Ãƒâ€šÃ‚Â¶ Love</x-button>
                             </div>
                         </div>
 
@@ -1030,9 +1043,9 @@
 
                             <!-- Partner Pose selector -->
                             <div class="flex gap-1 mt-2 flex-wrap justify-center">
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('smile')">😊 Senyum</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('wink')">😉 Kedip</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('love')">🫶 Love</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('smile')">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â  Senyum</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('wink')">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â° Kedip</x-button>
+                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('love')">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â«Ãƒâ€šÃ‚Â¶ Love</x-button>
                             </div>
                         </div>
                     </div>
@@ -1053,7 +1066,7 @@
                             Reset Ulang
                         </x-button>
                         <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="fillAllRandomTakes()">
-                            Auto-Fill 4 Take ✨
+                            Auto-Fill 4 Take ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€šÃ‚Â¨
                         </x-button>
                     </div>
 
@@ -1224,10 +1237,10 @@
 
         if (frameKey === 'classic') {
             stripTitle.innerHTML = 'SEFRAME &bull; CLASSIC STRIP';
-            captionEl.innerText = 'Malang × Bandung • 03 Okt 2026';
+            captionEl.innerText = 'Malang ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Bandung ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ 03 Okt 2026';
         } else if (frameKey === 'polaroid') {
             stripTitle.innerHTML = 'SEFRAME &bull; POLAROID MEMORY';
-            captionEl.innerText = 'Always close in our hearts ♥';
+            captionEl.innerText = 'Always close in our hearts ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢Ãƒâ€šÃ‚Â¥';
         } else if (frameKey === 'film') {
             stripTitle.innerHTML = '&bull; KODAK 400 SAFETY FILM &bull; #24A';
             captionEl.innerText = 'MALANG & BANDUNG / 35MM REEL';
@@ -1237,10 +1250,10 @@
             stripEl.style.borderRadius = '48px 48px 0 0';
         } else if (frameKey === 'duo') {
             stripTitle.innerHTML = 'SEFRAME &bull; DUO SPLIT (LDR)';
-            captionEl.innerText = 'Dua Kota, Satu Cerita • 2026';
+            captionEl.innerText = 'Dua Kota, Satu Cerita ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ 2026';
         } else if (frameKey === 'pastel') {
             stripTitle.innerHTML = 'SEFRAME &bull; PASTEL PLAYFUL';
-            captionEl.innerText = 'Best Moments Together ✨';
+            captionEl.innerText = 'Best Moments Together ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€šÃ‚Â¨';
         }
 
         renderAllTakes();
@@ -1388,7 +1401,7 @@
                     <div class="w-full h-full bg-neutral-900 text-white flex items-center justify-between px-3 text-xs">
                         <span class="font-mono text-[9px] text-mint-teal">MLG [${takeData.userPose}]</span>
                         <div class="flex items-center gap-2">
-                            <span class="text-sm">📸</span>
+                            <span class="text-sm">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â¸</span>
                             <span class="font-serif italic text-xs text-neutral-300">Take #${i}</span>
                         </div>
                         <span class="font-mono text-[9px] text-mint-teal">BDG [${takeData.partnerPose}]</span>
@@ -1410,12 +1423,12 @@
                     <div class="w-full h-full flex items-center justify-around px-4 bg-white border border-neutral-200">
                         <div class="flex flex-col items-center">
                             <span class="text-[9px] font-mono font-bold text-neutral-600">MALANG</span>
-                            <span class="text-base">${takeData.userPose === 'smile' ? '😊' : takeData.userPose === 'peace' ? '✌️' : '🫶'}</span>
+                            <span class="text-base">${takeData.userPose === 'smile' ? 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â ' : takeData.userPose === 'peace' ? 'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€¦Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â' : 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â«Ãƒâ€šÃ‚Â¶'}</span>
                         </div>
                         <div class="h-8 w-px bg-neutral-300"></div>
                         <div class="flex flex-col items-center">
                             <span class="text-[9px] font-mono font-bold text-neutral-600">BANDUNG</span>
-                            <span class="text-base">${takeData.partnerPose === 'smile' ? '😊' : takeData.partnerPose === 'wink' ? '😉' : '🫶'}</span>
+                            <span class="text-base">${takeData.partnerPose === 'smile' ? 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â ' : takeData.partnerPose === 'wink' ? 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°' : 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â«Ãƒâ€šÃ‚Â¶'}</span>
                         </div>
                     </div>
                 `;
@@ -1473,7 +1486,7 @@
         ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#000000';
         ctx.font = 'bold 16px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`SEFRAME PHOTOBOOTH • ${studioState.activeFrame.toUpperCase()}`, w / 2, 45);
+        ctx.fillText(`SEFRAME PHOTOBOOTH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${studioState.activeFrame.toUpperCase()}`, w / 2, 45);
 
         // Header divider
         ctx.beginPath();
@@ -1515,8 +1528,8 @@
                 ctx.fillText('BANDUNG (DIA)', (3 * w) / 4 - 20, y + 30);
 
                 ctx.font = '42px sans-serif';
-                const emojiUser = take.userPose === 'smile' ? '😊' : take.userPose === 'peace' ? '✌️' : '🫶';
-                const emojiPartner = take.partnerPose === 'smile' ? '😊' : take.partnerPose === 'wink' ? '😉' : '🫶';
+                const emojiUser = take.userPose === 'smile' ? 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â ' : take.userPose === 'peace' ? 'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“Ãƒâ€¦Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â' : 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â«Ãƒâ€šÃ‚Â¶';
+                const emojiPartner = take.partnerPose === 'smile' ? 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒâ€¦Ã‚Â ' : take.partnerPose === 'wink' ? 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¹Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°' : 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â«Ãƒâ€šÃ‚Â¶';
                 ctx.fillText(emojiUser, w / 4 + 20, y + 105);
                 ctx.fillText(emojiPartner, (3 * w) / 4 - 20, y + 105);
 
@@ -1543,7 +1556,7 @@
         ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#000000';
         ctx.font = 'italic 20px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Malang × Bandung • 03 Okt 2026', w / 2, footerY + 32);
+        ctx.fillText('Malang ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Bandung ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ 03 Okt 2026', w / 2, footerY + 32);
 
         ctx.font = 'bold 11px monospace';
         ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#aaaaaa' : '#666666';

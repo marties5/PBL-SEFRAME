@@ -37,6 +37,10 @@
             @auth
                 <x-button size="sm" href="{{ route('dashboard') }}">Dashboard</x-button>
             @else
+                <a href="{{ route('creator.register') }}" class="hidden sm:inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-black font-mono font-medium hover:text-teal-700 transition px-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#3cd9b3]"></span>
+                    Jadi Creator
+                </a>
                 <a href="{{ route('login') }}" class="text-xs uppercase tracking-wider text-neutral-700 hover:text-black transition px-2">Masuk</a>
                 <x-button size="sm" href="{{ route('register') }}">Daftar Gratis</x-button>
             @endauth

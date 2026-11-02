@@ -1,6 +1,22 @@
 @extends('layouts.app')
 @section('title', 'Visual Slot Editor - Buat Desain Frame')
 
+@php
+    $currentRatio = old('aspect_ratio', $selectedRatio ?? '2:3');
+    $initialContainerWidth = match($currentRatio) {
+        '1:3' => 200,
+        '1:1' => 460,
+        '16:9' => 560,
+        default => 400,
+    };
+    $initialContainerHeight = match($currentRatio) {
+        '1:3' => 600,
+        '1:1' => 460,
+        '16:9' => 315,
+        default => 600,
+    };
+@endphp
+
 @section('content')
 <div class="space-y-10">
 
@@ -196,11 +212,11 @@
 
                         <!-- Area Interactive Viewport Kanvas (Flat Hairline Wrapper) -->
                         <div class="relative bg-neutral-100 border border-black p-6 flex items-center justify-center overflow-x-auto min-h-[520px]" style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;">
-                            <!-- Frame Canvas Container (Dimensi Skala Tetap 400x600 px) -->
+                            <!-- Frame Canvas Container (Dimensi Dinamis berdasarkan Rasio Aspek) -->
                             <div 
                                 id="canvasContainer" 
                                 class="relative bg-white border border-black overflow-hidden select-none flex-shrink-0 transition-all shadow-none"
-                                style="width: 400px; height: 600px;"
+                                style="width: {{ $initialContainerWidth }}px; height: {{ $initialContainerHeight }}px;"
                             >
                                 <!-- Layer 0: Background Transparan Grid Pattern -->
                                 <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 16px 16px;"></div>

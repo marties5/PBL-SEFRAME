@@ -1,5 +1,5 @@
 @extends('layouts.guest')
-@section('title', 'Daftar Akun SEFRAME')
+@section('title', 'Daftar Akun Pengguna - SEFRAME')
 
 @section('content')
 <div class="auth-wrapper">
@@ -13,18 +13,37 @@
                     <circle cx="12" cy="12" r="3" fill="#000000"/>
                     <circle cx="12" cy="12" r="1.2" fill="#3cd9b3"/>
                 </svg>
-                <x-badge variant="mint">DAFTAR BILIK SEFRAME</x-badge>
+                <x-badge variant="mint">REGISTRASI PENGGUNA</x-badge>
             </div>
             <h1 class="font-sans font-medium text-2xl sm:text-3xl text-black tracking-tight mb-1.5">
-                Buat Akun Baru
+                Buat Akun Pengguna
             </h1>
             <p class="text-xs sm:text-sm font-light text-neutral-600">
                 Mulai sesi photobooth online bareng pasangan atau sahabat walau terpisah jarak.
             </p>
         </div>
 
+        <!-- Creator Switch Banner -->
+        <div class="mb-6 p-3.5 bg-neutral-50 border border-black flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full border border-black bg-white flex items-center justify-center flex-shrink-0 font-medium text-sm">
+                    🎨
+                </div>
+                <div>
+                    <span class="font-medium text-black">Ingin mendesain &amp; menjual frame?</span>
+                    <p class="text-[11px] text-neutral-500 font-light">Daftar sebagai Creator untuk mempublikasikan karya bingkai fotomu.</p>
+                </div>
+            </div>
+            <a href="{{ route('creator.register') }}" class="font-mono text-xs text-black underline font-semibold whitespace-nowrap hover:text-teal-700 transition">
+                Daftar Creator &rarr;
+            </a>
+        </div>
+
         <form method="POST" action="{{ route('register') }}">
             @csrf
+
+            <!-- Default Role: User -->
+            <input type="hidden" name="role" value="user">
 
             <!-- Name -->
             <div class="form-group">
@@ -54,42 +73,19 @@
                 </div>
             </div>
 
-            <!-- Role Selector -->
-            <div class="form-group">
-                <label class="form-label">Pilih Peran Akun</label>
-                <div class="flex flex-col gap-2.5">
-                    @foreach ($roles as $role)
-                        <label class="flex items-center gap-3 border border-black p-3.5 cursor-pointer transition {{ old('role', 'user') === $role ? 'bg-neutral-100 font-medium' : 'bg-white hover:bg-neutral-50' }}">
-                            <input type="radio" name="role" value="{{ $role }}"
-                                {{ old('role', 'user') === $role ? 'checked' : '' }}
-                                class="w-4 h-4 accent-black cursor-pointer">
-                            <div class="flex flex-col">
-                                <span class="text-xs font-medium text-black">{{ ucfirst($role) }}</span>
-                                <span class="text-[11px] text-neutral-500 font-light">
-                                    @if($role === 'superadmin') Akses penuh kelola sistem &amp; WebRTC
-                                    @elseif($role === 'creator') Desain &amp; publikasikan templat frame
-                                    @else Ambil foto &amp; cetak strip kenangan
-                                    @endif
-                                </span>
-                            </div>
-                            <x-badge class="ml-auto">
-                                {{ strtoupper($role) }}
-                            </x-badge>
-                        </label>
-                    @endforeach
-                </div>
-                @error('role') <div class="form-error">{{ $message }}</div> @enderror
-            </div>
-
             <x-button class="w-full h-11 text-sm mt-2" type="submit">
-                Daftar &amp; Buka Bilik Foto
+                Daftar Akun Pengguna &amp; Buka Bilik &rarr;
             </x-button>
         </form>
 
         <!-- Footer link -->
-        <div class="mt-6 pt-5 border-t border-neutral-200 flex items-center justify-between text-xs">
+        <div class="mt-6 pt-5 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
             <span class="text-neutral-500">Sudah memiliki akun?</span>
-            <a href="{{ route('login') }}" class="font-semibold text-black underline hover:text-neutral-700 transition">Masuk di sini &rarr;</a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('login') }}" class="font-semibold text-black underline hover:text-neutral-700 transition">Masuk di sini &rarr;</a>
+                <span class="text-neutral-300">|</span>
+                <a href="{{ route('creator.register') }}" class="font-medium text-teal-800 hover:underline">Daftar Creator &rarr;</a>
+            </div>
         </div>
     </div>
 </div>

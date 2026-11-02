@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\RoleSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -29,6 +30,19 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(Wallet::class);
+    }
+
+    /**
+     * Dompet token milik user; dibuat otomatis jika belum ada.
+     */
+    public function walletOrCreate(): Wallet
+    {
+        return $this->wallet ?? $this->wallet()->firstOrCreate([], ['token_balance' => 0]);
     }
 
     public function roleSlug(): RoleSlug

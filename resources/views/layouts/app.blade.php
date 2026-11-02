@@ -108,6 +108,27 @@
                     <span>Koleksi Frame</span>
                 </a>
 
+                @auth
+                    <a href="{{ route('topup.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('topup.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"></path>
+                        </svg>
+                        <span>Top Up Token</span>
+                        <span class="font-mono text-[10px] opacity-80">{{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}</span>
+                    </a>
+                @endauth
+
+                @if (auth()->check() && auth()->user()->hasRole('superadmin'))
+                    <a href="{{ route('admin.payments.settings') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.payments.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                        <span>Pembayaran</span>
+                    </a>
+                @endif
+
                 @if (auth()->check() && auth()->user()->hasRole('creator', 'superadmin'))
                     <a href="{{ route('creator.frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesIndex ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

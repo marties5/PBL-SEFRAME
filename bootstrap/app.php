@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Guest ke halaman login, user yang sudah login ke dashboard
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
+
+        // Webhook Midtrans tidak membawa token CSRF; keaslian dijaga lewat signature SHA512.
+        $middleware->validateCsrfTokens(except: ['midtrans/notification']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -142,6 +142,10 @@ class CreatorFrameTest extends TestCase
         $response->assertSee('Konfigurasi Rotasi');
         $response->assertSee('Lokal Laptop User');
         $response->assertSee('Simpan &amp; Publikasikan Frame', false);
+        $response->assertSee('Rasio Aspek Bingkai');
+        $response->assertDontSee('Susunan Z-Index Frame &amp; Foto', false);
+        $response->assertDontSee('Sudut Rotasi Slot');
+        $response->assertDontSee('SLOT AKTIF');
 
         // 2. Creator memperbarui frame dengan slot dan rotasi baru
         $updatePayload = [

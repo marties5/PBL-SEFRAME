@@ -31,6 +31,54 @@ class AuthFlowTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/creator/dashboard');
     }
 
+    public function test_default_register_page_is_for_user_and_defaults_to_user_role(): void
+    {
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Buat Akun Pengguna')
+            ->assertSee('REGISTRASI PENGGUNA')
+            ->assertSee(route('creator.register'));
+
+        $this->post('/register', [
+            'name' => 'User Biasa',
+            'email' => 'userbiasa@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/dashboard');
+
+        $user = User::where('email', 'userbiasa@example.com')->firstOrFail();
+        $this->assertTrue($user->hasRole('user'));
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/user/dashboard');
+    }
+
+    public function test_creator_register_page_is_for_creator_and_defaults_to_creator_role(): void
+    {
+        $this->get('/creator/register')
+            ->assertOk()
+            ->assertSee('Daftar Sebagai Creator')
+            ->assertSee('STUDIO KREATOR FRAME')
+            ->assertSee(route('register'));
+
+        $this->post('/creator/register', [
+            'name' => 'Studio Kreator',
+            'email' => 'studiokreator@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/dashboard');
+
+        $creator = User::where('email', 'studiokreator@example.com')->firstOrFail();
+        $this->assertTrue($creator->hasRole('creator'));
+        $this->actingAs($creator)->get('/dashboard')->assertRedirect('/creator/dashboard');
+    }
+
+    public function test_home_page_contains_buttons_to_creator_register(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(route('creator.register'))
+            ->assertSee('Gabung Creator');
+    }
+
     public function test_cannot_register_as_superadmin(): void
     {
         $this->post('/register', [

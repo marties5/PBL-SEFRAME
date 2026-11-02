@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Enums\TopupStatus;
 use App\Http\Controllers\Controller;
 use App\Models\PhotoSession;
+use App\Models\Topup;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -17,6 +19,14 @@ class DashboardController extends Controller
             ->latest()
             ->first();
 
-        return view('user.dashboard', compact('activeSession'));
+        $wallet = $request->user()->walletOrCreate();
+
+        $latestRejectedTopup = Topup::where('user_id', $request->user()->id)
+            ->where('status', TopupStatus::Cancelled->value)
+            ->whereNotNull('rejection_reason')
+            ->latest('reviewed_at')
+            ->first();
+
+        return view('user.dashboard', compact('activeSession', 'wallet', 'latestRejectedTopup'));
     }
 }

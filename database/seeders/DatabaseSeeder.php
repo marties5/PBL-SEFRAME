@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             PermissionSeeder::class,
             UserSeeder::class,
+            TokenRateSeeder::class,
             FrameSeeder::class,
             PhotoSessionSeeder::class,
         ]);

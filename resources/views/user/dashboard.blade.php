@@ -9,6 +9,22 @@
         </x-alert>
     @endif
 
+    @if (!empty($latestRejectedTopup))
+        <div class="border border-rose-600 bg-rose-50/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-rose-950">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider font-semibold bg-rose-600 text-white">INFO PENGEMBALIAN DANA</span>
+                    <strong class="font-mono">{{ $latestRejectedTopup->order_id }} (Rp{{ number_format($latestRejectedTopup->amount, 0, ',', '.') }}) Ditolak Saat Review</strong>
+                </div>
+                <div><strong>Alasan:</strong> {{ $latestRejectedTopup->rejection_reason }}</div>
+                <div class="text-rose-900">{{ $latestRejectedTopup->refundInstruction() }}</div>
+            </div>
+            <x-button size="sm" variant="secondary" class="border-rose-600 text-rose-800 hover:bg-rose-100 whitespace-nowrap" href="{{ route('topup.index') }}">
+                Detail Top-Up &amp; Refund &rarr;
+            </x-button>
+        </div>
+    @endif
+
     <!-- Hero Welcome Section with Quick Actions (DESIGN.md: Serif-Sans Split & Asymmetric Breathing Room) -->
     <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
@@ -60,12 +76,12 @@
         />
 
         <x-stat-card
-            title="SISA KUOTA TAKE"
-            value="8 Jepretan"
-            subtext="Paket Gratis (Reset tiap 24 jam)"
-            badge="8 / 10"
+            title="SALDO TOKEN"
+            value="{{ number_format($wallet->token_balance ?? 0, 0, ',', '.') }} Token"
+            subtext="Dompet closed-loop untuk frame &amp; sesi"
+            badge="WALLET"
             badgeType="mint"
-            footer="UPGRADE: UNLIMITED TERSEDIA"
+            footer="TOP UP VIA MIDTRANS SNAP"
         />
 
         <x-stat-card
@@ -405,17 +421,17 @@
     <div id="paket-kuota" class="border border-black p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gradient-to-r from-neutral-50 via-white to-emerald-50/30">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <x-badge variant="mint">PAKET AKTIF</x-badge>
-                <span class="font-mono text-xs text-neutral-500">GRATIS (8/10 TAKE TERSISA)</span>
+                <x-badge variant="mint">DOMPET TOKEN</x-badge>
+                <span class="font-mono text-xs text-neutral-500">SALDO: {{ number_format($wallet->token_balance ?? 0, 0, ',', '.') }} TOKEN</span>
             </div>
-            <h3 class="font-sans font-medium text-xl text-black">Ingin jepret sepuasnya tanpa batas take?</h3>
+            <h3 class="font-sans font-medium text-xl text-black">Ingin menggunakan bingkai eksklusif kreator &amp; bonus promo?</h3>
             <p class="font-sans font-light text-neutral-600 text-sm mt-1 max-w-xl leading-relaxed">
-                Upgrade ke Paket Satu Momen (Rp 15.000) untuk mendapatkan akses ke semua filter film analog, resolusi ultra HD cetak fisik, dan tanpa watermark.
+                Top-up token instan via Midtrans Snap (QRIS, Virtual Account, e-Wallet) dan dapatkan bonus token otomatis dari promo yang sedang aktif.
             </p>
         </div>
 
-        <x-button class="h-11 px-6 text-xs whitespace-nowrap" href="{{ route('home') }}#harga">
-            Upgrade Rp 15.000 / Sesi &rarr;
+        <x-button class="h-11 px-6 text-xs whitespace-nowrap" href="{{ route('topup.index') }}">
+            Top Up Token Sekarang &rarr;
         </x-button>
     </div>
 

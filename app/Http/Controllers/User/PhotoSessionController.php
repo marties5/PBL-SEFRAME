@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Frame;
 use App\Models\PhotoSession;
 use App\Models\SessionPhoto;
+use App\Services\Payment\TopupCreditService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -18,7 +20,7 @@ class PhotoSessionController extends Controller
     /**
      * Buat sesi bilik foto nyata di database dan arahkan langsung ke bilik foto live.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, TopupCreditService $crediting): RedirectResponse
     {
         $validated = $request->validate([
             'frame_id' => ['required', 'exists:frames,id'],
@@ -27,18 +29,26 @@ class PhotoSessionController extends Controller
 
         $frame = Frame::findOrFail($validated['frame_id']);
 
-        $session = PhotoSession::create([
-            'host_id' => $request->user()->id,
-            'frame_id' => $frame->id,
-            'title' => $validated['title'] ?: ($frame->title.' - Sesi #'.rand(100, 999)),
-            'status' => 'ready',
-            'host_city' => 'Malang',
-            'partner_name' => 'Partner (Undangan)',
-            'partner_city' => 'Bandung',
-            'take_limit' => max(6, $frame->slot_count * 2),
-            'current_take' => 0,
-            'expires_at' => now()->addHours(3),
-        ]);
+        $session = DB::transaction(function () use ($request, $validated, $frame, $crediting) {
+            $session = PhotoSession::create([
+                'host_id' => $request->user()->id,
+                'frame_id' => $frame->id,
+                'title' => ($validated['title'] ?? null) ?: ($frame->title.' - Sesi #'.rand(100, 999)),
+                'status' => 'ready',
+                'host_city' => 'Malang',
+                'partner_name' => 'Partner (Undangan)',
+                'partner_city' => 'Bandung',
+                'take_limit' => max(6, $frame->slot_count * 2),
+                'current_take' => 0,
+                'expires_at' => now()->addHours(3),
+            ]);
+
+            if ($frame->price_points > 0) {
+                $crediting->spend($request->user(), (int) $frame->price_points, 'PHOTO_SESSION', $session->id);
+            }
+
+            return $session;
+        });
 
         return redirect()->route('user.sessions.show', $session->uuid)
             ->with('success', "Bilik foto \"{$session->title}\" berhasil dimulai. Kamera dan frame Anda telah siap!");
