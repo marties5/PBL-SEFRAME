@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\SessionController as AdminSessionController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -56,8 +57,14 @@ Route::middleware('auth')->group(function () {
     // Katalog publik semua frame yang dipublikasikan kreator
     Route::get('/frames', [FrameCatalogController::class, 'index'])->name('frames.index');
 
+    // Group Khusus Super Admin
     Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+
+        // User Management [NEWREQ002]
+        Route::resource('users', UserController::class);
+        Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
         Route::get('/sessions', [AdminSessionController::class, 'index'])->name('sessions.index');
         Route::get('/sessions/{session}', [AdminSessionController::class, 'show'])->name('sessions.show');
         Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy'])->name('sessions.destroy');
@@ -75,5 +82,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', UserDashboardController::class)->middleware('role:user')->name('dashboard');
         Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');
         Route::delete('/sessions/{session}', [PhotoSessionController::class, 'destroy'])->name('sessions.destroy');
+    });
+
+    Route::get('/booth/room', function () {
+        return view('booth.room');
     });
 });
