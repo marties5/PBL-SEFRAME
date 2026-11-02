@@ -76,4 +76,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');
         Route::delete('/sessions/{session}', [PhotoSessionController::class, 'destroy'])->name('sessions.destroy');
     });
+
+    Route::get('/booth/room', function () {
+        return view('booth.room');
+    });
 });
