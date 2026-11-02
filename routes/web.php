@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\TokenRateController;
 use App\Http\Controllers\Admin\TopupAdminController;
+use App\Http\Controllers\Admin\SessionController as AdminSessionController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -110,6 +111,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/topups/{topup}/reject-review', [TopupAdminController::class, 'rejectReview'])->name('topups.reject-review');
             Route::post('/topups/{topup}/clawback', [TopupAdminController::class, 'clawback'])->name('topups.clawback');
         });
+        Route::get('/sessions', [AdminSessionController::class, 'index'])->name('sessions.index');
+        Route::get('/sessions/{session}', [AdminSessionController::class, 'show'])->name('sessions.show');
+        Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy'])->name('sessions.destroy');
+        Route::delete('/sessions', [AdminSessionController::class, 'destroyBatch'])->name('sessions.destroy-batch');
     });
 
     Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {

@@ -91,6 +91,17 @@
                         </svg>
                         <span>{{ auth()->user()->hasRole('creator') ? 'Studio Desain' : (auth()->user()->hasRole('superadmin') ? 'Admin Panel' : 'Overview Bilik') }}</span>
                     </a>
+
+                    @if (auth()->user()->hasRole('superadmin'))
+                        <a href="{{ route('admin.sessions.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.sessions.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            <span>Session Management</span>
+                        </a>
+                    @endif
                 @else
                     <a href="{{ route('home') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -189,5 +200,6 @@
     </footer>
 
     @include('partials.dialogs')
+    @stack('scripts')
 </body>
 </html>

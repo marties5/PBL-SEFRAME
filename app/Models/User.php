@@ -6,6 +6,7 @@ use App\Enums\RoleSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -43,6 +44,25 @@ class User extends Authenticatable
     public function walletOrCreate(): Wallet
     {
         return $this->wallet ?? $this->wallet()->firstOrCreate([], ['token_balance' => 0]);
+    /**
+     * Semua catatan sesi dari pengguna ini.
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(Session::class);
+    }
+
+    /**
+     * Sesi yang sedang aktif dari pengguna ini (berdasarkan session lifetime).
+     */
+    public function activeSessions(): HasMany
+    {
+        $lifetime = config('session.lifetime', 120);
+        $threshold = now()->subMinutes($lifetime)->getTimestamp();
+
+        return $this->hasMany(Session::class)
+            ->where('last_activity', '>=', $threshold)
+            ->orderByDesc('last_activity');
     }
 
     public function roleSlug(): RoleSlug
