@@ -22,6 +22,7 @@ class FrameService
 
         return Frame::create([
             'creator_id' => $creator->id,
+            'updated_by' => $creator->id,
             'title' => $data['title'],
             'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(6)),
             'description' => $data['description'] ?? null,
@@ -40,7 +41,7 @@ class FrameService
      *
      * @param  array{title: string, description?: ?string, aspect_ratio: string, layout_config: string, price_points?: int|string|null, is_active?: mixed}  $data
      */
-    public function update(Frame $frame, array $data, ?UploadedFile $overlay = null): Frame
+    public function update(Frame $frame, array $data, ?UploadedFile $overlay = null, ?User $editor = null): Frame
     {
         if ($overlay) {
             $this->deleteOverlay($frame);
@@ -60,6 +61,10 @@ class FrameService
 
         if (array_key_exists('is_active', $data)) {
             $frame->is_active = (bool) $data['is_active'];
+        }
+
+        if ($editor) {
+            $frame->updated_by = $editor->id;
         }
 
         $frame->save();
