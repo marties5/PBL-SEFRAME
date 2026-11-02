@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Creator\StoreFrameRequest;
 use App\Http\Requests\Creator\UpdateFrameRequest;
 use App\Models\Frame;
+use App\Services\Creator\FrameFilterService;
 use App\Services\Creator\FrameService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,15 +20,31 @@ class FrameController extends Controller
     /**
      * Tampilkan daftar frame milik creator.
      */
-    public function index(Request $request): View
+    public function index(Request $request, FrameFilterService $frameFilters): View
     {
         $managed = Frame::managedBy($request->user());
+        $filters = $frameFilters->filtersFromRequest($request);
 
-        $frames = (clone $managed)->with('creator')->latest()->paginate(12);
+        $frames = $frameFilters
+            ->apply(clone $managed, $filters)
+            ->with(['creator', 'updater'])
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
         $totalFrames = (clone $managed)->count();
         $totalSlots = (clone $managed)->sum('slot_count');
+        $creators = $frameFilters->creatorOptions(clone $managed);
+        $hasActiveFilters = $frameFilters->hasActiveFilters($filters);
 
-        return view('creator.frames.index', compact('frames', 'totalFrames', 'totalSlots'));
+        return view('creator.frames.index', compact(
+            'frames',
+            'totalFrames',
+            'totalSlots',
+            'creators',
+            'filters',
+            'hasActiveFilters',
+        ));
     }
 
     /**
@@ -91,7 +108,7 @@ class FrameController extends Controller
     {
         Gate::authorize('update', $frame);
 
-        $this->frames->update($frame, $request->validated(), $request->file('overlay_image'));
+        $this->frames->update($frame, $request->validated(), $request->file('overlay_image'), $request->user());
 
         return redirect()->route('creator.frames.show', $frame)
             ->with('success', 'Desain frame dan konfigurasi rotasi slot berhasil diperbarui!');

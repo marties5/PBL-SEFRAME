@@ -40,8 +40,8 @@
 
     <!-- Quick Filter & Pencarian Bar (Interactive Chips & Instant Navigation) -->
     <div class="border border-black bg-white p-5 space-y-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-        <!-- Top Bar: Search Input -->
-        <form method="GET" action="{{ route('frames.index') }}" class="flex flex-col sm:flex-row items-stretch gap-3">
+        <!-- Form Pencarian & Filter Lengkap -->
+        <form method="GET" action="{{ route('frames.index') }}" class="space-y-3">
             @if(request('ratio'))
                 <input type="hidden" name="ratio" value="{{ request('ratio') }}">
             @endif
@@ -49,35 +49,68 @@
                 <input type="hidden" name="type" value="{{ request('type') }}">
             @endif
 
-            <div class="relative flex-1">
-                <input 
-                    type="text" 
-                    name="search" 
-                    value="{{ request('search') }}" 
-                    placeholder="Cari nama desain frame atau deskripsi..." 
-                    class="w-full h-11 pl-10 pr-10 text-xs sm:text-sm font-sans bg-white border border-black rounded-[14px] outline-none focus:ring-1 focus:ring-black transition"
-                />
-                <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
+            <div class="flex flex-col lg:flex-row items-stretch gap-3">
+                <div class="relative flex-1">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ $filters['search'] }}" 
+                        placeholder="Cari nama frame, deskripsi, atau nama creator..." 
+                        class="w-full h-11 pl-10 pr-10 text-xs sm:text-sm font-sans bg-white border border-black rounded-[14px] outline-none focus:ring-1 focus:ring-black transition"
+                    />
+                    <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
 
-                @if(request('search'))
-                    <a href="{{ route('frames.index', request()->except('search', 'page')) }}" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-black hover:text-white flex items-center justify-center text-xs font-bold transition" title="Hapus pencarian">
-                        &times;
-                    </a>
-                @endif
+                    @if($filters['search'] !== '')
+                        <a href="{{ route('frames.index', request()->except('search', 'page')) }}" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-black hover:text-white flex items-center justify-center text-xs font-bold transition" title="Hapus pencarian">
+                            &times;
+                        </a>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:w-[410px]">
+                    <select 
+                        name="creator" 
+                        class="h-11 w-full px-3 text-xs sm:text-sm font-sans bg-white border border-black rounded-[14px] outline-none focus:ring-1 focus:ring-black transition"
+                        aria-label="Filter creator"
+                    >
+                        <option value="">Semua Creator</option>
+                        @foreach($creators as $creator)
+                            <option value="{{ $creator->id }}" @selected($filters['creator'] === (string) $creator->id)>
+                                {{ $creator->name }}{{ $creator->is_active ? '' : ' (Nonaktif)' }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <select 
+                        name="creator_field" 
+                        class="h-11 w-full px-3 text-xs sm:text-sm font-sans bg-white border border-black rounded-[14px] outline-none focus:ring-1 focus:ring-black transition"
+                        aria-label="Jenis creator"
+                    >
+                        <option value="any" @selected($filters['creator_field'] === 'any')>Pembuat / Pengubah</option>
+                        <option value="created" @selected($filters['creator_field'] === 'created')>Pembuat Awal</option>
+                        <option value="updated" @selected($filters['creator_field'] === 'updated')>Pengubah Terakhir</option>
+                    </select>
+                </div>
+
+                <div class="flex items-stretch gap-2">
+                    <x-button size="sm" type="submit" class="h-11 px-5 text-xs font-medium justify-center">
+                        Cari Frame
+                    </x-button>
+
+                    @if($hasActiveFilters)
+                        <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}" class="h-11 px-4 text-xs justify-center text-neutral-600 hover:text-black">
+                            Reset Filter
+                        </x-button>
+                    @endif
+                </div>
             </div>
 
-            <x-button size="sm" type="submit" class="h-11 px-5 text-xs font-medium justify-center">
-                Cari Frame
-            </x-button>
-
-            @if(request()->hasAny(['search', 'ratio', 'type']))
-                <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}" class="h-11 px-4 text-xs justify-center text-neutral-600 hover:text-black">
-                    Reset Filter
-                </x-button>
-            @endif
+            <p class="font-mono text-[10px] text-neutral-500">
+                Filter creator dapat dibatasi ke pembuat awal atau pengguna yang terakhir mengubah frame.
+            </p>
         </form>
 
         <!-- Quick Filter Chips: Rasio & Biaya -->
@@ -209,6 +242,10 @@
                             <p class="text-xs text-neutral-500 font-light line-clamp-1 leading-relaxed">
                                 {{ $frame->description ?: 'Template desain bingkai photobooth dengan tata letak slot foto presisi.' }}
                             </p>
+                            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-neutral-100 font-mono text-[10px] text-neutral-400">
+                                <span class="truncate">DIPERBARUI: {{ $frame->updater?->name ?? $frame->creator?->name ?? 'Studio Creator' }}</span>
+                                <span class="whitespace-nowrap">{{ $frame->updated_at?->format('d M Y') }}</span>
+                            </div>
                         </div>
                     </div>
 
@@ -250,7 +287,7 @@
             <div>
                 <h3 class="font-sans font-medium text-lg text-black">Tidak Ada Frame yang Sesuai</h3>
                 <p class="font-sans font-light text-neutral-500 text-xs mt-1 max-w-md mx-auto leading-relaxed">
-                    Tidak ditemukan template frame publik dengan kriteria pencarian yang Anda tentukan. Coba ganti filter rasio aspek atau reset pencarian.
+                    Tidak ditemukan template frame publik dengan kriteria pencarian yang Anda tentukan. Coba ganti kata kunci, filter creator, rasio aspek, atau reset pencarian.
                 </p>
             </div>
             <x-button variant="secondary" href="{{ route('frames.index') }}" class="text-xs">
