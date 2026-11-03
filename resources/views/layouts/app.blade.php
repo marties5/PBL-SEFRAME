@@ -93,6 +93,18 @@
                     </a>
 
                     @if (auth()->user()->hasRole('superadmin'))
+                        <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.users.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span>User Management</span>
+                        </a>
+                    @endif
+
+                    @if (auth()->user()->hasRole('superadmin'))
                         <a href="{{ route('admin.sessions.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.sessions.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -153,7 +165,7 @@
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
-                        <span>+ Rancang Frame</span>
+                        <span>Rancang Frame</span>
                     </a>
                 @endif
 

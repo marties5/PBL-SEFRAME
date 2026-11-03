@@ -126,7 +126,12 @@
                                 <span class="text-black font-semibold">
                                     {{ $frame->layout_config['canvas']['width'] ?? 800 }} &times; {{ $frame->layout_config['canvas']['height'] ?? 1200 }} px
                                 </span>
-                                <span class="text-teal-700 font-semibold">&starf; 4.9 (Siap Pakai)</span>
+                                <span class="text-teal-700 font-semibold inline-flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 fill-amber-400 text-amber-500" viewBox="0 0 24 24">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                    <span>4.9 (Siap Pakai)</span>
+                                </span>
                             </div>
                         </div>
                     </div>

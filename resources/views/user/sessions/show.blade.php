@@ -66,14 +66,27 @@
             <!-- Mode Switcher Tabs -->
             <div class="border border-black bg-white p-3 flex items-center justify-between gap-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                 <div class="flex items-center gap-2">
-                    <button type="button" id="tabBtnCameras" onclick="switchBoothView('cameras')" class="px-3 py-1.5 text-xs font-mono font-bold border border-black bg-black text-white shadow-[1px_1px_0px_#000] transition">
-                        📷 Kamera Bilik (WebRTC)
+                    <button type="button" id="tabBtnCameras" onclick="switchBoothView('cameras')" class="px-3 py-1.5 text-xs font-mono font-bold border border-black bg-black text-white shadow-[1px_1px_0px_#000] transition inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        <span>Kamera Bilik (WebRTC)</span>
                     </button>
-                    <button type="button" id="tabBtnCanvas" onclick="switchBoothView('canvas')" class="px-3 py-1.5 text-xs font-mono border border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black transition">
-                        🖼️ Live Strip Canvas
+                    <button type="button" id="tabBtnCanvas" onclick="switchBoothView('canvas')" class="px-3 py-1.5 text-xs font-mono border border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black transition inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <span>Live Strip Canvas</span>
                     </button>
-                    <button type="button" id="tabBtnSplit" onclick="switchBoothView('split')" class="px-3 py-1.5 text-xs font-mono border border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black transition hidden sm:inline-block">
-                        ⚡ Split Berdampingan
+                    <button type="button" id="tabBtnSplit" onclick="switchBoothView('split')" class="px-3 py-1.5 text-xs font-mono border border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black transition hidden sm:inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="12" y1="3" x2="12" y2="21"/>
+                        </svg>
+                        <span>Split Berdampingan</span>
                     </button>
                 </div>
 
@@ -118,7 +131,10 @@
 
                         <!-- Fallback jika kamera dimatikan / tidak diizinkan -->
                         <div id="hostCamOffState" class="hidden absolute inset-0 bg-neutral-900 flex flex-col items-center justify-center text-neutral-400 p-4 text-center">
-                            <span class="text-3xl mb-2">📷</span>
+                            <svg class="w-10 h-10 mb-2 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                                <path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34m-7.72-2.06a4 4 0 1 1-5.56-5.56"/>
+                            </svg>
                             <span class="font-mono text-xs text-white">Kamera Dimatikan</span>
                             <button type="button" onclick="startLocalCamera()" class="mt-3 px-3 py-1 bg-white text-black font-mono text-xs border border-black hover:bg-neutral-100">
                                 Aktifkan Kamera
@@ -130,8 +146,13 @@
                     <div class="relative bg-neutral-900 aspect-[4/3] border border-black overflow-hidden flex flex-col items-center justify-center">
                         <!-- Simulated / Remote Stream Container -->
                         <div id="remotePartnerArea" class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-neutral-900 to-neutral-800 text-white space-y-3">
-                            <div class="w-12 h-12 rounded-full border border-neutral-600 bg-neutral-800 flex items-center justify-center text-xl">
-                                👥
+                            <div class="w-12 h-12 rounded-full border border-neutral-600 bg-neutral-800 flex items-center justify-center text-neutral-300">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="8.5" cy="7" r="4"/>
+                                    <line x1="20" y1="8" x2="20" y2="14"/>
+                                    <line x1="23" y1="11" x2="17" y2="11"/>
+                                </svg>
                             </div>
                             <div>
                                 <h3 class="font-sans font-medium text-xs text-neutral-200">
@@ -277,8 +298,12 @@
                                 <button type="button" onclick="setActiveSlot({{ $i }})" class="px-2 py-1 text-[11px] font-mono border border-black bg-white hover:bg-neutral-100 transition" title="Pilih slot ini untuk dijepret">
                                     Pilih
                                 </button>
-                                <label class="px-2 py-1 text-[11px] font-mono border border-neutral-400 bg-white hover:border-black cursor-pointer" title="Unggah foto dari perangkat">
-                                    📁
+                                <label class="px-2 py-1 text-[11px] font-mono border border-neutral-400 bg-white hover:border-black cursor-pointer inline-flex items-center" title="Unggah foto dari perangkat">
+                                    <svg class="w-3.5 h-3.5 text-neutral-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="17 8 12 3 7 8"/>
+                                        <line x1="12" y1="3" x2="12" y2="15"/>
+                                    </svg>
                                     <input type="file" accept="image/*" class="hidden" onchange="uploadPhotoToSlot(event, {{ $i }})">
                                 </label>
                                 <button type="button" onclick="clearSlotPhoto({{ $i }})" class="px-2 py-1 text-[11px] font-mono text-neutral-400 hover:text-rose-600 hover:border-rose-600 border border-transparent transition" title="Hapus foto slot ini">

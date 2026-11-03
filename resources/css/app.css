@@ -390,8 +390,13 @@ body {
     background-color: #ffffff;
     border: 1px solid #000000;
     border-radius: 0px;
-    padding: 40px 32px;
+    padding: 44px 36px;
     box-shadow: none;
+}
+@media (min-width: 640px) {
+    .auth-card {
+        padding: 48px 40px;
+    }
 }
 .center-screen {
     min-height: calc(100vh - 48px);

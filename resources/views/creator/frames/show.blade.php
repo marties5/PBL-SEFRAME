@@ -237,8 +237,11 @@
                                     </div>
                                     <div class="flex items-center gap-1.5">
                                         @if(!empty($slot['rotation']))
-                                            <x-badge variant="mint" class="text-[9px] px-2 py-0.5">
-                                                &circlearrowright; {{ $slot['rotation'] }}&deg;
+                                            <x-badge variant="mint" class="text-[9px] px-2 py-0.5 inline-flex items-center gap-1">
+                                                <svg class="w-2.5 h-2.5 text-teal-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                                </svg>
+                                                <span>{{ $slot['rotation'] }}&deg;</span>
                                             </x-badge>
                                         @endif
                                         <x-badge class="bg-white text-[10px]">

@@ -24,14 +24,20 @@
         </div>
 
         <!-- Creator Switch Banner -->
-        <div class="mb-6 p-3.5 bg-neutral-50 border border-black flex items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full border border-black bg-white flex items-center justify-center flex-shrink-0 font-medium text-sm">
-                    🎨
+        <div class="mb-7 p-4 bg-neutral-50 border border-black flex items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full border border-black bg-white flex items-center justify-center flex-shrink-0 text-black">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                    </svg>
                 </div>
                 <div>
                     <span class="font-medium text-black">Ingin mendesain &amp; menjual frame?</span>
-                    <p class="text-[11px] text-neutral-500 font-light">Daftar sebagai Creator untuk mempublikasikan karya bingkai fotomu.</p>
+                    <p class="text-[11px] text-neutral-500 font-light mt-0.5">Daftar sebagai Creator untuk mempublikasikan karya bingkai fotomu.</p>
                 </div>
             </div>
             <a href="{{ route('creator.register') }}" class="font-mono text-xs text-black underline font-semibold whitespace-nowrap hover:text-teal-700 transition">
@@ -60,7 +66,7 @@
             </div>
 
             <!-- Passwords Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="form-group">
                     <label for="password" class="form-label">Password</label>
                     <input id="password" type="password" name="password" placeholder="••••••••" class="form-input" required>
@@ -73,13 +79,13 @@
                 </div>
             </div>
 
-            <x-button class="w-full h-11 text-sm mt-2" type="submit">
+            <x-button class="w-full h-11 text-sm mt-3" type="submit">
                 Daftar Akun Pengguna &amp; Buka Bilik &rarr;
             </x-button>
         </form>
 
         <!-- Footer link -->
-        <div class="mt-6 pt-5 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div class="mt-7 pt-6 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <span class="text-neutral-500">Sudah memiliki akun?</span>
             <div class="flex items-center gap-3">
                 <a href="{{ route('login') }}" class="font-semibold text-black underline hover:text-neutral-700 transition">Masuk di sini &rarr;</a>

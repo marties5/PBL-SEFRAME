@@ -10,14 +10,14 @@
     @endif
 
     @if (!empty($latestRejectedTopup))
-        <div class="border border-rose-600 bg-rose-50/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-rose-950">
-            <div class="space-y-1">
+        <div class="border border-rose-600 bg-rose-50/80 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-xs text-rose-950">
+            <div class="space-y-1.5">
                 <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider font-semibold bg-rose-600 text-white">INFO PENGEMBALIAN DANA</span>
                     <strong class="font-mono">{{ $latestRejectedTopup->order_id }} (Rp{{ number_format($latestRejectedTopup->amount, 0, ',', '.') }}) Ditolak Saat Review</strong>
                 </div>
                 <div><strong>Alasan:</strong> {{ $latestRejectedTopup->rejection_reason }}</div>
-                <div class="text-rose-900">{{ $latestRejectedTopup->refundInstruction() }}</div>
+                <div class="text-rose-900 leading-relaxed">{{ $latestRejectedTopup->refundInstruction() }}</div>
             </div>
             <x-button size="sm" variant="secondary" class="border-rose-600 text-rose-800 hover:bg-rose-100 whitespace-nowrap" href="{{ route('topup.index') }}">
                 Detail Top-Up &amp; Refund &rarr;
@@ -35,7 +35,7 @@
                 </div>
                 <h1 class="text-3xl sm:text-4xl text-black tracking-tight mb-2">
                     <span class="font-sans font-light">Halo, {{ auth()->user()->name }}</span>
-                    <span class="font-serif italic font-normal ml-1">✨</span>
+                    <span class="font-serif italic font-normal ml-1">Studio.</span>
                 </h1>
                 <p class="font-sans font-light text-neutral-600 text-sm sm:text-base max-w-2xl leading-relaxed">
                     Bilik photobooth online-mu siap. Hubungkan dua kamera dari lokasi berbeda, sinkronkan hitung mundur, dan abadikan momen berdua dalam satu bingkai.
@@ -163,10 +163,10 @@
             </div>
 
             <!-- Active Room Participants & Cam Feeds -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
                 <!-- Participant 1 -->
-                <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
+                <div class="bg-neutral-50 border border-neutral-300 p-5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
@@ -179,8 +179,8 @@
                 </div>
 
                 <!-- Participant 2 -->
-                <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
+                <div class="bg-neutral-50 border border-neutral-300 p-5 flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
                             {{ strtoupper(substr($activeSession->partner_name ?? 'E', 0, 1)) }}
                         </div>
@@ -197,8 +197,11 @@
         <!-- Empty State ketika sesi sudah dihapus dari Database -->
         <div class="border border-black bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full border border-black bg-neutral-100 flex items-center justify-center text-xl flex-shrink-0">
-                    📷
+                <div class="w-12 h-12 rounded-full border border-black bg-neutral-100 flex items-center justify-center flex-shrink-0 text-black">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
@@ -243,14 +246,58 @@
                     <!-- Mock Strip Preview -->
                     <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center">
                         <div class="w-36 bg-white border border-black p-2 flex flex-col gap-1.5">
-                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-xs">
-                                <span>😊 MLG</span><span class="text-neutral-400">|</span><span>😊 BDG</span>
+                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-[11px] font-mono">
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                        <line x1="9" y1="9" x2="9.01" y2="9"/>
+                                        <line x1="15" y1="9" x2="15.01" y2="9"/>
+                                    </svg>
+                                    MLG
+                                </span>
+                                <span class="text-neutral-300">|</span>
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                        <line x1="9" y1="9" x2="9.01" y2="9"/>
+                                        <line x1="15" y1="9" x2="15.01" y2="9"/>
+                                    </svg>
+                                    BDG
+                                </span>
                             </div>
-                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-xs">
-                                <span>✌️ MLG</span><span class="text-neutral-400">|</span><span>✌️ BDG</span>
+                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-[11px] font-mono">
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                        <circle cx="12" cy="13" r="4"/>
+                                    </svg>
+                                    MLG
+                                </span>
+                                <span class="text-neutral-300">|</span>
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                        <circle cx="12" cy="13" r="4"/>
+                                    </svg>
+                                    BDG
+                                </span>
                             </div>
-                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-xs">
-                                <span>🫶 MLG</span><span class="text-neutral-400">|</span><span>🫶 BDG</span>
+                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-[11px] font-mono">
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                    MLG
+                                </span>
+                                <span class="text-neutral-300">|</span>
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                    BDG
+                                </span>
                             </div>
                             <div class="text-[7px] font-mono text-center pt-1 border-t border-neutral-200">
                                 SEFRAME &bull; 03 OKT 2026
@@ -319,11 +366,39 @@
                             <div class="flex justify-between text-[7px] font-mono text-neutral-400">
                                 <span>KODAK 400</span><span>#24A</span>
                             </div>
-                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-around px-2 text-xs">
-                                <span>🎬 MLG</span><span>🎬 BDG</span>
+                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-around px-2 text-[11px] font-mono">
+                                <span class="inline-flex items-center gap-1 text-neutral-300">
+                                    <svg class="w-3 h-3 text-neutral-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
+                                        <line x1="7" y1="2" x2="7" y2="22"/>
+                                        <line x1="17" y1="2" x2="17" y2="22"/>
+                                        <line x1="2" y1="12" x2="22" y2="12"/>
+                                    </svg>
+                                    MLG
+                                </span>
+                                <span class="inline-flex items-center gap-1 text-neutral-300">
+                                    <svg class="w-3 h-3 text-neutral-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
+                                        <line x1="7" y1="2" x2="7" y2="22"/>
+                                        <line x1="17" y1="2" x2="17" y2="22"/>
+                                        <line x1="2" y1="12" x2="22" y2="12"/>
+                                    </svg>
+                                    BDG
+                                </span>
                             </div>
-                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-around px-2 text-xs">
-                                <span>✨ MLG</span><span>✨ BDG</span>
+                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-around px-2 text-[11px] font-mono">
+                                <span class="inline-flex items-center gap-1 text-neutral-300">
+                                    <svg class="w-3 h-3 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                    MLG
+                                </span>
+                                <span class="inline-flex items-center gap-1 text-neutral-300">
+                                    <svg class="w-3 h-3 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                    BDG
+                                </span>
                             </div>
                             <div class="text-[7px] font-mono text-neutral-400 text-center pt-0.5">
                                 35MM FILM STRIP
@@ -354,8 +429,11 @@
                     <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center">
                         <div class="w-32 bg-white border border-black p-2 pb-6">
                             <div class="h-24 bg-neutral-200 border border-neutral-300 flex items-center justify-around px-2 text-xs">
-                                <span class="text-base">📸</span>
-                                <span class="font-serif italic text-xs">Always close ♥</span>
+                                <svg class="w-4 h-4 text-neutral-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                <span class="font-serif italic text-xs">Always close &hearts;</span>
                             </div>
                         </div>
                     </div>

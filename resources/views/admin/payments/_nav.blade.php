@@ -23,11 +23,11 @@
     </x-alert>
 @endif
 
-<div class="border border-black bg-white p-4 flex flex-wrap items-center gap-2">
+<div class="border border-black bg-white p-4 sm:p-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
     <x-badge variant="mint">PEMBAYARAN</x-badge>
     @foreach ($tabs as $tab)
         <a href="{{ route($tab['route']) }}"
-           class="px-3.5 py-1.5 rounded-full text-xs transition {{ request()->routeIs($tab['route']) ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+           class="px-4 py-2 rounded-full text-xs transition {{ request()->routeIs($tab['route']) ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
             {{ $tab['label'] }}
         </a>
     @endforeach

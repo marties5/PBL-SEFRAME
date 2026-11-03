@@ -24,26 +24,54 @@
         </div>
 
         <!-- Creator Feature Highlights -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6 text-[11px]">
-            <div class="p-3 border border-black bg-neutral-50 flex flex-col justify-between">
-                <strong class="block text-black font-medium mb-1">🎨 Frame Custom</strong>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7 text-xs">
+            <div class="p-3.5 sm:p-4 border border-black bg-neutral-50 flex flex-col justify-between">
+                <div>
+                    <div class="w-7 h-7 rounded border border-black bg-white flex items-center justify-center text-black mb-2.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                    <strong class="block text-black font-medium mb-1">Frame Kustom</strong>
+                </div>
                 <span class="text-neutral-500 font-light leading-snug">Rasio 9:16, 4:3, 1:1, atau 3 cut vertical strip</span>
             </div>
-            <div class="p-3 border border-black bg-neutral-50 flex flex-col justify-between">
-                <strong class="block text-black font-medium mb-1">💎 Poin &amp; Royalti</strong>
+            <div class="p-3.5 sm:p-4 border border-black bg-neutral-50 flex flex-col justify-between">
+                <div>
+                    <div class="w-7 h-7 rounded border border-black bg-white flex items-center justify-center text-black mb-2.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 3h12l4 6-10 12L2 9l4-6z"/>
+                            <path d="M2 9h20"/>
+                            <path d="M10 21l-4-12 4-6"/>
+                            <path d="M14 21l4-12-4-6"/>
+                        </svg>
+                    </div>
+                    <strong class="block text-black font-medium mb-1">Poin &amp; Royalti</strong>
+                </div>
                 <span class="text-neutral-500 font-light leading-snug">Gratis atau set tarif token poin per pemakaian sesi</span>
             </div>
-            <div class="p-3 border border-black bg-neutral-50 flex flex-col justify-between">
-                <strong class="block text-black font-medium mb-1">📊 Studio Analitik</strong>
+            <div class="p-3.5 sm:p-4 border border-black bg-neutral-50 flex flex-col justify-between">
+                <div>
+                    <div class="w-7 h-7 rounded border border-black bg-white flex items-center justify-center text-black mb-2.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                    </div>
+                    <strong class="block text-black font-medium mb-1">Studio Analitik</strong>
+                </div>
                 <span class="text-neutral-500 font-light leading-snug">Pantau statistik foto dan jumlah pengguna frame</span>
             </div>
         </div>
 
         <!-- Switch to Regular User Banner -->
-        <div class="mb-6 p-3.5 bg-neutral-50 border border-neutral-300 flex items-center justify-between gap-3 text-xs">
+        <div class="mb-7 p-4 bg-neutral-50 border border-neutral-300 flex items-center justify-between gap-4 text-xs">
             <div>
                 <span class="font-medium text-black">Hanya ingin berfoto bersama teman/pasangan?</span>
-                <p class="text-[11px] text-neutral-500 font-light">Gunakan pendaftaran akun pengguna biasa untuk masuk ke bilik foto.</p>
+                <p class="text-[11px] text-neutral-500 font-light mt-0.5">Gunakan pendaftaran akun pengguna biasa untuk masuk ke bilik foto.</p>
             </div>
             <a href="{{ route('register') }}" class="font-mono text-xs text-black underline font-semibold whitespace-nowrap hover:text-neutral-700 transition">
                 Daftar User &rarr;
@@ -71,7 +99,7 @@
             </div>
 
             <!-- Passwords Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="form-group">
                     <label for="password" class="form-label">Password</label>
                     <input id="password" type="password" name="password" placeholder="••••••••" class="form-input" required>
@@ -84,13 +112,13 @@
                 </div>
             </div>
 
-            <x-button class="w-full h-11 text-sm mt-2" type="submit">
+            <x-button class="w-full h-11 text-sm mt-3" type="submit">
                 Daftar Sebagai Creator &amp; Buka Studio &rarr;
             </x-button>
         </form>
 
         <!-- Footer link -->
-        <div class="mt-6 pt-5 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div class="mt-7 pt-6 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <span class="text-neutral-500">Sudah memiliki akun Creator?</span>
             <div class="flex items-center gap-3">
                 <a href="{{ route('login') }}" class="font-semibold text-black underline hover:text-neutral-700 transition">Masuk di sini &rarr;</a>

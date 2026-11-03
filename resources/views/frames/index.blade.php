@@ -244,8 +244,12 @@
     @else
         <!-- Empty State -->
         <div class="border border-black bg-white p-12 text-center space-y-4 shadow-[3px_3px_0px_#000]">
-            <div class="w-14 h-14 rounded-full border border-black bg-neutral-50 flex items-center justify-center mx-auto text-2xl">
-                🖼️
+            <div class="w-14 h-14 rounded-full border border-black bg-neutral-50 flex items-center justify-center mx-auto text-black">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
             </div>
             <div>
                 <h3 class="font-sans font-medium text-lg text-black">Tidak Ada Frame yang Sesuai</h3>

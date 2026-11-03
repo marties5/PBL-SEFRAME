@@ -107,14 +107,14 @@
                     <input type="hidden" name="aspect_ratio" id="aspect_ratio" value="{{ $currentRatio }}" required />
 
                     <!-- Tabs Pilihan Rasio Aspek -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="aspectRatioTabs" role="tablist">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="aspectRatioTabs" role="tablist">
                         <!-- Tab 2:3 -->
                         <button 
                             type="button" 
                             role="tab"
                             data-ratio="2:3"
                             onclick="selectAspectRatioTab('2:3')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '2:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '2:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
                         >
                             <span class="font-bold text-sm tracking-tight">2:3</span>
                             <span class="text-[10px] font-mono opacity-80 mt-0.5">Standar 4R</span>
@@ -126,7 +126,7 @@
                             role="tab"
                             data-ratio="1:3"
                             onclick="selectAspectRatioTab('1:3')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '1:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '1:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
                         >
                             <span class="font-bold text-sm tracking-tight">1:3</span>
                             <span class="text-[10px] font-mono opacity-80 mt-0.5">Strip Vertikal</span>
@@ -138,7 +138,7 @@
                             role="tab"
                             data-ratio="1:1"
                             onclick="selectAspectRatioTab('1:1')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '1:1' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '1:1' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
                         >
                             <span class="font-bold text-sm tracking-tight">1:1</span>
                             <span class="text-[10px] font-mono opacity-80 mt-0.5">Square / Polaroid</span>
@@ -150,7 +150,7 @@
                             role="tab"
                             data-ratio="16:9"
                             onclick="selectAspectRatioTab('16:9')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '16:9' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ $currentRatio === '16:9' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
                         >
                             <span class="font-bold text-sm tracking-tight">16:9</span>
                             <span class="text-[10px] font-mono opacity-80 mt-0.5">Landscape</span>
@@ -190,8 +190,11 @@
                                 <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('strip3')">
                                     3 Slot Strip
                                 </x-button>
-                                <x-button variant="secondary" size="sm" class="text-[11px] bg-emerald-50 text-teal-800" type="button" onclick="applyPreset('tiltedArtsy')">
-                                    &circlearrowright; Duo Miring Artsy (-6&deg;/+6&deg;)
+                                <x-button variant="secondary" size="sm" class="text-[11px] bg-emerald-50 text-teal-800 inline-flex items-center gap-1" type="button" onclick="applyPreset('tiltedArtsy')">
+                                    <svg class="w-3 h-3 text-teal-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                    </svg>
+                                    <span>Duo Miring Artsy (-6&deg;/+6&deg;)</span>
                                 </x-button>
                                 <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('polaroidTilt')">
                                     Polaroid Miring (-5&deg;)
@@ -417,7 +420,7 @@
                         <input type="hidden" name="layout_config" id="layoutConfigInput" value="{{ old('layout_config', '') }}" />
 
                         <!-- Submit Button (Pill Button per DESIGN.md) -->
-                        <div class="pt-4 border-t border-black space-y-2.5">
+                        <div class="pt-5 border-t border-black space-y-3">
                             <x-button class="w-full h-12 text-sm justify-center gap-2" type="submit" id="submitPublishBtn">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>

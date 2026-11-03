@@ -23,7 +23,7 @@
     x-data="{ show: true }"
     x-show="show"
     x-transition
-    {{ $attributes->merge(['class' => "p-4 border border-black mb-4 flex items-start gap-3 rounded-none {$typeClasses}"]) }}
+    {{ $attributes->merge(['class' => "p-4 sm:p-5 border border-black mb-6 flex items-start gap-3.5 rounded-none {$typeClasses}"]) }}
 >
     <div class="flex-shrink-0 mt-0.5">
         {!! $icon !!}

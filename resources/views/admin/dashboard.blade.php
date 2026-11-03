@@ -98,8 +98,8 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-1.5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            <div class="border border-neutral-300 bg-neutral-50 p-5 sm:p-6 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="font-mono text-[11px] uppercase text-neutral-500">1. Total Token Diterbitkan (Minted)</span>
                     <x-badge variant="mono">J2 + J3</x-badge>
@@ -110,7 +110,7 @@
                 </p>
             </div>
 
-            <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-1.5">
+            <div class="border border-neutral-300 bg-neutral-50 p-5 sm:p-6 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="font-mono text-[11px] uppercase text-neutral-500">2. Total Token Digunakan (Realized)</span>
                     <x-badge variant="mono">SPEND</x-badge>
@@ -121,7 +121,7 @@
                 </p>
             </div>
 
-            <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-1.5">
+            <div class="border border-neutral-300 bg-neutral-50 p-5 sm:p-6 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="font-mono text-[11px] uppercase text-neutral-500">3. Saldo Token Beredar (Liability)</span>
                     <x-badge variant="mint">WALLET</x-badge>
@@ -149,24 +149,24 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-black font-mono text-neutral-500 uppercase bg-neutral-50">
-                            <th class="py-2.5 px-3">Order</th>
-                            <th class="py-2.5 px-3">User</th>
-                            <th class="py-2.5 px-3">Nominal</th>
-                            <th class="py-2.5 px-3">Token</th>
-                            <th class="py-2.5 px-3">Status</th>
+                            <th class="py-3.5 px-4">Order</th>
+                            <th class="py-3.5 px-4">User</th>
+                            <th class="py-3.5 px-4">Nominal</th>
+                            <th class="py-3.5 px-4">Token</th>
+                            <th class="py-3.5 px-4">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-200">
                         @forelse ($recentTopups as $topup)
                             <tr>
-                                <td class="py-2.5 px-3 font-mono">
+                                <td class="py-3.5 px-4 font-mono">
                                     {{ $topup->order_id }}
                                     <div class="text-[10px] text-neutral-500">{{ $topup->created_at->format('d M H:i') }}</div>
                                 </td>
-                                <td class="py-2.5 px-3">{{ $topup->user?->name ?? '-' }}</td>
-                                <td class="py-2.5 px-3 font-mono">Rp{{ number_format($topup->amount, 0, ',', '.') }}</td>
-                                <td class="py-2.5 px-3 font-mono">{{ number_format($topup->total_tokens, 0, ',', '.') }}</td>
-                                <td class="py-2.5 px-3">
+                                <td class="py-3.5 px-4">{{ $topup->user?->name ?? '-' }}</td>
+                                <td class="py-3.5 px-4 font-mono">Rp{{ number_format($topup->amount, 0, ',', '.') }}</td>
+                                <td class="py-3.5 px-4 font-mono">{{ number_format($topup->total_tokens, 0, ',', '.') }}</td>
+                                <td class="py-3.5 px-4">
                                     <x-badge variant="{{ $topup->status->value === 'CREDITED' ? 'mint' : 'mono' }}">
                                         {{ $topup->displayStatusLabel() }}
                                     </x-badge>
@@ -195,20 +195,20 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-black font-mono text-neutral-500 uppercase bg-neutral-50">
-                            <th class="py-2.5 px-3">Frame</th>
-                            <th class="py-2.5 px-3 text-right">Sesi</th>
-                            <th class="py-2.5 px-3 text-right">Token Terpakai</th>
+                            <th class="py-3.5 px-4">Frame</th>
+                            <th class="py-3.5 px-4 text-right">Sesi</th>
+                            <th class="py-3.5 px-4 text-right">Token Terpakai</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-200">
                         @forelse ($topFramesByToken as $frameStat)
                             <tr>
-                                <td class="py-2.5 px-3">
+                                <td class="py-3.5 px-4">
                                     <div class="font-medium text-black">{{ $frameStat->title }}</div>
                                     <div class="font-mono text-[10px] text-neutral-500">Harga: {{ number_format($frameStat->price_points, 0, ',', '.') }} token/sesi</div>
                                 </td>
-                                <td class="py-2.5 px-3 text-right font-mono">{{ number_format($frameStat->usage_count, 0, ',', '.') }}x</td>
-                                <td class="py-2.5 px-3 text-right font-mono font-semibold text-teal-800">{{ number_format($frameStat->tokens_spent, 0, ',', '.') }} token</td>
+                                <td class="py-3.5 px-4 text-right font-mono">{{ number_format($frameStat->usage_count, 0, ',', '.') }}x</td>
+                                <td class="py-3.5 px-4 text-right font-mono font-semibold text-teal-800">{{ number_format($frameStat->tokens_spent, 0, ',', '.') }} token</td>
                             </tr>
                         @empty
                             <tr>

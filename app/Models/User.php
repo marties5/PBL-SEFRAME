@@ -5,8 +5,8 @@ namespace App\Models;
 use App\Enums\RoleSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -44,8 +44,10 @@ class User extends Authenticatable
     public function walletOrCreate(): Wallet
     {
         return $this->wallet ?? $this->wallet()->firstOrCreate([], ['token_balance' => 0]);
+    }
+
     /**
-     * Semua catatan sesi dari pengguna ini.
+     * Semua catatan sesi login (HTTP/DB session) dari pengguna ini.
      */
     public function sessions(): HasMany
     {
@@ -53,7 +55,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Sesi yang sedang aktif dari pengguna ini (berdasarkan session lifetime).
+     * Sesi login yang sedang aktif dari pengguna ini (berdasarkan session lifetime).
      */
     public function activeSessions(): HasMany
     {
@@ -63,6 +65,14 @@ class User extends Authenticatable
         return $this->hasMany(Session::class)
             ->where('last_activity', '>=', $threshold)
             ->orderByDesc('last_activity');
+    }
+
+    /**
+     * Sesi bilik photobooth yang dibuat oleh pengguna ini (Host).
+     */
+    public function photoSessions(): HasMany
+    {
+        return $this->hasMany(PhotoSession::class, 'host_id');
     }
 
     public function roleSlug(): RoleSlug
