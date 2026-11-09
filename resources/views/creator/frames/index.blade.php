@@ -41,14 +41,14 @@
     <div class="border border-black bg-white p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="flex items-center gap-2 flex-wrap text-xs">
             <span class="font-mono text-neutral-500 uppercase font-semibold mr-1">Filter:</span>
-            <x-button size="sm" type="button">
+            <x-button :variant="($filterType ?? 'all') === 'all' ? 'primary' : 'secondary'" size="sm" href="{{ route('creator.frames.index') }}">
                 Semua Frame ({{ $totalFrames }})
             </x-button>
-            <x-button variant="secondary" size="sm" class="text-neutral-600 hover:text-black" type="button">
-                Gratis
+            <x-button :variant="($filterType ?? 'all') === 'free' ? 'primary' : 'secondary'" size="sm" class="text-neutral-600 hover:text-black" href="{{ route('creator.frames.index', ['type' => 'free']) }}">
+                Gratis ({{ $freeFramesCount ?? 0 }})
             </x-button>
-            <x-button variant="secondary" size="sm" class="text-neutral-600 hover:text-black" type="button">
-                Premium
+            <x-button :variant="($filterType ?? 'all') === 'premium' ? 'primary' : 'secondary'" size="sm" class="text-neutral-600 hover:text-black" href="{{ route('creator.frames.index', ['type' => 'premium']) }}">
+                Premium ({{ $premiumFramesCount ?? 0 }})
             </x-button>
         </div>
 
@@ -88,16 +88,47 @@
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($frames as $frame)
+                @php
+                    $cWidth = max(1, (int) ($frame->layout_config['canvas']['width'] ?? 800));
+                    $cHeight = max(1, (int) ($frame->layout_config['canvas']['height'] ?? 1200));
+                    $isLandscape = $cWidth > $cHeight;
+                    $rawCreatorSlots = $frame->layout_config['slots'] ?? [];
+                @endphp
                 <div class="border border-black bg-white rounded-none flex flex-col justify-between overflow-hidden transition-colors hover:bg-neutral-50/50">
                     <div>
-                        <!-- Preview Canvas Thumbnail with Transparency Pattern -->
+                        <!-- Preview Canvas Thumbnail with Transparency Pattern & Slot Boxes -->
                         <div class="relative bg-neutral-100 p-6 border-b border-black flex items-center justify-center min-h-[260px] overflow-hidden" style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;">
-                            <img 
-                                src="{{ $frame->overlay_url }}" 
-                                alt="{{ $frame->title }}" 
-                                class="max-h-[210px] w-auto object-contain border border-black bg-white"
-                                onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
-                            />
+                            <div 
+                                class="relative border border-black bg-white overflow-hidden shadow-xs {{ $isLandscape ? 'w-[220px] h-auto' : 'h-[210px] w-auto' }}"
+                                style="aspect-ratio: {{ $cWidth }} / {{ $cHeight }};"
+                            >
+                                <img 
+                                    src="{{ $frame->overlay_url }}" 
+                                    alt="{{ $frame->title }}" 
+                                    class="w-full h-full object-fill block pointer-events-none"
+                                    onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                                />
+                                <div class="absolute inset-0 pointer-events-none z-10">
+                                    @foreach ($rawCreatorSlots as $idx => $slotBox)
+                                        @php
+                                            $sOrder = (int) ($slotBox['order'] ?? ($idx + 1));
+                                            $lPct = round(((float) ($slotBox['x'] ?? 0) / $cWidth) * 100, 2);
+                                            $tPct = round(((float) ($slotBox['y'] ?? 0) / $cHeight) * 100, 2);
+                                            $wPct = round(((float) ($slotBox['width'] ?? ($cWidth * 0.8)) / $cWidth) * 100, 2);
+                                            $hPct = round(((float) ($slotBox['height'] ?? ($cHeight * 0.35)) / $cHeight) * 100, 2);
+                                            $rot = (float) ($slotBox['rotation'] ?? 0);
+                                        @endphp
+                                        <div 
+                                            class="absolute border-2 border-dashed border-emerald-600 bg-emerald-500/20 flex flex-col items-center justify-center p-0.5 text-center overflow-hidden"
+                                            style="left: {{ $lPct }}%; top: {{ $tPct }}%; width: {{ $wPct }}%; height: {{ $hPct }}%; transform: rotate({{ $rot }}deg); transform-origin: center center;"
+                                        >
+                                            <span class="px-1 py-0.5 bg-black/90 text-[#3cd9b3] font-mono font-bold text-[8px] leading-none border border-black">
+                                                Kotak #{{ $sOrder }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
 
                             <!-- Badges -->
                             <div class="absolute top-3 left-3 flex flex-col gap-1.5">
@@ -133,7 +164,7 @@
 
                             <div class="pt-3 border-t border-neutral-100 text-[11px] font-mono text-neutral-400 flex items-center justify-between">
                                 <span>DIMENSI: {{ $frame->layout_config['canvas']['width'] ?? 800 }}x{{ $frame->layout_config['canvas']['height'] ?? 1200 }}px</span>
-                                <span class="text-teal-700 font-medium">SIAP PAKAI</span>
+                                <span class="text-teal-700 font-medium">{{ $frame->sessions_count ?? 0 }} SESI DIPAKAI</span>
                             </div>
                         </div>
                     </div>

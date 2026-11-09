@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Frame extends Model
@@ -43,6 +44,14 @@ class Frame extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /**
+     * Relasi ke seluruh sesi photobooth yang menggunakan frame ini.
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(PhotoSession::class, 'frame_id');
     }
 
     /**

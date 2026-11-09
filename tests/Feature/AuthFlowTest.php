@@ -6,6 +6,9 @@ use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
+use RuntimeException;
 use Tests\TestCase;
 
 class AuthFlowTest extends TestCase
@@ -108,5 +111,108 @@ class AuthFlowTest extends TestCase
 
         $this->post('/login', ['email' => 'lupa@example.com', 'password' => 'passwordbaru1'])
             ->assertRedirect('/dashboard');
+    }
+
+    public function test_google_login_redirects_and_creates_new_user_and_logs_out(): void
+    {
+        Socialite::fake('google', (new SocialiteUser)->map([
+            'id' => 'google-12345',
+            'name' => 'Rina Google',
+            'email' => 'rina.google@example.com',
+            'avatar' => 'https://example.com/avatar.png',
+        ]));
+
+        $this->get('/auth/google/redirect')->assertRedirect();
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/dashboard');
+
+        $user = User::where('email', 'rina.google@example.com')->firstOrFail();
+        $this->assertSame('google-12345', $user->google_id);
+        $this->assertSame('https://example.com/avatar.png', $user->avatar);
+        $this->assertTrue($user->hasRole('user'));
+        $this->assertNotNull($user->wallet);
+        $this->assertAuthenticatedAs($user);
+
+        // Logout flow
+        $this->post('/logout')
+            ->assertRedirect('/login');
+
+        $this->assertGuest();
+    }
+
+    public function test_google_login_as_creator_registers_creator_role(): void
+    {
+        Socialite::fake('google', (new SocialiteUser)->map([
+            'id' => 'google-creator-99',
+            'name' => 'Kreator Google',
+            'email' => 'kreator.google@example.com',
+            'avatar' => 'https://example.com/creator.png',
+        ]));
+
+        $this->get('/auth/google/redirect?role=creator')->assertRedirect();
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/dashboard');
+
+        $creator = User::where('email', 'kreator.google@example.com')->firstOrFail();
+        $this->assertTrue($creator->hasRole('creator'));
+        $this->assertAuthenticatedAs($creator);
+    }
+
+    public function test_google_login_links_existing_user_by_email(): void
+    {
+        $existingUser = User::factory()->create([
+            'email' => 'existing@example.com',
+            'google_id' => null,
+        ]);
+
+        Socialite::fake('google', (new SocialiteUser)->map([
+            'id' => 'google-linked-777',
+            'name' => 'Existing User',
+            'email' => 'existing@example.com',
+            'avatar' => 'https://example.com/linked.png',
+        ]));
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/dashboard');
+
+        $existingUser->refresh();
+        $this->assertSame('google-linked-777', $existingUser->google_id);
+        $this->assertSame('https://example.com/linked.png', $existingUser->avatar);
+        $this->assertAuthenticatedAs($existingUser);
+    }
+
+    public function test_google_login_rejects_inactive_user(): void
+    {
+        User::factory()->inactive()->create([
+            'email' => 'nonaktif@example.com',
+            'google_id' => 'google-inactive-1',
+        ]);
+
+        Socialite::fake('google', (new SocialiteUser)->map([
+            'id' => 'google-inactive-1',
+            'name' => 'Inactive User',
+            'email' => 'nonaktif@example.com',
+        ]));
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_google_login_handles_provider_exception_gracefully(): void
+    {
+        Socialite::fake('google', function () {
+            throw new RuntimeException('OAuth state mismatch');
+        });
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
     }
 }

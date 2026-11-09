@@ -4,47 +4,23 @@
 @section('meta_description', 'Foto bareng pasangan, keluarga, dan sahabat secara real-time walau beda lokasi. Pilih frame, jepret serentak, unduh hasilnya. Gratis dicoba.')
 
 @section('content')
-<!-- ==========================================================================
-     1. HERO SECTION
-     ========================================================================== -->
-<section class="relative min-h-[calc(100vh-48px)] flex flex-col justify-between bg-white overflow-hidden border-b border-black">
-    <!-- Hero Pastel Gradient Bleed (Lower Area) -->
+
+<section class="relative min-h-[calc(100vh)] flex flex-col justify-between bg-white overflow-hidden border-b border-black">
     <div class="absolute right-0 bottom-0 left-0 h-[52%] pointer-events-none z-0 opacity-80 blur-3xl bg-[radial-gradient(circle_at_75%_90%,#e7d4ff_0%,#b9eeff_20%,#cdffea_40%,#ffedbe_65%,rgba(255,255,255,0)_95%)]"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto w-full px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <!-- Left Hero Copy -->
         <div class="lg:col-span-7 flex flex-col">
-            <!-- Badge with Professional Camera Icon -->
-            <div class="mb-5">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-teal-800 border border-mint-teal/50">
-                    <svg class="w-3.5 h-3.5 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                        <circle cx="12" cy="13" r="4"/>
-                    </svg>
-                    <span>Photobooth online untuk kamu yang terpisah jarak</span>
-                </span>
-            </div>
-
-            <!-- Headline: Anytype Serif-Sans Split -->
             <h1 class="mb-5 leading-[0.96] tracking-tight">
-                <span class="block font-sans font-light text-black text-4xl sm:text-6xl lg:text-[76px] tracking-[-0.04em]">Jauh di peta,</span>
+                <span class="block font-serif italic font-light text-black text-4xl sm:text-6xl lg:text-[76px] tracking-[-0.04em]">Jauh di peta,</span>
                 <span class="block font-serif italic font-normal text-black text-4xl sm:text-6xl lg:text-[80px] tracking-[-0.03em] mt-1">tetap satu frame.</span>
             </h1>
 
-            <!-- Subtitle -->
             <p class="font-sans font-light text-neutral-600 text-base sm:text-lg leading-relaxed max-w-xl mb-7">
                 Masuk ke satu sesi, jepret serentak dari kamera masing-masing, lalu pilih frame favorit kalian. Hasilnya rapi, kualitasnya jernih, dan rasanya seperti benar-benar masuk photobooth bersama.
             </p>
 
-            <!-- Buttons & Microcopy -->
             <div class="flex flex-col gap-3 mb-8">
                 <div class="flex flex-wrap items-center gap-3">
-                    <x-button class="gap-2" type="button" onclick="openStudioModal('classic')">
-                        <span>Coba Sesi Foto (Demo)</span>
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                        </svg>
-                    </x-button>
                     @auth
                         <x-button variant="secondary" href="{{ route('dashboard') }}">
                             Buka Sesi Saya
@@ -63,12 +39,9 @@
                         </x-button>
                     @endauth
                 </div>
-                <span class="text-xs font-light text-neutral-500">
-                    Gratis &middot; Tanpa kartu kredit &middot; Cukup browser dan kamera
-                </span>
+               
             </div>
 
-            <!-- 3 Angka Kecil / Nilai Jual with Geometric SVG Icons -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-black/20">
                 <div class="flex items-center gap-2.5 text-xs text-neutral-700 font-medium">
                     <span class="w-7 h-7 rounded-full border border-black flex items-center justify-center flex-shrink-0 bg-white">
@@ -93,38 +66,22 @@
                     </span>
                     <span>Maks. 10 kali jepret</span>
                 </div>
-
-                <div class="flex items-center gap-2.5 text-xs text-neutral-700 font-medium">
-                    <span class="w-7 h-7 rounded-full border border-black flex items-center justify-center flex-shrink-0 bg-white">
-                        <svg class="w-3.5 h-3.5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                        </svg>
-                    </span>
-                    <span>Real-time dan sinkron</span>
-                </div>
             </div>
         </div>
-
-        <!-- Right: Interactive Photobooth Demo Mockup (Clickable) -->
         <div class="lg:col-span-5 flex justify-center">
             <div class="w-full max-w-[380px] bg-white border border-black p-4 cursor-pointer hover:bg-neutral-50/50 transition duration-150" onclick="openStudioModal('duo')" title="Klik untuk membuka demo studio foto">
-                <!-- Mac-Style Window Bar -->
                 <div class="flex items-center justify-between border-b border-black pb-2.5 mb-3.5">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 bg-black inline-block"></span>
-                        <span class="font-mono text-[11px] font-semibold tracking-wider text-black">KLIK UNTUK COBA STUDIO</span>
+                        <span class="font-mono text-[11px] font-semibold tracking-wider text-black">KLIK UNTUK COBA </span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-mint-teal inline-block animate-pulse"></span>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-black">DEMO READY</span>
-                    </div>
+                        <span class="w-4 h-4 rounded-full bg-mint-teal inline-block animate-pulse"></span>
+                        
+                    </div>ks
                 </div>
 
-                <!-- Photobooth Strip Preview -->
                 <div class="flex flex-col gap-2.5">
-                    <!-- Take 1 (Dual Camera) -->
                     <div class="grid grid-cols-2 gap-2 bg-neutral-100 p-2 border border-neutral-300">
                         <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
                             <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">MALANG</span>
@@ -146,7 +103,6 @@
                         </div>
                     </div>
 
-                    <!-- Take 2 (Dual Camera: Pose Peace) -->
                     <div class="grid grid-cols-2 gap-2 bg-neutral-100 p-2 border border-neutral-300">
                         <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
                             <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">MALANG</span>
@@ -168,7 +124,6 @@
                         </div>
                     </div>
 
-                    <!-- Strip Footer Tag -->
                     <div class="pt-2 text-center border-t border-neutral-200">
                         <div class="font-serif italic text-sm text-black">Malang &times; Bandung &bull; 03 Okt 2026</div>
                         <div class="font-mono text-[9px] text-neutral-500 tracking-wider mt-0.5">SEFRAME PHOTOBOOTH ONLINE</div>
@@ -179,89 +134,12 @@
                     <svg class="w-3.5 h-3.5 text-mint-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
-                    <span>Klik Untuk Buka Simulasi Interaktif</span>
+                    <span>Coba Simulasi</span>
                 </div>
             </div>
         </div>
     </div>
 </section>
-
-<!-- ==========================================================================
-     2. MASALAH (Cara lama vs Dengan SEFRAME)
-     ========================================================================== -->
-<section class="py-16 md:py-24 bg-white border-b border-black">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="max-w-2xl mx-auto text-center mb-12">
-            <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KENAPA SEFRAME BERBEDA</span>
-            <h2 class="font-sans font-medium text-3xl sm:text-4xl tracking-tight text-black mt-2 mb-4">
-                Tangkapan layar video call tidak pernah terasa seperti foto berdua
-            </h2>
-            <p class="font-sans font-light text-neutral-600 text-base sm:text-lg">
-                Selama ini, kita mencoba berbagai cara untuk mengabadikan momen bersama orang tersayang yang jauh. Tapi hasilnya selalu ada yang kurang.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <!-- Card Cara Lama -->
-            <div class="bg-neutral-50 border border-neutral-300 p-8 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between pb-3 border-b border-neutral-300 mb-6">
-                        <span class="text-xs font-mono font-semibold tracking-wider text-neutral-500 uppercase">CARA LAMA</span>
-                        <span class="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xs font-bold">&times;</span>
-                    </div>
-                    <ul class="space-y-4 text-sm font-light text-neutral-700">
-                        <li class="flex items-start gap-3">
-                            <span class="text-neutral-400 mt-0.5">&bull;</span>
-                            <span>Screenshot video call: buram, pixelated, wajah tertutup ikon panggilan dan baterai.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-neutral-400 mt-0.5">&bull;</span>
-                            <span>Edit foto sendiri: repot, potong sana-sini, warna kulit dan pencahayaan tidak serasi.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-neutral-400 mt-0.5">&bull;</span>
-                            <span>Kamera terpisah: satu tersenyum, satu belum siap karena aba-aba terlambat.</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="mt-8 pt-4 border-t border-neutral-200">
-                    <span class="text-xs font-serif italic text-neutral-500">"Punya foto bareng, tapi rasanya tetap jauh."</span>
-                </div>
-            </div>
-
-            <!-- Card Dengan SEFRAME -->
-            <div class="bg-white border border-black p-8 flex flex-col justify-between relative">
-                <div>
-                    <div class="flex items-center justify-between pb-3 border-b border-black mb-6">
-                        <span class="text-xs font-mono font-semibold tracking-wider text-black uppercase">DENGAN SEFRAME</span>
-                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-teal-800 flex items-center justify-center text-xs font-bold">&#10003;</span>
-                    </div>
-                    <ul class="space-y-4 text-sm font-light text-neutral-800">
-                        <li class="flex items-start gap-3">
-                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                            <span>Kamera masing-masing aktif bersamaan di dalam satu frame yang kalian pilih.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                            <span>Hitung mundur sinkron: 3... 2... 1... senyum serentak tanpa jeda waktu.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                            <span>Hasil beresolusi tinggi langsung siap disimpan, dicetak, atau dipajang di kamar.</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="mt-8 pt-4 border-t border-black/10">
-                    <span class="text-xs font-serif italic text-black font-medium">"Satu bingkai yang benar-benar berdua."</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ==========================================================================
-     3. CARA KERJA (4 Langkah Hairline Grid)
-     ========================================================================== -->
 <section id="cara-kerja" class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-2xl mx-auto text-center mb-14">
@@ -275,7 +153,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 border border-black">
-            <!-- Step 1 -->
             <div class="p-8 border-b sm:border-b-0 sm:border-r border-black flex flex-col justify-between hover:bg-neutral-50 transition">
                 <div>
                     <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-4">
@@ -296,7 +173,6 @@
                 </div>
             </div>
 
-            <!-- Step 2 -->
             <div class="p-8 border-b sm:border-b-0 lg:border-r border-black flex flex-col justify-between hover:bg-neutral-50 transition">
                 <div>
                     <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-4">
@@ -316,7 +192,6 @@
                 </div>
             </div>
 
-            <!-- Step 3 -->
             <div class="p-8 border-b sm:border-b-0 sm:border-r border-black flex flex-col justify-between hover:bg-neutral-50 transition">
                 <div>
                     <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-4">
@@ -336,7 +211,6 @@
                 </div>
             </div>
 
-            <!-- Step 4 -->
             <div class="p-8 flex flex-col justify-between hover:bg-neutral-50 transition">
                 <div>
                     <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-4">
@@ -359,10 +233,6 @@
         </div>
     </div>
 </section>
-
-<!-- ==========================================================================
-     4. SECTION TEMPLAT & SUASANA (Galeri Frame - Click to Preview Studio)
-     ========================================================================== -->
 <section id="frame" class="py-16 md:py-24 bg-neutral-50 border-b border-black">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-end justify-between gap-6 mb-12">
@@ -376,7 +246,6 @@
                 </p>
             </div>
 
-            <!-- Dedicated Trigger Button -->
             <x-button class="gap-2" type="button" onclick="openStudioModal('classic')">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -387,10 +256,55 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- 1. Classic Strip -->
+        @if (!empty($publicFrames) && $publicFrames->isNotEmpty())
+            <div class="mb-8 col-span-full">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-black/20">
+                    
+                    <span class="font-mono text-xs text-neutral-500">{{ $publicFrames->count() }} Frame's</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach ($publicFrames as $dbFrame)
+                        <div class="bg-white border border-black p-6 flex flex-col justify-between hover:bg-neutral-50/50 transition duration-150">
+                            <div>
+                                <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center p-3 overflow-hidden relative">
+                                    <img
+                                        src="{{ $dbFrame->overlay_url }}"
+                                        alt="{{ $dbFrame->title }}"
+                                        class="max-h-36 w-auto object-contain border border-black bg-white"
+                                        onerror="this.src='{{ asset('images/samples/couple-strip.jpg') }}'"
+                                    />
+                                    <span class="absolute top-2 left-2 bg-white border border-black px-2 py-0.5 font-mono text-[10px]">
+                                        {{ $dbFrame->slot_count }} SLOT &bull; {{ $dbFrame->aspect_ratio }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <h3 class="font-sans font-medium text-lg text-black line-clamp-1">{{ $dbFrame->title }}</h3>
+                                    @if ($dbFrame->isFree())
+                                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Gratis</span>
+                                    @else
+                                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-400 text-amber-800 font-mono font-medium">{{ $dbFrame->price_points }} Token</span>
+                                    @endif
+                                </div>
+                                <p class="text-xs font-light text-neutral-600 leading-relaxed line-clamp-2">
+                                    {{ $dbFrame->description ?: 'Bingkai photobooth karya ' . ($dbFrame->creator?->name ?? 'Kreator SEFRAME') . ' dengan ' . $dbFrame->slot_count . ' slot foto sinkron.' }}
+                                </p>
+                            </div>
+                            <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
+                                <span class="font-mono text-[10px] uppercase text-neutral-500">KARYA: {{ strtoupper($dbFrame->creator?->name ?? 'CREATOR') }}</span>
+                                @auth
+                                    <a href="{{ route('frames.index') }}" class="font-medium text-black hover:underline">Pakai Bingkai &rarr;</a>
+                                @else
+                                    <a href="{{ route('login') }}" class="font-medium text-black hover:underline">Login &amp; Pakai &rarr;</a>
+                                @endauth
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
             <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('classic')">
                 <div>
-                    <!-- Visual Mockup Box -->
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
                         <div class="w-20 bg-white border border-black p-1.5 flex flex-col gap-1">
                             <div class="h-7 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
@@ -421,7 +335,6 @@
                 </div>
             </div>
 
-            <!-- 2. Polaroid -->
             <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('polaroid')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
@@ -450,7 +363,6 @@
                 </div>
             </div>
 
-            <!-- 3. Film Roll -->
             <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('film')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
@@ -487,7 +399,6 @@
                 </div>
             </div>
 
-            <!-- 4. Arch Edition -->
             <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('arch')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
@@ -514,7 +425,6 @@
                 </div>
             </div>
 
-            <!-- 5. Duo Split (LDR Special) -->
             <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('duo')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
@@ -546,7 +456,6 @@
                 </div>
             </div>
 
-            <!-- 6. Pastel Playful -->
             <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('pastel')">
                 <div>
                     <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
@@ -583,10 +492,73 @@
         </div>
     </div>
 </section>
+<section class="py-16 md:py-24 bg-white border-b border-black">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="max-w-2xl mx-auto text-center mb-12">
+            <h2 class="font-sans font-medium text-3xl sm:text-4xl tracking-tight text-black mt-2 mb-4">
+                Tangkapan layar video call tidak pernah terasa seperti foto berdua
+            </h2>
+            <p class="font-sans font-light text-neutral-600 text-base sm:text-lg">
+           Kini, kita mencoba berbagai cara untuk mengabadikan momen bersama orang tersayang yang jauh. Tapi hasilnya selalu ada yang kurang.
+            </p>
+        </div>
 
-<!-- ==========================================================================
-     5. FITUR (6 Benefit Cards with Geometric SVGs)
-     ========================================================================== -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div class="bg-neutral-50 border border-neutral-300 p-8 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-3 border-b border-neutral-300 mb-6">
+                        <span class="text-xs font-mono font-semibold tracking-wider text-neutral-500 uppercase">CARA LAMA</span>
+                        <span class="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xs font-bold">&times;</span>
+                    </div>
+                    <ul class="space-y-4 text-sm font-light text-neutral-700">
+                        <li class="flex items-start gap-3">
+                            <span class="text-neutral-400 mt-0.5">&bull;</span>
+                            <span>Screenshot video call: buram, pixelated, wajah tertutup ikon panggilan dan baterai.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-neutral-400 mt-0.5">&bull;</span>
+                            <span>Edit foto sendiri: repot, potong sana-sini, warna kulit dan pencahayaan tidak serasi.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-neutral-400 mt-0.5">&bull;</span>
+                            <span>Kamera terpisah: satu tersenyum, satu belum siap karena aba-aba terlambat.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="mt-8 pt-4 border-t border-neutral-200">
+                    <span class="text-xs font-serif italic text-neutral-500">"Punya foto bareng, tapi rasanya tetap jauh."</span>
+                </div>
+            </div>
+
+            <div class="bg-white border border-black p-8 flex flex-col justify-between relative">
+                <div>
+                    <div class="flex items-center justify-between pb-3 border-b border-black mb-6">
+                        <span class="text-xs font-mono font-semibold tracking-wider text-black uppercase">DENGAN SEFRAME</span>
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-teal-800 flex items-center justify-center text-xs font-bold">&#10003;</span>
+                    </div>
+                    <ul class="space-y-4 text-sm font-light text-neutral-800">
+                        <li class="flex items-start gap-3">
+                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
+                            <span>Kamera masing-masing aktif bersamaan di dalam satu frame yang kalian pilih.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
+                            <span>Hitung mundur sinkron: 3... 2... 1... senyum serentak tanpa jeda waktu.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
+                            <span>Hasil beresolusi tinggi langsung siap disimpan, dicetak, atau dipajang di kamar.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="mt-8 pt-4 border-t border-black/10">
+                    <span class="text-xs font-serif italic text-black font-medium">"Satu bingkai yang benar-benar berdua."</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section id="fitur" class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-2xl mx-auto text-center mb-14">
@@ -600,7 +572,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Feature 1 -->
             <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -613,7 +584,6 @@
                 </p>
             </div>
 
-            <!-- Feature 2 -->
             <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -629,7 +599,6 @@
                 </p>
             </div>
 
-            <!-- Feature 3 -->
             <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -642,7 +611,6 @@
                 </p>
             </div>
 
-            <!-- Feature 4 -->
             <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -655,8 +623,6 @@
                     Cukup browser di HP atau laptop apa pun. Chrome, Safari, Firefox langsung berjalan lancar tanpa makan memori.
                 </p>
             </div>
-
-            <!-- Feature 5 -->
             <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -671,7 +637,6 @@
                 </p>
             </div>
 
-            <!-- Feature 6 -->
             <div class="bg-white border border-black p-8 hover:bg-neutral-50/50 transition">
                 <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center mb-5">
                     <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -689,9 +654,7 @@
     </div>
 </section>
 
-<!-- ==========================================================================
-     6. PRIVASI (Data Sovereignty Card)
-     ========================================================================== -->
+
 <section class="py-16 md:py-20 bg-neutral-50 border-b border-black">
     <div class="max-w-4xl mx-auto px-6">
         <div class="bg-white border border-black p-8 md:p-10 flex flex-col md:flex-row gap-8 items-start">
@@ -705,21 +668,14 @@
                 <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">PRIVASI ADALAH PRIORITAS UTAMA</span>
                 <h3 class="font-sans font-medium text-2xl text-black mt-1 mb-3">Foto kalian adalah milik kalian berdua. Titik.</h3>
                 <p class="text-sm font-light text-neutral-600 leading-relaxed mb-4">
-                    Foto diproses langsung di peramban (client-side) dan tidak pernah disimpan di server kami tanpa izin. Tautan sesi kalian terenkripsi, hanya bisa diakses oleh orang yang kamu bagikan tautan, dan otomatis kedaluwarsa setelah sesi selesai.
+                    Foto diproses langsung di peramban  dan tidak pernah disimpan di server kami tanpa izin. Tautan sesi kalian terenkripsi, hanya bisa diakses oleh orang yang kamu bagikan tautan, dan otomatis kedaluwarsa setelah sesi selesai.
                 </p>
-                <div class="flex flex-wrap gap-4 text-xs font-mono text-neutral-700">
-                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-mint-teal"></span>Client-Side Render</span>
-                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-mint-teal"></span>End-to-End Secure</span>
-                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-mint-teal"></span>Zero Data Mining</span>
-                </div>
+                
             </div>
         </div>
     </div>
 </section>
 
-<!-- ==========================================================================
-     7. CERITA PENGGUNA (Testimonial Quote)
-     ========================================================================== -->
 <section class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-4xl mx-auto px-6 text-center">
         <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">CERITA MEREKA</span>
@@ -727,15 +683,13 @@
             &ldquo;Aku di Malang, dia di Bandung. Selama dua tahun LDR, foto bareng kami cuma hasil screenshot yang pecah. Waktu pertama kali coba SEFRAME dan cetak hasilnya, rasanya seperti kami habis kencan betulan.&rdquo;
         </blockquote>
         <div class="flex flex-col items-center gap-1">
-            <span class="font-medium text-base text-black">Elmira &amp; Rizky</span>
+            <span class="font-medium text-base text-black">Budi &amp; Rizky</span>
             <span class="text-xs text-neutral-500 font-mono">LDR Malang &ndash; Bandung &bull; 2 Tahun Bersama</span>
         </div>
     </div>
 </section>
 
-<!-- ==========================================================================
-     8. HARGA (Paket Gratis vs Premium)
-     ========================================================================== -->
+
 <section id="harga" class="py-16 md:py-24 bg-neutral-50 border-b border-black">
     <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-2xl mx-auto text-center mb-14">
@@ -749,7 +703,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <!-- Paket Gratis -->
             <div class="bg-white border border-black p-8 md:p-10 flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-center mb-6">
@@ -784,7 +737,6 @@
                 </x-button>
             </div>
 
-            <!-- Paket Premium -->
             <div class="bg-white border border-black p-8 md:p-10 flex flex-col justify-between relative">
                 <div class="absolute -top-3 right-6 bg-black text-mint-teal text-[10px] font-mono px-3 py-1 font-semibold uppercase tracking-wider">
                     PALING POPULER
@@ -829,9 +781,7 @@
     </div>
 </section>
 
-<!-- ==========================================================================
-     9. FAQ ACCORDION
-     ========================================================================== -->
+
 <section id="faq" class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-4xl mx-auto px-6">
         <div class="text-center mb-14">
@@ -845,7 +795,6 @@
         </div>
 
         <div class="divide-y divide-black border-y border-black">
-            <!-- FAQ 1 -->
             <details class="group py-6 cursor-pointer">
                 <summary class="flex items-center justify-between font-sans font-medium text-lg text-black list-none select-none">
                     <span>Apakah pasangan saya harus instal aplikasi juga?</span>
@@ -856,7 +805,6 @@
                 </div>
             </details>
 
-            <!-- FAQ 2 -->
             <details class="group py-6 cursor-pointer">
                 <summary class="flex items-center justify-between font-sans font-medium text-lg text-black list-none select-none">
                     <span>Bagaimana jika koneksi internet salah satu lambat?</span>
@@ -867,18 +815,16 @@
                 </div>
             </details>
 
-            <!-- FAQ 3 -->
             <details class="group py-6 cursor-pointer">
                 <summary class="flex items-center justify-between font-sans font-medium text-lg text-black list-none select-none">
                     <span>Apakah foto kami disimpan oleh SEFRAME?</span>
                     <span class="text-xl transition-transform duration-200 group-open:rotate-45 font-mono">+</span>
                 </summary>
                 <div class="mt-4 text-sm font-light text-neutral-600 leading-relaxed pr-6">
-                    Tidak. Privasi adalah komitmen utama kami. Foto diproses langsung di browser kalian (client-side). Kami tidak menyimpan salinan foto kalian di server publik mana pun.
+                    Tidak. Privasi adalah komitmen utama kami. Foto diproses langsung di browser kalian . Kami tidak menyimpan salinan foto kalian di server publik mana pun.
                 </div>
             </details>
 
-            <!-- FAQ 4 -->
             <details class="group py-6 cursor-pointer">
                 <summary class="flex items-center justify-between font-sans font-medium text-lg text-black list-none select-none">
                     <span>Kenapa dibatasi maksimal 10 kali jepret?</span>
@@ -889,7 +835,6 @@
                 </div>
             </details>
 
-            <!-- FAQ 5 -->
             <details class="group py-6 cursor-pointer">
                 <summary class="flex items-center justify-between font-sans font-medium text-lg text-black list-none select-none">
                     <span>Apakah hasilnya bisa dicetak fisik?</span>
@@ -903,9 +848,7 @@
     </div>
 </section>
 
-<!-- ==========================================================================
-     10. CTA PENUTUP
-     ========================================================================== -->
+
 <section class="py-20 md:py-28 bg-gradient-to-b from-white via-[#cdffea]/25 to-[#e7d4ff]/30 text-center border-b border-black">
     <div class="max-w-4xl mx-auto px-6">
         <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">SAATNYA BERSAMA</span>
@@ -940,9 +883,6 @@
     </div>
 </section>
 
-<!-- ==========================================================================
-     11. FOOTER
-     ========================================================================== -->
 <footer class="py-12 md:py-16 bg-white border-t border-black text-neutral-600 text-sm">
     <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
         <div>
@@ -970,39 +910,28 @@
             <a href="{{ route('creator.register') }}" class="hover:text-black text-black font-semibold transition">GABUNG CREATOR &rarr;</a>
         </div>
     </div>
-</footer>
 
-<!-- ==========================================================================
-     12. CLIENT-SIDE INTERACTIVE PHOTO STUDIO MODAL
-     (Rendered directly on client-side using Vanilla JS + Canvas)
-     ========================================================================== -->
 <div id="photo-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onclick="handleBackdropClick(event)">
     <div class="bg-white border border-black max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-modal-in" onclick="event.stopPropagation()">
-        <!-- Studio Header -->
         <div class="px-6 py-4 border-b border-black flex items-center justify-between bg-white flex-shrink-0">
             <div class="flex items-center gap-3">
                 <span class="w-3 h-3 rounded-full bg-mint-teal inline-block animate-ping"></span>
                 <div>
                     <h3 class="font-sans font-medium text-base text-black flex items-center gap-2">
                         <span>SEFRAME Live Simulation Studio</span>
-                        <span class="text-[10px] font-mono uppercase px-2 py-0.5 bg-neutral-100 border border-neutral-300 rounded text-neutral-600">Client-Side Dummy</span>
                     </h3>
                     <p class="text-xs font-light text-neutral-500">Simulasi sinkronisasi dua kamera jarak jauh (Malang &times; Bandung)</p>
                 </div>
             </div>
 
-            <!-- Close button -->
             <button type="button" class="w-8 h-8 rounded-full border border-black flex items-center justify-center text-sm hover:bg-black hover:text-white transition" onclick="closeStudioModal()">
                 &times;
             </button>
         </div>
 
-        <!-- Studio Body -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto bg-neutral-50 flex-grow">
-            <!-- Left: Simulated Remote Cameras Stage -->
             <div class="lg:col-span-7 flex flex-col justify-between">
                 <div>
-                    <!-- Frame Type Selector Tabs -->
                     <div class="mb-4">
                         <span class="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-2">PILIH TEMPLAT FRAME:</span>
                         <div class="flex flex-wrap gap-2">
@@ -1015,15 +944,11 @@
                         </div>
                     </div>
 
-                    <!-- Dual Camera Stage -->
                     <div id="camera-booth-stage" class="relative bg-black border border-neutral-800 p-4 rounded-none grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Shutter flash animation overlay -->
                         <div id="studio-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-75 z-40"></div>
 
-                        <!-- Live countdown display -->
                         <div id="studio-countdown" class="absolute inset-0 hidden items-center justify-center font-sans font-bold text-7xl text-white z-30 pointer-events-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">3</div>
 
-                        <!-- Cam 1: Kamu (Malang) -->
                         <div class="bg-neutral-900 border border-neutral-700 p-3 flex flex-col items-center relative">
                             <div class="w-full flex justify-between text-[10px] font-mono text-neutral-400 mb-2">
                                 <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">MALANG (KAMU)</span>
@@ -1039,7 +964,6 @@
                                 </svg>
                             </div>
 
-                            <!-- Pose selector pills -->
                             <div class="flex gap-1 mt-2 flex-wrap justify-center">
                                 <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('smile')">Senyum</x-button>
                                 <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('peace')">Peace</x-button>
@@ -1047,7 +971,6 @@
                             </div>
                         </div>
 
-                        <!-- Cam 2: Dia (Bandung) -->
                         <div class="bg-neutral-900 border border-neutral-700 p-3 flex flex-col items-center relative">
                             <div class="w-full flex justify-between text-[10px] font-mono text-neutral-400 mb-2">
                                 <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">BANDUNG (DIA)</span>
@@ -1063,7 +986,6 @@
                                 </svg>
                             </div>
 
-                            <!-- Partner Pose selector -->
                             <div class="flex gap-1 mt-2 flex-wrap justify-center">
                                 <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('smile')">Senyum</x-button>
                                 <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('wink')">Kedip</x-button>
@@ -1073,7 +995,6 @@
                     </div>
                 </div>
 
-                <!-- Shutter Trigger Controls -->
                 <div class="mt-4 flex flex-col gap-2.5">
                     <x-button class="w-full h-11 text-sm font-medium gap-2" type="button" id="btn-studio-shutter" onclick="triggerStudioShutter()">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1089,19 +1010,13 @@
                         </x-button>
                         <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="fillAllRandomTakes()">Auto-Fill 4 Take</x-button>
                     </div>
-
-                    <p class="text-xs font-light text-neutral-500 mt-1">
-                        *Simulasi client-side ini menjepret karakter Malang &amp; Bandung bersamaan, lalu merendernya otomatis ke bingkai foto di sebelah kanan.
-                    </p>
                 </div>
             </div>
 
-            <!-- Right: Live Rendered Photobooth Strip Canvas -->
             <div class="lg:col-span-5 flex flex-col items-center">
                 <div class="w-full flex justify-between items-center mb-3">
                     <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-500">HASIL BINGKAI LIVE</span>
 
-                    <!-- Color theme selector -->
                     <div class="flex items-center gap-1.5">
                         <span class="w-5 h-5 rounded-full border border-black cursor-pointer bg-white transition hover:scale-110 active-swatch ring-2 ring-black" onclick="setStudioPaperColor('#ffffff')" title="Putih"></span>
                         <span class="w-5 h-5 rounded-full border border-black cursor-pointer bg-neutral-900 transition hover:scale-110" onclick="setStudioPaperColor('#1a1a1a')" title="Hitam"></span>
@@ -1111,36 +1026,28 @@
                     </div>
                 </div>
 
-                <!-- Dynamic Strip Wrapper -->
                 <div id="studio-rendered-strip" class="w-full max-w-[320px] bg-white border border-black p-4 flex flex-col transition-colors duration-200">
-                    <!-- Frame Title Bar -->
                     <div id="rendered-strip-header" class="text-center pb-2 mb-2 border-b border-neutral-200">
                         <div id="rendered-strip-title" class="font-mono text-[10px] font-bold tracking-wider text-black">
                             SEFRAME PHOTOBOOTH &bull; CLASSIC STRIP
                         </div>
                     </div>
 
-                    <!-- 4 Slot Foto -->
                     <div id="rendered-slots-container" class="flex flex-col gap-2">
-                        <!-- Slot 1 -->
                         <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-1">
                             <span class="text-neutral-400 text-xs font-light">Take 1 Kosong</span>
                         </div>
-                        <!-- Slot 2 -->
                         <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-2">
                             <span class="text-neutral-400 text-xs font-light">Take 2 Kosong</span>
                         </div>
-                        <!-- Slot 3 -->
                         <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-3">
                             <span class="text-neutral-400 text-xs font-light">Take 3 Kosong</span>
                         </div>
-                        <!-- Slot 4 -->
                         <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-4">
                             <span class="text-neutral-400 text-xs font-light">Take 4 Kosong</span>
                         </div>
                     </div>
 
-                    <!-- Strip Footer -->
                     <div id="rendered-strip-footer" class="text-center pt-2.5 mt-2 border-t border-neutral-200">
                         <div id="rendered-strip-caption" class="font-serif italic text-xs text-black">
                             Malang &times; Bandung &bull; 03 Okt 2026
@@ -1151,7 +1058,6 @@
                     </div>
                 </div>
 
-                <!-- Download & Save action -->
                 <div class="mt-4 w-full max-w-[320px] flex flex-col gap-2">
                     <x-button class="w-full h-10 text-xs gap-2" type="button" onclick="downloadStudioStrip()">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1171,12 +1077,9 @@
     </div>
 </div>
 
-<!-- Hidden Canvas for Client-Side Graphic Export -->
 <canvas id="studio-export-canvas" width="600" height="960" class="hidden"></canvas>
 
-<!-- ==========================================================================
-     CLIENT-SIDE PHOTO STUDIO JAVASCRIPT ENGINE
-     ========================================================================== -->
+
 <script>
     // Studio State
     const studioState = {
@@ -1485,7 +1388,6 @@
         renderAllTakes();
     }
 
-    // Export & Download Client-Side PNG Canvas
     function downloadStudioStrip() {
         const canvas = document.getElementById('studio-export-canvas');
         if (!canvas) return;
@@ -1556,7 +1458,7 @@
                 ctx.fillStyle = '#666666';
                 ctx.fillText(`Take #${i + 1}`, w / 2, y + 95);
             } else {
-                ctx.fillStyle = '#999999';
+                ctx.fillStyle = 'Simulasi ini menjepret karakter #999999';
                 ctx.font = 'italic 15px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`Take ${i + 1} Kosong`, w / 2, y + 95);

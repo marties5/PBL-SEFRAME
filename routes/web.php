@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TokenRateController;
 use App\Http\Controllers\Admin\TopupAdminController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
@@ -19,11 +20,19 @@ use App\Http\Controllers\FrameCatalogController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\PhotoSessionController;
+use App\Http\Controllers\User\SessionSignalController;
 use App\Http\Controllers\User\TopupController;
+use App\Models\Frame;
+use App\Models\PhotoSession;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Publik (guest + semua role)
-Route::view('/', 'welcome')->name('home');
+// Publik (guest + semua role) — menyertakan daftar frame publik real dari database
+Route::get('/', function () {
+    $publicFrames = Frame::active()->with('creator')->latest()->take(6)->get();
+
+    return view('welcome', compact('publicFrames'));
+})->name('home');
 
 // Webhook Midtrans (tanpa auth/CSRF; divalidasi lewat signature)
 Route::post('/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
@@ -32,8 +41,17 @@ Route::post('/midtrans/notification', MidtransNotificationController::class)->na
 Route::get('/room/{code}', [PhotoSessionController::class, 'joinByCode'])->name('room.join');
 
 Route::prefix('user')->name('user.')->group(function () {
+    Route::get('/sessions', [PhotoSessionController::class, 'index'])->name('sessions.index');
     Route::get('/sessions/{session:uuid}', [PhotoSessionController::class, 'show'])->name('sessions.show');
+    Route::get('/sessions/{session:uuid}/state', [PhotoSessionController::class, 'state'])->name('sessions.state');
+    Route::post('/sessions/{session:uuid}/claim-slot', [PhotoSessionController::class, 'claimSlot'])->name('sessions.claim-slot');
+    Route::post('/sessions/{session:uuid}/start', [PhotoSessionController::class, 'startSession'])->name('sessions.start');
+    Route::post('/sessions/{session:uuid}/sync-preview', [PhotoSessionController::class, 'syncPreview'])->name('sessions.sync-preview');
+    Route::post('/sessions/{session:uuid}/finish-shoot', [PhotoSessionController::class, 'finishShoot'])->name('sessions.finish-shoot');
+    Route::post('/sessions/{session:uuid}/pay', [PhotoSessionController::class, 'payWithTokens'])->name('sessions.pay');
     Route::post('/sessions/{session:uuid}/photos', [PhotoSessionController::class, 'uploadPhoto'])->name('sessions.photos.store');
+    Route::get('/sessions/{session:uuid}/signals', [SessionSignalController::class, 'poll'])->middleware('throttle:600,1')->name('sessions.signals.poll');
+    Route::post('/sessions/{session:uuid}/signals', [SessionSignalController::class, 'send'])->middleware('throttle:900,1')->name('sessions.signals.send');
     Route::post('/sessions/join', [PhotoSessionController::class, 'join'])->name('sessions.join');
 });
 
@@ -54,6 +72,10 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+
+    // Google OAuth Authentication
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])
@@ -133,10 +155,38 @@ Route::middleware('auth')->group(function () {
     Route::prefix('user')->name('user.')->group(function () {
         Route::get('/dashboard', UserDashboardController::class)->middleware('role:user')->name('dashboard');
         Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');
+        Route::post('/sessions/{session:uuid}/stop', [PhotoSessionController::class, 'stop'])->name('sessions.stop');
+        Route::post('/sessions/{session:uuid}/kick', [PhotoSessionController::class, 'kickParticipant'])->name('sessions.kick');
         Route::delete('/sessions/{session}', [PhotoSessionController::class, 'destroy'])->name('sessions.destroy');
     });
 
-    Route::get('/booth/room', function () {
-        return view('booth.room');
-    });
+    Route::get('/booth/room', function (Request $request) {
+        $activeSession = PhotoSession::where('host_id', $request->user()->id)
+            ->orWhere('partner_id', $request->user()->id)
+            ->active()
+            ->latest()
+            ->first();
+
+        if ($activeSession) {
+            return redirect()->route('user.sessions.show', $activeSession->uuid);
+        }
+
+        $firstFrame = Frame::active()->latest()->first();
+        if ($firstFrame) {
+            $session = PhotoSession::create([
+                'host_id' => $request->user()->id,
+                'frame_id' => $firstFrame->id,
+                'title' => 'Sesi '.$firstFrame->title.' #'.rand(100, 999),
+                'status' => 'waiting',
+                'partner_name' => 'Menunggu Teman...',
+                'duration_seconds' => 240,
+                'unlock_cost' => max(10, (int) $firstFrame->price_points ?: 10),
+                'is_paid' => false,
+            ]);
+
+            return redirect()->route('user.sessions.show', $session->uuid);
+        }
+
+        return redirect()->route('frames.index');
+    })->name('booth.room');
 });

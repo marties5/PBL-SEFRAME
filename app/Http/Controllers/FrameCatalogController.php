@@ -38,7 +38,8 @@ class FrameCatalogController extends Controller
         }
 
         $frames = $query->latest()->paginate(9)->withQueryString();
+        $walletBalance = (int) ($request->user()?->walletOrCreate()->token_balance ?? 0);
 
-        return view('frames.index', compact('frames'));
+        return view('frames.index', compact('frames', 'walletBalance'));
     }
 }

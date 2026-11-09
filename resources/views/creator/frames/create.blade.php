@@ -40,8 +40,7 @@
             <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5 mr-1">
                 &larr; Ganti Rasio Bingkai
             </a>
-            <x-badge variant="mint">SLOT EDITOR</x-badge>
-            <span class="font-sans font-medium text-black text-sm">Visual Frame &amp; Slot Editor</span>
+            <span class="font-sans font-medium text-black text-sm">Visual Frame </span>
             <x-info-popover title="Visual Slot Editor">
                 Unggah desain bingkai transparan (.PNG / .SVG), lalu posisikan kotak slot foto secara visual dengan menggeser atau mengubah ukurannya langsung di atas kanvas.
             </x-info-popover>

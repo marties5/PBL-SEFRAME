@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PhotoSession extends Model
@@ -20,12 +23,21 @@ class PhotoSession extends Model
         'title',
         'session_code',
         'status',
-        'host_city',
         'partner_name',
-        'partner_city',
         'take_limit',
         'current_take',
+        'duration_seconds',
+        'started_at',
+        'ended_at',
+        'is_paid',
+        'paid_at',
+        'unlock_cost',
+        'slot_assignments',
+        'room_state',
         'expires_at',
+        'waiting_expires_at',
+        'payment_expires_at',
+        'download_expires_at',
     ];
 
     protected function casts(): array
@@ -33,7 +45,18 @@ class PhotoSession extends Model
         return [
             'take_limit' => 'integer',
             'current_take' => 'integer',
+            'duration_seconds' => 'integer',
+            'started_at' => 'datetime',
+            'ended_at' => 'datetime',
+            'is_paid' => 'boolean',
+            'paid_at' => 'datetime',
+            'unlock_cost' => 'integer',
+            'slot_assignments' => 'array',
+            'room_state' => 'array',
             'expires_at' => 'datetime',
+            'waiting_expires_at' => 'datetime',
+            'payment_expires_at' => 'datetime',
+            'download_expires_at' => 'datetime',
         ];
     }
 
@@ -46,7 +69,246 @@ class PhotoSession extends Model
             if (empty($session->session_code)) {
                 $session->session_code = 'SF-'.strtoupper(Str::random(5));
             }
+            if ($session->duration_seconds === null) {
+                $session->duration_seconds = 240;
+            }
+            if ($session->unlock_cost === null) {
+                $session->unlock_cost = 1;
+            }
+            if ($session->waiting_expires_at === null) {
+                $session->waiting_expires_at = now()->addMinutes((int) config('photobooth.waiting_minutes', 5));
+            }
         });
+    }
+
+    /**
+     * Batas akhir ruang tunggu; null bila sesi sudah dimulai / tidak lagi menunggu.
+     */
+    public function waitingDeadline(): ?Carbon
+    {
+        if ($this->started_at || ! in_array($this->status, ['waiting', 'ready'], true)) {
+            return null;
+        }
+
+        return $this->waiting_expires_at
+            ?? $this->created_at?->copy()->addMinutes((int) config('photobooth.waiting_minutes', 5));
+    }
+
+    /**
+     * Batas akhir pembayaran setelah sesi foto selesai; null bila sudah dibayar / belum selesai.
+     */
+    public function paymentDeadline(): ?Carbon
+    {
+        if ($this->is_paid) {
+            return null;
+        }
+
+        $grace = (int) config('photobooth.payment_grace_seconds', 120);
+
+        if ($this->status === 'awaiting_payment') {
+            return $this->payment_expires_at
+                ?? $this->ended_at?->copy()->addSeconds($grace);
+        }
+
+        if ($this->status === 'in_progress' && $this->started_at) {
+            return $this->started_at->copy()->addSeconds((int) ($this->duration_seconds ?: 240) + $grace);
+        }
+
+        return null;
+    }
+
+    /**
+     * Batas waktu sesi unduh (2 menit) setelah pembayaran selesai sebelum ruang live ditutup otomatis.
+     */
+    public function downloadDeadline(): ?Carbon
+    {
+        if (! $this->is_paid) {
+            return null;
+        }
+
+        if (($this->room_state['room_closed'] ?? false) === true) {
+            return null;
+        }
+
+        if ($this->download_expires_at) {
+            return $this->download_expires_at;
+        }
+
+        $grace = (int) config('photobooth.download_grace_seconds', 120);
+
+        return $this->paid_at?->copy()->addSeconds($grace);
+    }
+
+    /**
+     * Batas penyimpanan hasil foto pada Host pemilik (7 hari sejak pembayaran / selesai).
+     */
+    public function retentionDeadline(): ?Carbon
+    {
+        if (! $this->is_paid) {
+            return null;
+        }
+
+        $days = (int) config('photobooth.host_retention_days', 7);
+
+        if ($this->expires_at && $this->paid_at && $this->expires_at->greaterThan($this->paid_at->copy()->addDays(1))) {
+            return $this->expires_at;
+        }
+
+        return ($this->paid_at ?? $this->ended_at ?? $this->created_at)?->copy()->addDays($days);
+    }
+
+    /**
+     * Apakah ruang bilik live untuk sesi yang sudah dibayar sudah ditutup (habis waktu unduh 2 menit atau dihentikan host).
+     */
+    public function isLiveRoomClosed(): bool
+    {
+        if ($this->status === 'cancelled') {
+            return true;
+        }
+
+        if (($this->room_state['room_closed'] ?? false) === true) {
+            return true;
+        }
+
+        if ($this->is_paid && ($deadline = $this->downloadDeadline()) && $deadline->isPast()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Tutup ruang live untuk sesi yang sudah dibayar namun simpan hasil foto pada Host pemilik selama 7 hari.
+     */
+    public function closeLiveRoom(bool $stoppedByHost = false): void
+    {
+        $uuid = $this->uuid;
+
+        SessionSignal::where('photo_session_id', $this->id)->delete();
+
+        foreach (['rtc_peers', 'rtc_live_frames', 'rtc_kicked'] as $prefix) {
+            Cache::forget("{$prefix}:{$uuid}");
+        }
+
+        $roomState = $this->room_state ?? [];
+        $roomState['room_closed'] = true;
+        $roomState['room_closed_at'] = now()->timestamp;
+        if ($stoppedByHost) {
+            $roomState['stopped_by_host'] = true;
+        }
+        unset($roomState['previews'], $roomState['shutter_trigger']);
+
+        $retentionDays = (int) config('photobooth.host_retention_days', 7);
+
+        $this->update([
+            'status' => 'completed',
+            'ended_at' => $this->ended_at ?? now(),
+            'download_expires_at' => ($this->download_expires_at && $this->download_expires_at->isPast())
+                ? $this->download_expires_at
+                : now(),
+            'expires_at' => ($this->paid_at ?? now())->copy()->addDays($retentionDays),
+            'room_state' => $roomState,
+        ]);
+    }
+
+    /**
+     * Alasan sesi harus dihapus otomatis (waiting_timeout | payment_timeout | cancelled | retention_expired),
+     * atau null bila masih berlaku. Sesi yang sudah dibayar disimpan pada Host selama 7 hari lalu terhapus otomatis.
+     */
+    public function expiryReason(): ?string
+    {
+        if ($this->is_paid) {
+            if (($retention = $this->retentionDeadline()) && $retention->isPast()) {
+                return 'retention_expired';
+            }
+
+            return null;
+        }
+
+        if ($this->status === 'cancelled') {
+            $grace = (int) config('photobooth.cancelled_grace_seconds', 60);
+
+            return ($this->ended_at ?? $this->updated_at)?->copy()->addSeconds($grace)->isPast() ? 'cancelled' : null;
+        }
+
+        if (($deadline = $this->waitingDeadline()) && $deadline->isPast()) {
+            return 'waiting_timeout';
+        }
+
+        if (($deadline = $this->paymentDeadline()) && $deadline->isPast()) {
+            return 'payment_timeout';
+        }
+
+        return null;
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->expiryReason() !== null;
+    }
+
+    /**
+     * Hapus sesi beserta foto, berkas HD, sinyal WebRTC, dan data cache ruangan secara permanen.
+     */
+    public function purge(): void
+    {
+        $uuid = $this->uuid;
+
+        $this->photos()->get()->each->delete();
+        Storage::disk('public')->deleteDirectory("sessions/{$uuid}");
+        SessionSignal::where('photo_session_id', $this->id)->delete();
+
+        foreach (['rtc_peers', 'rtc_live_frames', 'rtc_kicked'] as $prefix) {
+            Cache::forget("{$prefix}:{$uuid}");
+        }
+
+        $this->delete();
+    }
+
+    /**
+     * Hapus semua sesi yang sudah melewati batas waktu (termasuk hasil Host > 7 hari)
+     * dan tutup ruang live sesi lunas yang sudah lewat 2 menit waktu unduh.
+     */
+    public static function purgeExpired(): int
+    {
+        $purged = 0;
+
+        static::query()
+            ->whereIn('status', ['waiting', 'ready', 'in_progress', 'awaiting_payment', 'cancelled', 'completed'])
+            ->each(function (PhotoSession $session) use (&$purged) {
+                if ($session->isExpired()) {
+                    $session->purge();
+                    $purged++;
+
+                    return;
+                }
+
+                if ($session->is_paid && ! ($session->room_state['room_closed'] ?? false) && $session->isLiveRoomClosed()) {
+                    $session->closeLiveRoom(false);
+                }
+            });
+
+        return $purged;
+    }
+
+    /**
+     * Hitung sisa waktu sesi dalam detik (default 240 detik = 4 menit).
+     */
+    public function remainingSeconds(): int
+    {
+        $duration = $this->duration_seconds ?: 240;
+
+        if (! $this->started_at) {
+            return $duration;
+        }
+
+        if ($this->ended_at) {
+            return 0;
+        }
+
+        $elapsed = (int) $this->started_at->diffInSeconds(now(), false);
+
+        return max(0, $duration - max(0, $elapsed));
     }
 
     /**
@@ -74,10 +336,19 @@ class PhotoSession extends Model
     }
 
     /**
-     * Scope: Hanya sesi yang masih aktif / berjalan.
+     * Scope: Hanya sesi yang ruang bilik live-nya masih aktif / berjalan.
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->whereIn('status', ['waiting', 'ready', 'in_progress']);
+        return $query->where(function (Builder $q) {
+            $q->whereIn('status', ['waiting', 'ready', 'in_progress', 'awaiting_payment'])
+                ->orWhere(function (Builder $paidQ) {
+                    $paidQ->where('status', 'completed')
+                        ->where(function (Builder $dlQ) {
+                            $dlQ->whereNull('download_expires_at')
+                                ->orWhere('download_expires_at', '>', now());
+                        });
+                });
+        });
     }
 }

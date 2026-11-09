@@ -10,5 +10,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
+<!-- Instant Theme Init to prevent FOUC -->
+<script>
+    (function () {
+        try {
+            const savedTheme = localStorage.getItem('seframe-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (_) {}
+    })();
+</script>
+
 <!-- Compiled Tailwind CSS & JS Bundle via Vite -->
 @vite(['resources/css/app.css', 'resources/js/app.js'])

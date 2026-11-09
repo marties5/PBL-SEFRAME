@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('payments:verify-invariants')->hourly();
 Schedule::command('payments:verify-invariants --reconcile-midtrans')->dailyAt('02:00');
+Schedule::command('sessions:cleanup')->everyMinute();

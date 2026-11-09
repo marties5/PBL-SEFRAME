@@ -64,15 +64,15 @@
         </div>
     </div>
 
-    <!-- 4 Key Stat Metrics -->
+    <!-- 4 Key Stat Metrics (Real Data dari Database) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <x-stat-card
             title="STATUS BILIK"
-            value="Kamera Siap"
-            subtext="WebRTC &amp; Canvas Sinkron"
-            badge="AKTIF"
+            :value="$activeSession ? 'Bilik Aktif' : 'Kamera Siap'"
+            :subtext="$activeSession ? 'Kode: ' . $activeSession->session_code . ' (' . strtoupper($activeSession->status) . ')' : 'WebRTC &amp; Canvas Sinkron'"
+            :badge="$activeSession ? 'LIVE' : 'SIAP'"
             badgeType="mint"
-            footer="PERAMBAN: CHROME / SAFARI"
+            :footer="$activeSession ? ('SESI: ' . $activeSession->title) : 'PERAMBAN: CHROME / SAFARI'"
         />
 
         <x-stat-card
@@ -86,17 +86,17 @@
 
         <x-stat-card
             title="SESI SELESAI"
-            value="4 Sesi"
-            subtext="Malang &times; Bandung &amp; Sahabat"
+            value="{{ $completedSessionsCount }} / {{ $totalSessionsCount }} Sesi"
+            :subtext="$latestSession ? $latestSession->title : 'Belum ada riwayat sesi'"
             badge="RIWAYAT"
             badgeType="mono"
-            footer="TERAKHIR: 2 HARI LALU"
+            :footer="$latestSession ? 'TERAKHIR: ' . strtoupper($latestSession->created_at->diffForHumans()) : 'TERAKHIR: BELUM ADA'"
         />
 
         <x-stat-card
             title="STRIP TERSIMPAN"
-            value="16 Foto HD"
-            subtext="Siap dicetak ukuran strip fisik"
+            value="{{ $savedPhotosCount }} Foto HD"
+            subtext="Tersimpan di database &amp; siap diunduh"
             badge="UNDUH"
             badgeType="mono"
             footer="FORMAT: PNG LOSSLESS 300DPI"
@@ -172,7 +172,7 @@
                         </div>
                         <div>
                             <div class="text-sm font-medium text-black">{{ auth()->user()->name }} (Kamu)</div>
-                            <div class="text-xs font-mono text-neutral-500">Kamera Depan 1080p &bull; {{ $activeSession->host_city }}</div>
+                            <div class="text-xs font-mono text-neutral-500">Kamera Depan 1080p</div>
                         </div>
                     </div>
                     <x-badge variant="mint">TERHUBUNG</x-badge>
@@ -186,7 +186,7 @@
                         </div>
                         <div>
                             <div class="text-sm font-medium text-black">{{ $activeSession->partner_name }}</div>
-                            <div class="text-xs font-mono text-neutral-500">Kamera Laptop &bull; {{ $activeSession->partner_city }}</div>
+                            <div class="text-xs font-mono text-neutral-500">Kamera Laptop</div>
                         </div>
                     </div>
                     <x-badge variant="mint">TERHUBUNG</x-badge>
@@ -224,296 +224,213 @@
         </div>
     @endif
 
-    <!-- Section: Galeri Strip Kenangan -->
+    <!-- Section: Galeri Strip Kenangan (Terhubung ke Database PhotoSession & SessionPhoto) -->
     <div id="galeri-strip" class="space-y-6">
         <div class="flex flex-wrap justify-between items-end gap-4 pb-4 border-b border-black">
             <div>
-                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KOLEKSI KENANGAN</span>
-                <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Galeri Strip Foto Terakhir</h2>
-                <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Hasil jepretan yang berhasil disinkronkan dan siap diunduh dalam resolusi penuh.</p>
+                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KOLEKSI KENANGAN (TERSIMPAN 7 HARI PADA HOST)</span>
+                <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Galeri Strip &amp; Sesi Foto Terakhir</h2>
+                <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Seluruh hasil jepretan sesi disimpan pada akun Host pemilik selama 7 hari sebelum terhapus otomatis.</p>
             </div>
 
-            <x-button variant="secondary" size="sm" href="{{ route('home') }}#frame">
-                Lihat Semua Foto (16)
+            <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}">
+                Total Foto Tersimpan ({{ $savedPhotosCount }}) &bull; Buka Katalog &rarr;
             </x-button>
         </div>
 
-        <!-- Strip Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Strip Item 1: Classic Strip -->
-            <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <!-- Mock Strip Preview -->
-                    <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center">
-                        <div class="w-36 bg-white border border-black p-2 flex flex-col gap-1.5">
-                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-[11px] font-mono">
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-                                        <line x1="9" y1="9" x2="9.01" y2="9"/>
-                                        <line x1="15" y1="9" x2="15.01" y2="9"/>
-                                    </svg>
-                                    MLG
-                                </span>
-                                <span class="text-neutral-300">|</span>
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-                                        <line x1="9" y1="9" x2="9.01" y2="9"/>
-                                        <line x1="15" y1="9" x2="15.01" y2="9"/>
-                                    </svg>
-                                    BDG
-                                </span>
+        @if ($recentSessions->isEmpty())
+            <div class="border border-black bg-white p-8 sm:p-10 text-center flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full border border-black bg-neutral-100 flex items-center justify-center mb-3 text-black">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <h3 class="text-base font-medium text-black mb-1">Belum Ada Riwayat Strip Foto</h3>
+                <p class="text-xs text-neutral-500 font-light max-w-md mb-5 leading-relaxed">
+                    Kamu belum memiliki sesi atau strip foto yang tersimpan di database. Pilih bingkai favoritmu dan mulai sesi foto live bersama pasangan atau sahabat!
+                </p>
+                <x-button size="sm" href="{{ route('frames.index') }}">
+                    + Buat Sesi Pertama &rarr;
+                </x-button>
+            </div>
+        @else
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach ($recentSessions as $sessionItem)
+                    @php
+                        $latestPhoto = $sessionItem->photos->first(fn ($p) => str_contains($p->file_path, 'hd_strip')) ?? $sessionItem->photos->first();
+                        $photoUrl = $latestPhoto ? asset('storage/' . $latestPhoto->file_path) : null;
+                        $frameTitle = $sessionItem->frame?->title ?? 'Classic Strip';
+                        $retentionAt = $sessionItem->retentionDeadline();
+                        $retentionDaysLeft = $retentionAt ? max(0, (int) ceil(now()->diffInHours($retentionAt, false) / 24)) : null;
+                    @endphp
+                    <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
+                        <div>
+                            <!-- Preview Strip / Foto Real dari Database -->
+                            <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center justify-center min-h-[170px] relative overflow-hidden">
+                                @if ($photoUrl)
+                                    <img
+                                        src="{{ $photoUrl }}"
+                                        alt="{{ $sessionItem->title }}"
+                                        class="max-h-[150px] w-auto object-contain border border-black bg-white"
+                                    />
+                                @elseif ($sessionItem->frame)
+                                    <img
+                                        src="{{ $sessionItem->frame->overlay_url }}"
+                                        alt="{{ $frameTitle }}"
+                                        class="max-h-[140px] w-auto object-contain border border-black bg-white opacity-90"
+                                        onerror="this.src='{{ asset('images/samples/couple-strip.jpg') }}'"
+                                    />
+                                @else
+                                    <div class="w-36 bg-white border border-black p-2.5 flex flex-col gap-1.5 text-center">
+                                        <div class="h-16 bg-neutral-100 border border-neutral-200 flex items-center justify-center font-mono text-[10px] text-neutral-600 px-2">
+                                            {{ $sessionItem->title }}
+                                        </div>
+                                        <div class="text-[8px] font-mono text-neutral-500 pt-1 border-t border-neutral-200 uppercase">
+                                            KODE: {{ $sessionItem->session_code }}
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <div class="absolute top-2 right-2">
+                                    @if ($sessionItem->status === 'completed' || $sessionItem->is_paid)
+                                        <x-badge variant="mint">SELESAI</x-badge>
+                                    @elseif ($sessionItem->status === 'payment_pending')
+                                        <x-badge class="bg-amber-100 text-amber-900 border-amber-400">MENUNGGU TOKEN</x-badge>
+                                    @else
+                                        <x-badge variant="mono">{{ strtoupper($sessionItem->status) }}</x-badge>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-[11px] font-mono">
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                                        <circle cx="12" cy="13" r="4"/>
-                                    </svg>
-                                    MLG
-                                </span>
-                                <span class="text-neutral-300">|</span>
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                                        <circle cx="12" cy="13" r="4"/>
-                                    </svg>
-                                    BDG
-                                </span>
+
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <h3 class="text-sm font-medium text-black line-clamp-1" title="{{ $sessionItem->title }}">
+                                    {{ $sessionItem->title }}
+                                </h3>
+                                <x-badge class="flex-shrink-0">{{ $sessionItem->photos_count }} FOTO</x-badge>
                             </div>
-                            <div class="h-10 bg-neutral-100 border border-neutral-200 flex items-center justify-around px-2 text-[11px] font-mono">
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                                    </svg>
-                                    MLG
-                                </span>
-                                <span class="text-neutral-300">|</span>
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                                    </svg>
-                                    BDG
-                                </span>
-                            </div>
-                            <div class="text-[7px] font-mono text-center pt-1 border-t border-neutral-200">
-                                SEFRAME &bull; 03 OKT 2026
-                            </div>
+                            <p class="text-xs text-neutral-500 font-light">
+                                {{ $sessionItem->created_at->format('d M Y') }}
+                            </p>
+                            <p class="text-[11px] font-mono text-neutral-400 mt-0.5 line-clamp-1">
+                                Frame: {{ $frameTitle }} &bull; #{{ $sessionItem->session_code }}
+                            </p>
+
+                            @if ($retentionAt)
+                                <p class="text-[10px] font-mono text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 mt-2">
+                                    ⏳ Disimpan {{ $retentionDaysLeft }} hari lagi (s/d {{ $retentionAt->format('d M Y') }})
+                                </p>
+                            @endif
+
+                            @if ($sessionItem->photos->count() > 1)
+                                <div class="mt-2 pt-2 border-t border-neutral-200">
+                                    <span class="text-[10px] font-mono text-neutral-500 block mb-1">Semua Jepretan Sesi ({{ $sessionItem->photos->count() }}):</span>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        @foreach ($sessionItem->photos->take(6) as $idx => $takePhoto)
+                                            <a
+                                                href="{{ asset('storage/' . $takePhoto->file_path) }}"
+                                                download="SEFRAME-{{ $sessionItem->session_code }}-TAKE-{{ $takePhoto->take_number }}-SLOT-{{ $takePhoto->slot_number }}.png"
+                                                class="px-1.5 py-0.5 text-[9px] font-mono border border-black bg-neutral-50 hover:bg-[#cdffea] text-black transition"
+                                                title="Unduh Jepretan #{{ $takePhoto->take_number }} (Kotak #{{ $takePhoto->slot_number }})"
+                                            >
+                                                {{ str_contains($takePhoto->file_path, 'hd_strip') ? 'Strip' : 'Take #' . $takePhoto->take_number . '•K' . $takePhoto->slot_number }} &darr;
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
+                            @if ($photoUrl)
+                                <a
+                                    href="{{ $photoUrl }}"
+                                    download="SEFRAME-{{ $sessionItem->session_code }}.png"
+                                    class="btn btn-primary btn-sm flex-1 text-center justify-center"
+                                >
+                                    Unduh Strip HD
+                                </a>
+                            @elseif (! $sessionItem->isLiveRoomClosed())
+                                <x-button size="sm" class="flex-1 text-center justify-center" href="{{ route('user.sessions.show', $sessionItem->uuid) }}">
+                                    Buka Bilik &rarr;
+                                </x-button>
+                            @else
+                                <span class="text-[11px] font-mono text-neutral-500">Sesi Selesai</span>
+                            @endif
+
+                            @if (! $sessionItem->isLiveRoomClosed())
+                                <x-button
+                                    variant="secondary"
+                                    size="sm"
+                                    class="px-2.5"
+                                    type="button"
+                                    onclick="copySessionLink('{{ url('/room/' . $sessionItem->session_code) }}')"
+                                    title="Salin tautan sesi"
+                                >
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                                </x-button>
+                            @endif
                         </div>
                     </div>
-
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 class="text-sm font-medium text-black">Classic Strip #04</h3>
-                        <x-badge>3 TAKE</x-badge>
-                    </div>
-                    <p class="text-xs text-neutral-500 font-light">Malang &times; Bandung &bull; 03 Okt 2026</p>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
-                        Unduh PNG
-                    </x-button>
-                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-C4920')" title="Salin tautan">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </x-button>
-                </div>
+                @endforeach
             </div>
-
-            <!-- Strip Item 2: Duo Split -->
-            <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center">
-                        <div class="w-36 bg-white border border-black p-2 flex flex-col gap-1.5">
-                            <div class="grid grid-cols-2 gap-1 bg-neutral-50 border border-neutral-200 h-16 items-center p-1 text-center">
-                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">KAMU</div>
-                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">Elmira</div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-1 bg-neutral-50 border border-neutral-200 h-16 items-center p-1 text-center">
-                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">KAMU</div>
-                                <div class="font-mono text-[9px] bg-neutral-200 h-full flex items-center justify-center">Elmira</div>
-                            </div>
-                            <div class="text-[7px] font-serif italic text-center pt-1 border-t border-neutral-200">
-                                Dua Kota Satu Cerita
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 class="text-sm font-medium text-black">Duo Split Edition</h3>
-                        <x-badge variant="mint">LDR BEST</x-badge>
-                    </div>
-                    <p class="text-xs text-neutral-500 font-light">Malang &times; Bandung &bull; 01 Okt 2026</p>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
-                        Unduh PNG
-                    </x-button>
-                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-D8820')" title="Salin tautan">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </x-button>
-                </div>
-            </div>
-
-            <!-- Strip Item 3: Film Roll -->
-            <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center">
-                        <div class="w-36 bg-neutral-900 text-white border border-black p-2 flex flex-col gap-1.5">
-                            <div class="flex justify-between text-[7px] font-mono text-neutral-400">
-                                <span>KODAK 400</span><span>#24A</span>
-                            </div>
-                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-around px-2 text-[11px] font-mono">
-                                <span class="inline-flex items-center gap-1 text-neutral-300">
-                                    <svg class="w-3 h-3 text-neutral-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
-                                        <line x1="7" y1="2" x2="7" y2="22"/>
-                                        <line x1="17" y1="2" x2="17" y2="22"/>
-                                        <line x1="2" y1="12" x2="22" y2="12"/>
-                                    </svg>
-                                    MLG
-                                </span>
-                                <span class="inline-flex items-center gap-1 text-neutral-300">
-                                    <svg class="w-3 h-3 text-neutral-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
-                                        <line x1="7" y1="2" x2="7" y2="22"/>
-                                        <line x1="17" y1="2" x2="17" y2="22"/>
-                                        <line x1="2" y1="12" x2="22" y2="12"/>
-                                    </svg>
-                                    BDG
-                                </span>
-                            </div>
-                            <div class="h-14 bg-neutral-800 border border-neutral-700 flex items-center justify-around px-2 text-[11px] font-mono">
-                                <span class="inline-flex items-center gap-1 text-neutral-300">
-                                    <svg class="w-3 h-3 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                    </svg>
-                                    MLG
-                                </span>
-                                <span class="inline-flex items-center gap-1 text-neutral-300">
-                                    <svg class="w-3 h-3 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                    </svg>
-                                    BDG
-                                </span>
-                            </div>
-                            <div class="text-[7px] font-mono text-neutral-400 text-center pt-0.5">
-                                35MM FILM STRIP
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 class="text-sm font-medium text-black">Film Reel Vintage</h3>
-                        <x-badge>ANALOG</x-badge>
-                    </div>
-                    <p class="text-xs text-neutral-500 font-light">Surabaya &times; Jakarta &bull; 28 Sep 2026</p>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
-                        Unduh PNG
-                    </x-button>
-                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-F1049')" title="Salin tautan">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </x-button>
-                </div>
-            </div>
-
-            <!-- Strip Item 4: Polaroid Memory -->
-            <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center">
-                        <div class="w-32 bg-white border border-black p-2 pb-6">
-                            <div class="h-24 bg-neutral-200 border border-neutral-300 flex items-center justify-around px-2 text-xs">
-                                <svg class="w-4 h-4 text-neutral-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                                    <circle cx="12" cy="13" r="4"/>
-                                </svg>
-                                <span class="font-serif italic text-xs">Always close &hearts;</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 class="text-sm font-medium text-black">Polaroid Keepsake</h3>
-                        <x-badge>SQUARE</x-badge>
-                    </div>
-                    <p class="text-xs text-neutral-500 font-light">Malang &times; Bandung &bull; 25 Sep 2026</p>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                    <x-button size="sm" class="flex-1" type="button" onclick="showToast('Mengunduh strip foto PNG resolusi penuh...', 'success')">
-                        Unduh PNG
-                    </x-button>
-                    <x-button variant="secondary" size="sm" class="px-2.5" type="button" onclick="copySessionLink('https://seframe.local/strip/SF-P9932')" title="Salin tautan">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    </x-button>
-                </div>
-            </div>
-        </div>
+        @endif
     </div>
 
-    <!-- Section: Templat Bingkai Tersedia -->
+    <!-- Section: Templat Bingkai Tersedia (Real Data dari Tabel Frames) -->
+    <form method="GET" action="{{ url()->current() }}" class="mb-4">
+        <label class="mr-2" for="slot_filter">Filter Slot:</label>
+        <select name="slot_filter" id="slot_filter" onchange="this.form.submit()" class="form-select">
+            <option value="all" {{ request('slot_filter') == 'all' ? 'selected' : '' }}>Semua</option>
+            <option value="1" {{ request('slot_filter') == '1' ? 'selected' : '' }}>1 Orang</option>
+            <option value="2" {{ request('slot_filter') == '2' ? 'selected' : '' }}>2 Orang</option>
+            <option value="3" {{ request('slot_filter') == '3' ? 'selected' : '' }}>3 Orang</option>
+            <option value="4" {{ request('slot_filter') == '4' ? 'selected' : '' }}>4 Orang</option>
+        </select>
+    </form>
     <div id="templat-tersedia" class="border border-black bg-white p-6 sm:p-8 lg:p-10">
         <div class="flex justify-between items-center mb-6 pb-4 border-b border-black">
             <div>
-                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">DESAIN SIAP PAKAI</span>
+                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">DESAIN SIAP PAKAI DARI DATABASE</span>
                 <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Pilih Frame untuk Sesi Berikutnya</h2>
             </div>
             <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline">Lihat Semua Frame &rarr;</a>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div class="border border-black p-3 text-center bg-neutral-50 hover:bg-white cursor-pointer transition">
-                <span class="text-xs font-medium block text-black">Classic Strip</span>
-                <span class="text-[10px] text-neutral-500 font-mono">3 Take Vertikal</span>
+        @if ($availableFrames->isEmpty())
+            <div class="border border-dashed border-neutral-300 p-6 text-center text-xs text-neutral-500">
+                Belum ada bingkai publik yang diterbitkan. <a href="{{ route('frames.index') }}" class="underline font-medium text-black">Buka Katalog Frame</a>.
             </div>
-            <div class="border border-black p-3 text-center bg-neutral-50 hover:bg-white cursor-pointer transition">
-                <span class="text-xs font-medium block text-black">Duo Split</span>
-                <span class="text-[10px] text-teal-700 font-mono font-medium">Special LDR</span>
+        @else
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                @foreach ($availableFrames as $frameItem)
+                    <button
+                        type="button"
+                        onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
+                        class="border border-black p-3 text-left bg-neutral-50 hover:bg-[#cdffea]/40 cursor-pointer transition flex flex-col justify-between group"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[10px] font-mono text-neutral-500">{{ $frameItem->aspect_ratio }}</span>
+                                @if ($frameItem->isFree())
+                                    <span class="text-[9px] font-mono font-semibold text-teal-800 bg-[#cdffea] px-1.5 py-0.2 border border-black">GRATIS</span>
+                                @else
+                                    <span class="text-[9px] font-mono font-semibold text-amber-900 bg-amber-100 px-1.5 py-0.2 border border-amber-400">{{ $frameItem->price_points }} TOKEN</span>
+                                @endif
+                            </div>
+                            <span class="text-xs font-medium block text-black line-clamp-1 group-hover:underline">{{ $frameItem->title }}</span>
+                        </div>
+                        <span class="text-[10px] text-neutral-500 font-mono mt-2 block">{{ $frameItem->slot_count }} Slot Foto &rarr;</span>
+                    </button>
+                @endforeach
             </div>
-            <div class="border border-black p-3 text-center bg-neutral-50 hover:bg-white cursor-pointer transition">
-                <span class="text-xs font-medium block text-black">Film Roll</span>
-                <span class="text-[10px] text-neutral-500 font-mono">Kodak 400</span>
-            </div>
-            <div class="border border-black p-3 text-center bg-neutral-50 hover:bg-white cursor-pointer transition">
-                <span class="text-xs font-medium block text-black">Polaroid</span>
-                <span class="text-[10px] text-neutral-500 font-mono">Square 1:1</span>
-            </div>
-            <div class="border border-black p-3 text-center bg-neutral-50 hover:bg-white cursor-pointer transition">
-                <span class="text-xs font-medium block text-black">Arch Modern</span>
-                <span class="text-[10px] text-neutral-500 font-mono">Lengkung Estetik</span>
-            </div>
-            <div class="border border-black p-3 text-center bg-neutral-50 hover:bg-white cursor-pointer transition">
-                <span class="text-xs font-medium block text-black">Pastel Dots</span>
-                <span class="text-[10px] text-neutral-500 font-mono">Warna Ceria</span>
-            </div>
-        </div>
+        @endif
     </div>
 
-    <!-- Section: Paket & Kuota -->
-    <div id="paket-kuota" class="border border-black p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gradient-to-r from-neutral-50 via-white to-emerald-50/30">
-        <div>
-            <div class="flex items-center gap-2 mb-2">
-                <x-badge variant="mint">DOMPET TOKEN</x-badge>
-                <span class="font-mono text-xs text-neutral-500">SALDO: {{ number_format($wallet->token_balance ?? 0, 0, ',', '.') }} TOKEN</span>
-            </div>
-            <h3 class="font-sans font-medium text-xl text-black">Ingin menggunakan bingkai eksklusif kreator &amp; bonus promo?</h3>
-            <p class="font-sans font-light text-neutral-600 text-sm mt-1 max-w-xl leading-relaxed">
-                Top-up token instan via Midtrans Snap (QRIS, Virtual Account, e-Wallet) dan dapatkan bonus token otomatis dari promo yang sedang aktif.
-            </p>
-        </div>
+  
 
-        <x-button class="h-11 px-6 text-xs whitespace-nowrap" href="{{ route('topup.index') }}">
-            Top Up Token Sekarang &rarr;
-        </x-button>
-    </div>
-
-    <!-- Modal Buat Sesi Baru (DESIGN.md: Flat Hairline Border, Rounded 16px Inputs) -->
+    <!-- Modal Buat Sesi Baru (Terhubung ke Database: POST /user/sessions) -->
     <div id="modal-create-session" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         <div class="bg-white border border-black max-w-md w-full p-6 sm:p-8 flex flex-col animate-modal-in">
             <div class="flex items-center justify-between pb-3 border-b border-black mb-5">
@@ -522,29 +439,44 @@
             </div>
 
             <p class="text-xs text-neutral-600 font-light mb-5 leading-relaxed">
-                Tautan unik sesi akan dibuatkan secara instan. Kirim tautan ke pasangan atau temanmu agar bisa foto serentak.
+                Tautan unik sesi akan dibuatkan secara instan di database. Kirim tautan ke pasangan atau temanmu agar bisa foto serentak.
             </p>
 
-            <div class="form-group">
-                <label class="form-label">Pilih Templat Awal</label>
-                <select class="form-input">
-                    <option value="classic">Classic Strip (3 Cut Vertikal)</option>
-                    <option value="duo" selected>Duo Split (LDR Special)</option>
-                    <option value="film">Film Roll 400</option>
-                    <option value="polaroid">Polaroid</option>
-                    <option value="arch">Arch Edition</option>
-                </select>
-            </div>
+            @if ($availableFrames->isEmpty())
+                <div class="border border-dashed border-neutral-300 p-4 text-xs text-neutral-600 mb-4">
+                    Belum ada frame publik yang tersedia di database. Silakan kunjungi katalog frame terlebih dahulu.
+                </div>
+                <div class="flex gap-2.5">
+                    <x-button variant="secondary" class="flex-1" type="button" onclick="closeCreateSessionModal()">Batal</x-button>
+                    <x-button class="flex-1 text-center justify-center" href="{{ route('frames.index') }}">Buka Katalog Frame &rarr;</x-button>
+                </div>
+            @else
+                <form method="POST" action="{{ route('user.sessions.store') }}">
+                    @csrf
+                    <div class="form-group">
+                        <label class="form-label">Pilih Templat Frame (Database)</label>
+                        <select name="frame_id" id="dashboard-modal-frame-id" class="form-input" required>
+                            @foreach ($availableFrames as $frameOption)
+                                <option value="{{ $frameOption->id }}">
+                                    {{ $frameOption->title }} ({{ $frameOption->aspect_ratio }} &bull; {{ $frameOption->isFree() ? 'GRATIS' : $frameOption->price_points . ' Token' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-            <div class="form-group mb-6">
-                <label class="form-label">Nama Sesi (Opsional)</label>
-                <input type="text" placeholder="Contoh: Kencan Virtual Malang - Bandung" class="form-input" value="Kencan Virtual #{{ rand(100, 999) }}">
-            </div>
+                    <div class="form-group">
+                        <label class="form-label">Nama Sesi (Opsional)</label>
+                        <input type="text" name="title" id="dashboard-modal-session-title" placeholder="Contoh: Kencan Virtual Malang - Bandung" class="form-input" value="Kencan Virtual #{{ rand(100, 999) }}">
+                    </div>
 
-            <div class="flex gap-2.5">
-                <x-button variant="secondary" class="flex-1" type="button" onclick="closeCreateSessionModal()">Batal</x-button>
-                <x-button class="flex-1 text-center justify-center" href="{{ route('home') }}#frame">Mulai Sesi &rarr;</x-button>
-            </div>
+
+
+                    <div class="flex gap-2.5">
+                        <x-button variant="secondary" class="flex-1" type="button" onclick="closeCreateSessionModal()">Batal</x-button>
+                        <x-button class="flex-1 text-center justify-center" type="submit">Buat &amp; Masuk Room &rarr;</x-button>
+                    </div>
+                </form>
+            @endif
         </div>
     </div>
 
@@ -576,8 +508,16 @@
     </div>
 
     <script>
-        function openCreateSessionModal() {
+        function openCreateSessionModal(frameId = null, frameTitle = null) {
             const modal = document.getElementById('modal-create-session');
+            const selectEl = document.getElementById('dashboard-modal-frame-id');
+            const titleEl = document.getElementById('dashboard-modal-session-title');
+            if (selectEl && frameId) {
+                selectEl.value = String(frameId);
+            }
+            if (titleEl && frameTitle) {
+                titleEl.value = 'Sesi ' + frameTitle + ' #' + Math.floor(100 + Math.random() * 900);
+            }
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');

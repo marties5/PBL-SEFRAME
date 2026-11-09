@@ -17,29 +17,29 @@
 
         <x-stat-card 
             title="TOTAL DIGUNAKAN"
-            value="0 Kali"
-            subtext="Sesi photobooth belum dimulai"
-            badge="BELUM AKTIF"
-            badgeType="mono"
-            footer="AKTIF SETELAH SESI PERTAMA"
+            :value="number_format($totalUsage, 0, ',', '.') . ' Sesi'"
+            :subtext="$weeklyGain > 0 ? '+' . $weeklyGain . ' sesi dalam 7 hari terakhir' : 'Total sesi photobooth pada frame Anda'"
+            :badge="$totalUsage > 0 ? 'AKTIF' : 'BELUM ADA'"
+            :badgeType="$totalUsage > 0 ? 'mint' : 'mono'"
+            :footer="'TOTAL SLOT: ' . $totalSlots . ' TITIK KOORDINAT'"
         />
 
         <x-stat-card 
-            title="ROYALTI &amp; TIP"
-            value="Rp 0"
-            subtext="Fitur pemakaian &amp; royalti segera hadir"
-            badge="SEGERA HADIR"
-            badgeType="mono"
-            footer="PAYOUT: BELUM TERSEDIA"
+            title="ROYALTI TOKEN"
+            :value="number_format($totalRoyaltyTokens, 0, ',', '.') . ' Token'"
+            :subtext="$paidSessionsCount . ' sesi terbayar / terunduh pengguna'"
+            :badge="$totalRoyaltyTokens > 0 ? 'EARNED' : 'SIAP'"
+            :badgeType="$totalRoyaltyTokens > 0 ? 'mint' : 'mono'"
+            footer="CLOSED-LOOP TOKEN LEDGER"
         />
 
         <x-stat-card 
-            title="RATING TEMPLAT"
-            value="— / 5.0"
-            subtext="Belum ada ulasan pengguna"
-            badge="MENUNGGU"
-            badgeType="mono"
-            footer="REVIEW: BELUM ADA ULASAN"
+            title="FOTO DIHASILKAN"
+            :value="number_format($totalPhotosGenerated, 0, ',', '.') . ' Foto HD'"
+            subtext="Total foto HD terkompilasi di frame Anda"
+            :badge="$totalPhotosGenerated > 0 ? 'PRODUKTIF' : 'SIAP PAKAI'"
+            :badgeType="$totalPhotosGenerated > 0 ? 'mint' : 'mono'"
+            footer="RENDERING: 300 DPI LOSSLESS"
         />
     </div>
 
@@ -127,10 +127,11 @@
                                     {{ $frame->layout_config['canvas']['width'] ?? 800 }} &times; {{ $frame->layout_config['canvas']['height'] ?? 1200 }} px
                                 </span>
                                 <span class="text-teal-700 font-semibold inline-flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 fill-amber-400 text-amber-500" viewBox="0 0 24 24">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    <svg class="w-3.5 h-3.5 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                        <circle cx="12" cy="13" r="4"/>
                                     </svg>
-                                    <span>4.9 (Siap Pakai)</span>
+                                    <span>{{ $frame->sessions_count ?? 0 }} Sesi Dipakai</span>
                                 </span>
                             </div>
                         </div>
