@@ -215,6 +215,20 @@
                     <!-- Action Bar -->
                     <div class="p-4 pt-0">
                         <div class="pt-3 border-t border-neutral-100 flex items-center gap-2">
+                            <button 
+                                class="btn-secondary btn-sm h-10 px-3.5 text-xs gap-1.5 font-medium border-black cursor-pointer inline-flex items-center" 
+                                type="button" 
+                                data-frame-json="{{ json_encode($frame) }}"
+                                onclick="handleDetailButtonClick(this)"
+                                title="Lihat detail lengkap spesifikasi dan slot frame"
+                            >
+                                <svg class="w-3.5 h-3.5 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <span>Detail</span>
+                            </button>
+
                             <x-button 
                                 class="flex-1 text-xs justify-center h-10 gap-1.5 font-medium" 
                                 type="button" 
@@ -316,8 +330,285 @@
     </div>
 </div>
 
+<!-- Modal Detail Frame & Interaktif Slot Layout Preview -->
+<div id="modal-frame-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs overflow-y-auto" onclick="handleDetailBackdropClick(event)">
+    <div class="bg-white border border-black max-w-2xl w-full my-auto flex flex-col shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] animate-modal-in overflow-hidden">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 border-b border-black flex items-center justify-between bg-white sticky top-0 z-10">
+            <div class="flex items-center gap-2">
+                <span class="badge-mint text-[10px] font-semibold">DETAIL FRAME</span>
+                <h3 class="font-sans font-medium text-base sm:text-lg text-black truncate max-w-xs sm:max-w-md" id="detailFrameTitleHeader">
+                    Detail Desain Frame
+                </h3>
+            </div>
+            <button type="button" onclick="closeFrameDetailModal()" class="w-7 h-7 rounded-full border border-black flex items-center justify-center text-sm hover:bg-black hover:text-white transition" title="Tutup">
+                &times;
+            </button>
+        </div>
+
+        <!-- Modal Body: Scrollable -->
+        <div class="p-5 sm:p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+            <!-- Visual Interactive Preview Box with Canvas & Slots Overlay -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700">Preview &amp; Koordinat Slot</span>
+                    <span class="font-mono text-[10px] text-neutral-500" id="detailCanvasDimPill">-</span>
+                </div>
+
+                <div 
+                    class="p-4 sm:p-6 bg-neutral-100 border border-black flex items-center justify-center min-h-[260px] sm:min-h-[320px] relative overflow-hidden" 
+                    style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;"
+                >
+                    <!-- Floating Creator Pill -->
+                    <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 bg-white/95 backdrop-blur-xs border border-black shadow-[1px_1px_0px_#000] text-[11px] font-medium text-black z-20">
+                        <div class="w-4 h-4 rounded-full border border-black bg-neutral-100 flex items-center justify-center font-bold text-[9px] flex-shrink-0" id="detailCreatorInitial">
+                            Z
+                        </div>
+                        <span id="detailCreatorName" class="truncate max-w-[140px]">-</span>
+                    </div>
+
+                    <!-- Floating Aspect Ratio & Price -->
+                    <div class="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+                        <span class="px-2 py-0.5 text-[10px] font-mono border border-black bg-white text-black font-semibold shadow-[1px_1px_0px_#000]" id="detailAspectRatio">
+                            16:9
+                        </span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono border border-black bg-amber-200 text-amber-950 font-bold shadow-[1px_1px_0px_#000]" id="detailPriceBadge">
+                            0 P
+                        </span>
+                    </div>
+
+                    <!-- Canvas Interactive Mock Container -->
+                    <div id="detailCanvasContainer" class="relative max-h-[300px] max-w-full flex items-center justify-center">
+                        <img 
+                            id="detailFrameOverlayImg" 
+                            src="" 
+                            alt="Frame Overlay" 
+                            class="max-h-[280px] max-w-full object-contain border border-black bg-white shadow-md relative z-10"
+                        />
+                        <!-- Slot Highlight Overlays rendered dynamically -->
+                        <div id="detailSlotOverlayLayer" class="absolute inset-0 z-15 pointer-events-none"></div>
+                    </div>
+
+                    <!-- Floating Slot Count Pill Bottom Right -->
+                    <div class="absolute bottom-3 right-3 z-20">
+                        <span class="bg-black text-white text-[10px] font-mono font-bold px-2.5 py-1 flex items-center gap-1.5 shadow-[2px_2px_0px_#ffffff]" id="detailSlotCountBadge">
+                            <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                            <span id="detailSlotCountText">2 KOTAK FOTO</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Properti & Berkas Frame -->
+            <div>
+                <h4 class="font-sans font-medium text-lg sm:text-xl text-black tracking-tight mb-1" id="detailFrameTitle">
+                    Properti &amp; Berkas Frame
+                </h4>
+                <p class="text-xs sm:text-sm text-neutral-600 font-light leading-relaxed" id="detailFrameDesc">
+                    Template desain bingkai photobooth dengan tata letak slot foto...
+                </p>
+            </div>
+
+            <!-- Tempat / Lokasi Foto User (Badges) -->
+            <div class="pt-3 border-t border-neutral-200 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-800">
+                        TEMPAT / LOKASI FOTO USER:
+                    </span>
+                    <span class="font-mono text-neutral-500 text-[11px]" id="detailSlotTotalPosisi">
+                        2 Posisi
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap" id="detailSlotPillList">
+                    <!-- Dynamic badges: Kotak #1, Kotak #2, etc -->
+                </div>
+            </div>
+
+            <!-- Rincian Spesifikasi Teknis (Table Style) -->
+            <div class="border border-black bg-neutral-50/50 p-4 space-y-2.5 text-xs">
+                <div class="font-mono text-[10px] text-neutral-500 uppercase font-bold tracking-wider mb-2">
+                    SPESIFIKASI TEKNIS FRAME
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-neutral-700">
+                    <div class="border-b sm:border-b-0 sm:border-r border-neutral-200 pb-2 sm:pb-0 sm:pr-2">
+                        <span class="text-[10px] text-neutral-500 font-mono uppercase block">Rasio Aspek</span>
+                        <span class="font-mono font-medium text-black text-sm" id="detailSpecRatio">-</span>
+                    </div>
+                    <div class="border-b sm:border-b-0 sm:border-r border-neutral-200 pb-2 sm:pb-0 sm:pr-2">
+                        <span class="text-[10px] text-neutral-500 font-mono uppercase block">Dimensi Kanvas</span>
+                        <span class="font-mono font-medium text-black text-xs" id="detailSpecCanvas">-</span>
+                    </div>
+                    <div class="border-b sm:border-b-0 sm:border-r border-neutral-200 pb-2 sm:pb-0 sm:pr-2">
+                        <span class="text-[10px] text-neutral-500 font-mono uppercase block">Total Slot</span>
+                        <span class="font-mono font-medium text-black text-sm" id="detailSpecSlots">-</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-neutral-500 font-mono uppercase block">Biaya Akses</span>
+                        <span class="font-mono font-medium text-black text-sm" id="detailSpecPrice">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rincian Koordinat Masing-Masing Slot Foto -->
+            <div class="space-y-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-800 block">
+                    RINCIAN KOORDINAT DAN ROTASI SLOT:
+                </span>
+                <div class="space-y-1.5" id="detailSlotCoordinatesList">
+                    <!-- Injected via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer: Big Call-to-Action Gunakan Frame Ini -->
+        <div class="p-4 sm:p-5 border-t border-black bg-white flex items-center gap-3">
+            <x-button variant="secondary" class="text-xs px-4 h-11 justify-center" type="button" onclick="closeFrameDetailModal()">
+                Tutup
+            </x-button>
+            <button 
+                type="button" 
+                id="detailActionUseFrameBtn"
+                class="flex-1 h-11 px-6 rounded-full bg-black text-white hover:bg-neutral-800 active:scale-[0.99] font-sans font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-[2px_2px_0px_#000000]"
+            >
+                <span>Gunakan Frame Ini</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     let activeFrameId = null;
+    let currentDetailFrameData = null;
+
+    function handleDetailButtonClick(buttonElement) {
+        if (!buttonElement) return;
+        try {
+            const rawJson = buttonElement.getAttribute('data-frame-json');
+            if (rawJson) {
+                const frameData = JSON.parse(rawJson);
+                openFrameDetailModal(frameData);
+            }
+        } catch (e) {
+            console.error('Gagal mem-parsing data detail frame:', e);
+        }
+    }
+
+    function openFrameDetailModal(frame) {
+        if (!frame) return;
+        currentDetailFrameData = frame;
+
+        const creatorName = frame.creator ? frame.creator.name : 'Studio Creator';
+        const initial = creatorName.charAt(0).toUpperCase() || 'C';
+        const ratio = frame.aspect_ratio || '2:3';
+        const isFree = (frame.price_points === 0);
+        const priceText = isFree ? 'GRATIS' : `${frame.price_points} Poin`;
+        const slots = (frame.layout_config && frame.layout_config.slots) ? frame.layout_config.slots : [];
+        const canvas = (frame.layout_config && frame.layout_config.canvas) ? frame.layout_config.canvas : { width: 800, height: 1200 };
+        const overlayUrl = frame.overlay_url || (frame.overlay_path ? `/storage/${frame.overlay_path}` : '');
+
+        // Populate Header & Creator
+        document.getElementById('detailFrameTitleHeader').textContent = frame.title || 'Detail Frame';
+        document.getElementById('detailCreatorInitial').textContent = initial;
+        document.getElementById('detailCreatorName').textContent = creatorName;
+        document.getElementById('detailAspectRatio').textContent = ratio;
+        document.getElementById('detailPriceBadge').textContent = isFree ? 'GRATIS' : `${frame.price_points} P`;
+        document.getElementById('detailCanvasDimPill').textContent = `${canvas.width || 800} × ${canvas.height || 1200} px`;
+
+        // Image & Badges
+        const overlayImg = document.getElementById('detailFrameOverlayImg');
+        overlayImg.src = overlayUrl;
+        document.getElementById('detailSlotCountText').textContent = `${slots.length || frame.slot_count || 0} KOTAK FOTO`;
+
+        // Title & Description
+        document.getElementById('detailFrameTitle').textContent = frame.title || 'Desain Frame Photobooth';
+        document.getElementById('detailFrameDesc').textContent = frame.description || 'Template desain bingkai photobooth dengan tata letak slot foto presisi untuk sesi online bilateral.';
+
+        // Tempat / Lokasi Foto User (Badges Mint)
+        document.getElementById('detailSlotTotalPosisi').textContent = `${slots.length} Posisi`;
+        const pillList = document.getElementById('detailSlotPillList');
+        pillList.innerHTML = '';
+        if (slots.length > 0) {
+            slots.forEach((s, idx) => {
+                const label = s.label || `Kotak #${s.order || idx + 1}`;
+                const pill = document.createElement('span');
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 bg-[#e6fbf5] border border-black text-black font-medium text-xs shadow-[1px_1px_0px_#000]';
+                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span> <span>${label}</span>`;
+                pillList.appendChild(pill);
+            });
+        } else {
+            pillList.innerHTML = '<span class="text-xs text-neutral-400 font-mono">Tidak ada konfigurasi slot</span>';
+        }
+
+        // Spesifikasi Teknis
+        document.getElementById('detailSpecRatio').textContent = ratio;
+        document.getElementById('detailSpecCanvas').textContent = `${canvas.width || 800} × ${canvas.height || 1200} px`;
+        document.getElementById('detailSpecSlots').textContent = `${slots.length || frame.slot_count} Slot`;
+        document.getElementById('detailSpecPrice').textContent = priceText;
+
+        // Rincian Koordinat List
+        const coordsList = document.getElementById('detailSlotCoordinatesList');
+        coordsList.innerHTML = '';
+        if (slots.length > 0) {
+            slots.forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = 'p-2.5 bg-neutral-50 border border-neutral-200 flex justify-between items-center text-xs font-mono';
+                item.innerHTML = `
+                    <div>
+                        <span class="font-semibold text-black">Kotak #${s.order || idx + 1}: ${s.label || 'Slot Foto'}</span>
+                        <div class="text-[10px] text-neutral-500 mt-0.5">X: ${s.x}px • Y: ${s.y}px • Lebar: ${s.width}px • Tinggi: ${s.height}px</div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        ${s.rotation ? `<span class="px-1.5 py-0.5 border border-teal-400 bg-teal-50 text-teal-800 text-[10px]">↻ ${s.rotation}°</span>` : ''}
+                        <span class="px-2 py-0.5 bg-white border border-neutral-300 text-[10px]">${s.width} × ${s.height} px</span>
+                    </div>
+                `;
+                coordsList.appendChild(item);
+            });
+        }
+
+        // Tombol Gunakan Frame Ini di Footer Modal Detail
+        const useBtn = document.getElementById('detailActionUseFrameBtn');
+        useBtn.onclick = function() {
+            closeFrameDetailModal();
+            selectFrameForSession(
+                frame.id,
+                frame.title,
+                overlayUrl,
+                `${frame.slot_count || slots.length} Slot (${ratio})`,
+                creatorName,
+                priceText
+            );
+        };
+
+        const modal = document.getElementById('modal-frame-detail');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeFrameDetailModal() {
+        const modal = document.getElementById('modal-frame-detail');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function handleDetailBackdropClick(event) {
+        if (event.target.id === 'modal-frame-detail') {
+            closeFrameDetailModal();
+        }
+    }
 
     function selectFrameForSession(id, title, imgUrl, slotText, creatorName, priceText) {
         activeFrameId = id;
@@ -332,6 +623,7 @@
         if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
         }
     }
 
@@ -340,6 +632,7 @@
         if (modal) {
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = '';
         }
     }
 
@@ -351,6 +644,7 @@
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
+            closeFrameDetailModal();
             closeStartSessionModal();
         }
     });
