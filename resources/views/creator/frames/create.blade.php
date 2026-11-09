@@ -24,7 +24,6 @@
             <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5 mr-1">
                 &larr; Ganti Rasio Bingkai
             </a>
-            <x-badge variant="mint">SLOT EDITOR</x-badge>
             <span class="font-sans font-medium text-black text-sm">Visual Frame &amp; Slot Editor</span>
             <x-info-popover title="Visual Slot Editor">
                 Unggah desain bingkai transparan (.PNG / .SVG), lalu posisikan kotak slot foto secara visual dengan menggeser atau mengubah ukurannya langsung di atas kanvas.
@@ -32,16 +31,6 @@
         </div>
 
         <div class="flex items-center gap-3 w-full sm:w-auto justify-end flex-wrap text-xs">
-            <div class="flex items-center gap-2">
-                <span id="localStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span class="font-mono text-[11px] text-neutral-600">
-                    Penyimpanan: <strong class="text-black font-semibold">Lokal Laptop User</strong>
-                </span>
-                <x-info-popover title="Penyimpanan Lokal">
-                    Perubahan koordinat slot disimpan otomatis di memori browser lokal laptop Anda (tanpa query realtime ke database). Data akan disimpan permanen ke database saat Anda menekan tombol "Simpan &amp; Publikasikan Frame".
-                </x-info-popover>
-            </div>
-            <span class="text-neutral-300">&bull;</span>
             <x-badge class="bg-white text-[10px]" id="localSaveTime">Siap</x-badge>
             <x-button variant="secondary" size="sm" type="button" onclick="clearLocalStorageDraft(true)" class="text-[11px] h-8 px-2.5" title="Reset draft lokal dan kembali ke awal">
                 Reset Draft
@@ -67,78 +56,8 @@
             <!-- Kolom Kiri: Visual Canvas Slot Editor (7 Kolom) -->
             <div class="lg:col-span-7 flex flex-col gap-6">
 
-                <!-- Pilihan Rasio Aspek (Tab Segmented Bar di atas Kanvas) -->
-                <div class="border border-black bg-white p-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <label class="font-mono text-xs uppercase tracking-wider font-bold text-black flex items-center gap-1.5">
-                                <span>Rasio Aspek Bingkai</span>
-                                <span class="text-rose-600">*</span>
-                            </label>
-                            <x-info-popover title="Rasio Aspek Bingkai">
-                                Klik salah satu tab rasio untuk mengubah proporsi bingkai secara live. Ukuran kanvas penentu lokasi foto akan otomatis beradaptasi.
-                            </x-info-popover>
-                        </div>
-                        <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-[11px] text-neutral-500 hover:text-black transition">
-                            &larr; Panduan Format Rasio
-                        </a>
-                    </div>
-
-                    <!-- Hidden Input for Form Submission -->
-                    <input type="hidden" name="aspect_ratio" id="aspect_ratio" value="{{ old('aspect_ratio', $selectedRatio ?? '2:3') }}" required />
-
-                    <!-- Tabs Pilihan Rasio Aspek -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="aspectRatioTabs" role="tablist">
-                        <!-- Tab 2:3 -->
-                        <button 
-                            type="button" 
-                            role="tab"
-                            data-ratio="2:3"
-                            onclick="selectAspectRatioTab('2:3')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '2:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
-                        >
-                            <span class="font-bold text-sm tracking-tight">2:3</span>
-                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Standar 4R</span>
-                        </button>
-
-                        <!-- Tab 1:3 -->
-                        <button 
-                            type="button" 
-                            role="tab"
-                            data-ratio="1:3"
-                            onclick="selectAspectRatioTab('1:3')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '1:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
-                        >
-                            <span class="font-bold text-sm tracking-tight">1:3</span>
-                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Strip Vertikal</span>
-                        </button>
-
-                        <!-- Tab 1:1 -->
-                        <button 
-                            type="button" 
-                            role="tab"
-                            data-ratio="1:1"
-                            onclick="selectAspectRatioTab('1:1')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '1:1' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
-                        >
-                            <span class="font-bold text-sm tracking-tight">1:1</span>
-                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Square / Polaroid</span>
-                        </button>
-
-                        <!-- Tab 16:9 -->
-                        <button 
-                            type="button" 
-                            role="tab"
-                            data-ratio="16:9"
-                            onclick="selectAspectRatioTab('16:9')"
-                            class="ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '16:9' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
-                        >
-                            <span class="font-bold text-sm tracking-tight">16:9</span>
-                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Landscape</span>
-                        </button>
-                    </div>
-                </div>
+                <!-- Rasio dipilih lewat halaman pilih rasio (?ratio=...) atau "Ganti Rasio Bingkai" di toolbar -->
+                <input type="hidden" name="aspect_ratio" id="aspect_ratio" value="{{ old('aspect_ratio', $selectedRatio ?? '2:3') }}" required />
 
                 <div class="border border-black bg-white rounded-none">
                     <div class="px-6 py-4 border-b border-black flex items-center justify-between flex-wrap gap-3">
@@ -509,13 +428,6 @@
     };
 
     /**
-     * Pilih rasio aspek melalui tab bar
-     */
-    function selectAspectRatioTab(ratio) {
-        handleAspectRatioChange(ratio, false);
-    }
-
-    /**
      * Live perubahan dimensi kanvas & container saat memilih rasio aspek bingkai
      */
     function handleAspectRatioChange(ratio, resetSlots = false) {
@@ -542,17 +454,6 @@
         if (inputEl && inputEl.value !== ratio) {
             inputEl.value = ratio;
         }
-
-        // Sinkronisasi status visual tab
-        const tabBtns = document.querySelectorAll('.ratio-tab-btn');
-        tabBtns.forEach(btn => {
-            const btnRatio = btn.getAttribute('data-ratio');
-            if (btnRatio === ratio) {
-                btn.className = 'ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none bg-black text-white font-semibold shadow-none';
-            } else {
-                btn.className = 'ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none bg-white text-neutral-700 hover:bg-neutral-100 font-normal';
-            }
-        });
 
         if (resetSlots) {
             slots = JSON.parse(JSON.stringify(currentConfig.defaultSlots));
@@ -600,18 +501,6 @@
                 timeEl.textContent = `Tersimpan Lokal: ${timeFormatted} WIB`;
             }
 
-            const dot = document.getElementById('localStatusDot');
-            const text = document.getElementById('localStatusText');
-            if (!isSilent && dot && text) {
-                dot.classList.remove('bg-emerald-500');
-                dot.classList.add('bg-teal-400', 'scale-125');
-                text.textContent = 'Perpindahan posisi frame diamankan di laptop lokal (tanpa akses DB).';
-
-                setTimeout(() => {
-                    dot.classList.remove('bg-teal-400', 'scale-125');
-                    dot.classList.add('bg-emerald-500');
-                }, 500);
-            }
         } catch (e) {
             console.warn('Gagal menyimpan ke penyimpanan lokal laptop:', e);
         }
