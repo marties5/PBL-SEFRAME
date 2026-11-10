@@ -108,7 +108,7 @@
                                 <span class="text-black font-semibold">
                                     {{ $frame->layout_config['canvas']['width'] ?? 800 }} &times; {{ $frame->layout_config['canvas']['height'] ?? 1200 }} px
                                 </span>
-                                <span class="text-teal-700 font-semibold">&starf; 4.9 (Siap Pakai)</span>
+                                <span class="text-teal-700 font-semibold">&starf; 4.9</span>
                             </div>
                         </div>
                     </div>
