@@ -15,10 +15,10 @@ use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\PhotoSessionController;
 use Illuminate\Support\Facades\Route;
 
-// Publik (guest + semua role)
+//Publik (guest + semua role)
 Route::view('/', 'welcome')->name('home');
 
-// Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
+//Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
 Route::get('/room/{code}', [PhotoSessionController::class, 'joinByCode'])->name('room.join');
 
 Route::prefix('user')->name('user.')->group(function () {
@@ -27,10 +27,10 @@ Route::prefix('user')->name('user.')->group(function () {
     Route::post('/sessions/join', [PhotoSessionController::class, 'join'])->name('sessions.join');
 });
 
-// Alias rute sesi langsung: /sessions/{uuid}
+//Alias rute sesi langsung: /sessions/{uuid}
 Route::get('/sessions/{session:uuid}', [PhotoSessionController::class, 'show']);
 
-// Khusus guest
+//Khusus guest
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
@@ -47,21 +47,21 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1')->name('password.update');
 });
 
-// Khusus yang sudah login
+//Khusus yang sudah login
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // Redirect otomatis sesuai role
+    //Redirect otomatis sesuai role
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    // Katalog publik semua frame yang dipublikasikan kreator
+    //Katalog publik semua frame yang dipublikasikan kreator
     Route::get('/frames', [FrameCatalogController::class, 'index'])->name('frames.index');
 
-    // Group Khusus Super Admin
+    //Group Khusus Super Admin
     Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
-        // User Management [NEWREQ002]
+        //User Management [NEWREQ002]
         Route::resource('users', UserController::class);
         Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
 
@@ -77,7 +77,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('frames', FrameController::class);
     });
 
-    // Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
+    //Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
     Route::prefix('user')->name('user.')->group(function () {
         Route::get('/dashboard', UserDashboardController::class)->middleware('role:user')->name('dashboard');
         Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');
