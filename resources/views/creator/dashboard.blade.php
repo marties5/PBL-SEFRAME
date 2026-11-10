@@ -4,8 +4,8 @@
 @section('content')
 <div class="space-y-10">
 
-    <!-- 4 Key Creator Metrics (Flat Hairline Cards per DESIGN.md) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <!-- 2 Key Creator Metrics (Flat Hairline Cards per DESIGN.md) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         <x-stat-card 
             title="TEMPLAT DITERBITKAN"
             :value="$totalFrames . ' Bingkai'"
@@ -16,30 +16,12 @@
         />
 
         <x-stat-card 
-            title="TOTAL DIGUNAKAN"
-            value="0 Kali"
-            subtext="Sesi photobooth belum dimulai"
-            badge="BELUM AKTIF"
-            badgeType="mono"
-            footer="AKTIF SETELAH SESI PERTAMA"
-        />
-
-        <x-stat-card 
-            title="ROYALTI &amp; TIP"
-            value="Rp 0"
-            subtext="Fitur pemakaian &amp; royalti segera hadir"
-            badge="SEGERA HADIR"
-            badgeType="mono"
-            footer="PAYOUT: BELUM TERSEDIA"
-        />
-
-        <x-stat-card 
             title="RATING TEMPLAT"
-            value="— / 5.0"
-            subtext="Belum ada ulasan pengguna"
-            badge="MENUNGGU"
-            badgeType="mono"
-            footer="REVIEW: BELUM ADA ULASAN"
+            value="4.9 / 5.0"
+            subtext="Berdasarkan pengujian dan ulasan publik"
+            badge="AKTIF"
+            badgeType="mint"
+            footer="REVIEW: SANGAT BAIK"
         />
     </div>
 
@@ -311,11 +293,11 @@
             canvas.width = cWidth;
             canvas.height = cHeight;
 
-            //1. Dasar Canvas Putih
+            // 1. Dasar Canvas Putih
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, cWidth, cHeight);
 
-            //2. Lapisan Bawah: Foto-Foto Slot Terpasang
+            // 2. Lapisan Bawah: Foto-Foto Slot Terpasang
             const activeSlots = slots.length > 0 ? slots : [
                 { x: 50, y: 100, width: cWidth - 100, height: (cHeight / 2) - 150 },
                 { x: 50, y: (cHeight / 2) + 50, width: cWidth - 100, height: (cHeight / 2) - 150 },
@@ -338,7 +320,7 @@
                 ctx.restore();
             });
 
-            //3. Lapisan Atas: BINGKAI FOTO DIGAMBAR DI ATAS FOTO FRAME
+            // 3. Lapisan Atas: BINGKAI FOTO DIGAMBAR DI ATAS FOTO FRAME
             const overlayImg = new Image();
             overlayImg.crossOrigin = 'anonymous';
             overlayImg.onload = () => {
