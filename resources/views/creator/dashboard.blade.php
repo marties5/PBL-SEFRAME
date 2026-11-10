@@ -311,11 +311,11 @@
             canvas.width = cWidth;
             canvas.height = cHeight;
 
-            // 1. Dasar Canvas Putih
+            //1. Dasar Canvas Putih
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, cWidth, cHeight);
 
-            // 2. Lapisan Bawah: Foto-Foto Slot Terpasang
+            //2. Lapisan Bawah: Foto-Foto Slot Terpasang
             const activeSlots = slots.length > 0 ? slots : [
                 { x: 50, y: 100, width: cWidth - 100, height: (cHeight / 2) - 150 },
                 { x: 50, y: (cHeight / 2) + 50, width: cWidth - 100, height: (cHeight / 2) - 150 },
@@ -338,7 +338,7 @@
                 ctx.restore();
             });
 
-            // 3. Lapisan Atas: BINGKAI FOTO DIGAMBAR DI ATAS FOTO FRAME
+            //3. Lapisan Atas: BINGKAI FOTO DIGAMBAR DI ATAS FOTO FRAME
             const overlayImg = new Image();
             overlayImg.crossOrigin = 'anonymous';
             overlayImg.onload = () => {
