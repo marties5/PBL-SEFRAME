@@ -27,6 +27,7 @@ use App\Models\PhotoSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+<<<<<<< HEAD
 // Publik (guest + semua role) — menyertakan daftar frame publik real dari database
 Route::get('/', function () {
     $publicFrames = Frame::active()->with('creator')->latest()->take(6)->get();
@@ -36,8 +37,12 @@ Route::get('/', function () {
 
 // Webhook Midtrans (tanpa auth/CSRF; divalidasi lewat signature)
 Route::post('/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
+=======
+//Publik (guest + semua role)
+Route::view('/', 'welcome')->name('home');
+>>>>>>> 51fadba2fb33ceb1c63960ba0f5c82be4a80f4fb
 
-// Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
+//Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
 Route::get('/room/{code}', [PhotoSessionController::class, 'joinByCode'])->name('room.join');
 
 Route::prefix('user')->name('user.')->group(function () {
@@ -55,10 +60,10 @@ Route::prefix('user')->name('user.')->group(function () {
     Route::post('/sessions/join', [PhotoSessionController::class, 'join'])->name('sessions.join');
 });
 
-// Alias rute sesi langsung: /sessions/{uuid}
+//Alias rute sesi langsung: /sessions/{uuid}
 Route::get('/sessions/{session:uuid}', [PhotoSessionController::class, 'show']);
 
-// Khusus guest
+//Khusus guest
 Route::middleware('guest')->group(function () {
     // Registrasi Pengguna Biasa (Default Role: User)
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -86,11 +91,11 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1')->name('password.update');
 });
 
-// Khusus yang sudah login
+//Khusus yang sudah login
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // Redirect otomatis sesuai role
+    //Redirect otomatis sesuai role
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Top-up token via Midtrans (semua role yang login) + alias endpoint sesuai spesifikasi /v1/topup
@@ -109,10 +114,11 @@ Route::middleware('auth')->group(function () {
     // Katalog publik semua frame yang dipublikasikan kreator
     Route::get('/frames', [FrameCatalogController::class, 'index'])->name('frames.index');
 
-    // Group Khusus Super Admin
+    //Group Khusus Super Admin
     Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
+<<<<<<< HEAD
         // Konfigurasi pembayaran, rate, promo (maker-checker), dan review top-up
         Route::prefix('payments')->name('payments.')->group(function () {
             Route::get('/settings', [PaymentSettingController::class, 'edit'])->name('settings');
@@ -136,6 +142,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/topups/{topup}/clawback', [TopupAdminController::class, 'clawback'])->name('topups.clawback');
         });
         // User Management [NEWREQ002]
+=======
+        //User Management [NEWREQ002]
+>>>>>>> 51fadba2fb33ceb1c63960ba0f5c82be4a80f4fb
         Route::resource('users', UserController::class);
         Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
 
@@ -151,7 +160,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('frames', FrameController::class);
     });
 
-    // Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
+    //Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
     Route::prefix('user')->name('user.')->group(function () {
         Route::get('/dashboard', UserDashboardController::class)->middleware('role:user')->name('dashboard');
         Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');

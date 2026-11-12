@@ -203,6 +203,7 @@ class FrameSeeder extends Seeder
             $slug = $frameData['slug'];
             unset($frameData['creator_email']);
             $frameData['creator_id'] = $creator->id;
+            $frameData['updated_by'] = $creator->id;
 
             Frame::updateOrCreate(
                 ['slug' => $slug],

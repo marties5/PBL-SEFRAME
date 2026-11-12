@@ -16,6 +16,7 @@ class Frame extends Model
 
     protected $fillable = [
         'creator_id',
+        'updated_by',
         'title',
         'slug',
         'description',
@@ -36,6 +37,15 @@ class Frame extends Model
             'slot_count' => 'integer',
             'price_points' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Frame $frame) {
+            if ($frame->updated_by === null) {
+                $frame->updated_by = $frame->creator_id;
+            }
+        });
     }
 
     /**
@@ -84,6 +94,51 @@ class Frame extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope: Cari frame berdasarkan judul, deskripsi, slug, pembuat, atau pengubah terakhir.
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($term) {
+            $q->where('title', 'like', "%{$term}%")
+                ->orWhere('description', 'like', "%{$term}%")
+                ->orWhere('slug', 'like', "%{$term}%")
+                ->orWhereHas('creator', fn (Builder $creator) => $creator->where('name', 'like', "%{$term}%"))
+                ->orWhereHas('updater', fn (Builder $updater) => $updater->where('name', 'like', "%{$term}%"));
+        });
+    }
+
+    /**
+     * Scope: Filter berdasarkan pembuat awal dan/atau pengguna terakhir yang mengubah frame.
+     */
+    public function scopeFilterByCreator(Builder $query, int|string $creatorId, string $field = 'any'): Builder
+    {
+        $creatorId = (int) $creatorId;
+
+        return $query->where(function (Builder $q) use ($creatorId, $field) {
+            if ($field === 'created') {
+                $q->where('creator_id', $creatorId);
+
+                return;
+            }
+
+            if ($field === 'updated') {
+                $q->where('updated_by', $creatorId);
+
+                return;
+            }
+
+            $q->where('creator_id', $creatorId)
+                ->orWhere('updated_by', $creatorId);
+        });
     }
 
     /**

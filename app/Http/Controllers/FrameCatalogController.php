@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Frame;
+use App\Services\Creator\FrameFilterService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -11,23 +12,19 @@ class FrameCatalogController extends Controller
     /**
      * Tampilkan daftar semua frame yang sudah dipublikasikan oleh kreator.
      */
-    public function index(Request $request): View
+    public function index(Request $request, FrameFilterService $frameFilters): View
     {
-        $query = Frame::query()
-            ->active()
-            ->with('creator');
+        $filters = $frameFilters->filtersFromRequest($request);
 
-        if ($request->filled('ratio')) {
-            $query->where('aspect_ratio', $request->query('ratio'));
-        }
+        $frames = $frameFilters
+            ->apply(Frame::query()->active(), $filters)
+            ->with(['creator', 'updater'])
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
 
-        if ($request->filled('type')) {
-            if ($request->query('type') === 'free') {
-                $query->free();
-            } elseif ($request->query('type') === 'premium') {
-                $query->where('price_points', '>', 0);
-            }
-        }
+        $creators = $frameFilters->creatorOptions(Frame::query()->active());
+        $hasActiveFilters = $frameFilters->hasActiveFilters($filters);
 
         if ($request->filled('search')) {
             $search = $request->query('search');

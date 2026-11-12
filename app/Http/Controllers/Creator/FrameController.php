@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Creator\StoreFrameRequest;
 use App\Http\Requests\Creator\UpdateFrameRequest;
 use App\Models\Frame;
+use App\Services\Creator\FrameFilterService;
 use App\Services\Creator\FrameService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class FrameController extends Controller
     /**
      * Tampilkan daftar frame milik creator.
      */
-    public function index(Request $request): View
+    public function index(Request $request, FrameFilterService $frameFilters): View
     {
         $managed = Frame::managedBy($request->user());
         $filterType = $request->query('type', 'all');
@@ -38,6 +39,8 @@ class FrameController extends Controller
         $freeFramesCount = (clone $managed)->where('price_points', 0)->count();
         $premiumFramesCount = (clone $managed)->where('price_points', '>', 0)->count();
         $totalSlots = (clone $managed)->sum('slot_count');
+        $creators = $frameFilters->creatorOptions(clone $managed);
+        $hasActiveFilters = $frameFilters->hasActiveFilters($filters);
 
         return view('creator.frames.index', compact(
             'frames',
@@ -110,7 +113,7 @@ class FrameController extends Controller
     {
         Gate::authorize('update', $frame);
 
-        $this->frames->update($frame, $request->validated(), $request->file('overlay_image'));
+        $this->frames->update($frame, $request->validated(), $request->file('overlay_image'), $request->user());
 
         return redirect()->route('creator.frames.show', $frame)
             ->with('success', 'Desain frame dan konfigurasi rotasi slot berhasil diperbarui!');

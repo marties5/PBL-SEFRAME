@@ -4,8 +4,8 @@
 @section('content')
 <div class="space-y-10">
 
-    <!-- 4 Key Creator Metrics (Flat Hairline Cards per DESIGN.md) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <!-- 2 Key Creator Metrics (Flat Hairline Cards per DESIGN.md) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         <x-stat-card 
             title="TEMPLAT DITERBITKAN"
             :value="$totalFrames . ' Bingkai'"
