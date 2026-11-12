@@ -1,6 +1,22 @@
 @extends('layouts.app')
 @section('title', 'Visual Slot Editor - Buat Desain Frame')
 
+@php
+    $currentRatio = old('aspect_ratio', $selectedRatio ?? '2:3');
+    $initialContainerWidth = match($currentRatio) {
+        '1:3' => 200,
+        '1:1' => 460,
+        '16:9' => 560,
+        default => 400,
+    };
+    $initialContainerHeight = match($currentRatio) {
+        '1:3' => 600,
+        '1:1' => 460,
+        '16:9' => 315,
+        default => 600,
+    };
+@endphp
+
 @section('content')
 <div class="space-y-10">
 
@@ -24,7 +40,7 @@
             <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-neutral-500 hover:text-black transition inline-flex items-center gap-1.5 mr-1">
                 &larr; Ganti Rasio Bingkai
             </a>
-            <span class="font-sans font-medium text-black text-sm">Visual Frame &amp; Slot Editor</span>
+            <span class="font-sans font-medium text-black text-sm">Visual Frame </span>
             <x-info-popover title="Visual Slot Editor">
                 Unggah desain bingkai transparan (.PNG / .SVG), lalu posisikan kotak slot foto secara visual dengan menggeser atau mengubah ukurannya langsung di atas kanvas.
             </x-info-popover>
@@ -56,8 +72,78 @@
             <!-- Kolom Kiri: Visual Canvas Slot Editor (7 Kolom) -->
             <div class="lg:col-span-7 flex flex-col gap-6">
 
-                <!-- Rasio dipilih lewat halaman pilih rasio (?ratio=...) atau "Ganti Rasio Bingkai" di toolbar -->
-                <input type="hidden" name="aspect_ratio" id="aspect_ratio" value="{{ old('aspect_ratio', $selectedRatio ?? '2:3') }}" required />
+                <!-- Pilihan Rasio Aspek (Tab Segmented Bar di atas Kanvas) -->
+                <div class="border border-black bg-white p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <label class="font-mono text-xs uppercase tracking-wider font-bold text-black flex items-center gap-1.5">
+                                <span>Rasio Aspek Bingkai</span>
+                                <span class="text-rose-600">*</span>
+                            </label>
+                            <x-info-popover title="Rasio Aspek Bingkai">
+                                Klik salah satu tab rasio untuk mengubah proporsi bingkai secara live. Ukuran kanvas penentu lokasi foto akan otomatis beradaptasi.
+                            </x-info-popover>
+                        </div>
+                        <a href="{{ route('creator.frames.select-ratio') }}" class="font-mono text-[11px] text-neutral-500 hover:text-black transition">
+                            &larr; Panduan Format Rasio
+                        </a>
+                    </div>
+
+                    <!-- Hidden Input for Form Submission -->
+                    <input type="hidden" name="aspect_ratio" id="aspect_ratio" value="{{ old('aspect_ratio', $selectedRatio ?? '2:3') }}" required />
+
+                    <!-- Tabs Pilihan Rasio Aspek -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="aspectRatioTabs" role="tablist">
+                        <!-- Tab 2:3 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="2:3"
+                            onclick="selectAspectRatioTab('2:3')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '2:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">2:3</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Standar 4R</span>
+                        </button>
+
+                        <!-- Tab 1:3 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="1:3"
+                            onclick="selectAspectRatioTab('1:3')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '1:3' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">1:3</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Strip Vertikal</span>
+                        </button>
+
+                        <!-- Tab 1:1 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="1:1"
+                            onclick="selectAspectRatioTab('1:1')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '1:1' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">1:1</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Square / Polaroid</span>
+                        </button>
+
+                        <!-- Tab 16:9 -->
+                        <button 
+                            type="button" 
+                            role="tab"
+                            data-ratio="16:9"
+                            onclick="selectAspectRatioTab('16:9')"
+                            class="ratio-tab-btn flex flex-col items-center justify-center py-3 px-3 border border-black text-xs transition cursor-pointer select-none {{ old('aspect_ratio', $selectedRatio ?? '2:3') === '16:9' ? 'bg-black text-white font-semibold shadow-none' : 'bg-white text-neutral-700 hover:bg-neutral-100 font-normal' }}"
+                        >
+                            <span class="font-bold text-sm tracking-tight">16:9</span>
+                            <span class="text-[10px] font-mono opacity-80 mt-0.5">Landscape</span>
+                        </button>
+                    </div>
+                </div>
 
                 <div class="border border-black bg-white rounded-none">
                     <div class="px-6 py-4 border-b border-black flex items-center justify-between flex-wrap gap-3">
@@ -89,8 +175,11 @@
                                 <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('strip3')">
                                     3 Slot Strip
                                 </x-button>
-                                <x-button variant="secondary" size="sm" class="text-[11px] bg-emerald-50 text-teal-800" type="button" onclick="applyPreset('tiltedArtsy')">
-                                    &circlearrowright; Duo Miring Artsy (-6&deg;/+6&deg;)
+                                <x-button variant="secondary" size="sm" class="text-[11px] bg-emerald-50 text-teal-800 inline-flex items-center gap-1" type="button" onclick="applyPreset('tiltedArtsy')">
+                                    <svg class="w-3 h-3 text-teal-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                    </svg>
+                                    <span>Duo Miring Artsy (-6&deg;/+6&deg;)</span>
                                 </x-button>
                                 <x-button variant="secondary" size="sm" class="text-[11px]" type="button" onclick="applyPreset('polaroidTilt')">
                                     Polaroid Miring (-5&deg;)
@@ -115,11 +204,11 @@
 
                         <!-- Area Interactive Viewport Kanvas (Flat Hairline Wrapper) -->
                         <div class="relative bg-neutral-100 border border-black p-6 flex items-center justify-center overflow-x-auto min-h-[520px]" style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;">
-                            <!-- Frame Canvas Container (Dimensi Skala Tetap 400x600 px) -->
+                            <!-- Frame Canvas Container (Dimensi Dinamis berdasarkan Rasio Aspek) -->
                             <div 
                                 id="canvasContainer" 
                                 class="relative bg-white border border-black overflow-hidden select-none flex-shrink-0 transition-all shadow-none"
-                                style="width: 400px; height: 600px;"
+                                style="width: {{ $initialContainerWidth }}px; height: {{ $initialContainerHeight }}px;"
                             >
                                 <!-- Layer 0: Background Transparan Grid Pattern -->
                                 <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 16px 16px;"></div>
@@ -305,7 +394,7 @@
                         <input type="hidden" name="layout_config" id="layoutConfigInput" value="{{ old('layout_config', '') }}" />
 
                         <!-- Submit Button (Pill Button per DESIGN.md) -->
-                        <div class="pt-4 border-t border-black space-y-2">
+                        <div class="pt-5 border-t border-black space-y-3">
                             <x-button class="w-full h-12 text-sm justify-center gap-2" type="submit" id="submitPublishBtn">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>

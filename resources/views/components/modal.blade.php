@@ -45,17 +45,17 @@
         x-transition:leave="ease-in duration-100"
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-98"
-        class="relative w-full {{ $maxWidthClass }} bg-white border border-black rounded-none z-10 my-8 overflow-hidden shadow-none"
+        class="relative w-full {{ $maxWidthClass }} bg-white dark:bg-[#141416] border border-black dark:border-[#2e2e33] rounded-none z-10 my-8 overflow-hidden shadow-none"
     >
         @if ($title)
-            <div class="px-6 py-4 border-b border-black flex items-center justify-between">
-                <h3 class="font-medium text-black text-base tracking-tight font-sans">
+            <div class="px-6 py-4 border-b border-black dark:border-[#2e2e33] flex items-center justify-between">
+                <h3 class="font-medium text-black dark:text-white text-base tracking-tight font-sans">
                     {{ $title }}
                 </h3>
                 <button
                     type="button"
                     @click="open = false"
-                    class="text-neutral-500 hover:text-black transition"
+                    class="text-neutral-500 hover:text-black dark:hover:text-white transition"
                     aria-label="Tutup Modal"
                 >
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

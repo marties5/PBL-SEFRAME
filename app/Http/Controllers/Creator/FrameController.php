@@ -23,16 +23,21 @@ class FrameController extends Controller
     public function index(Request $request, FrameFilterService $frameFilters): View
     {
         $managed = Frame::managedBy($request->user());
-        $filters = $frameFilters->filtersFromRequest($request);
+        $filterType = $request->query('type', 'all');
 
-        $frames = $frameFilters
-            ->apply(clone $managed, $filters)
-            ->with(['creator', 'updater'])
-            ->latest()
-            ->paginate(12)
-            ->withQueryString();
+        $filteredQuery = clone $managed;
+        if ($filterType === 'free') {
+            $filteredQuery->where('price_points', 0);
+        } elseif ($filterType === 'premium') {
+            $filteredQuery->where('price_points', '>', 0);
+        } else {
+            $filterType = 'all';
+        }
 
+        $frames = $filteredQuery->with('creator')->withCount('sessions')->latest()->paginate(12)->withQueryString();
         $totalFrames = (clone $managed)->count();
+        $freeFramesCount = (clone $managed)->where('price_points', 0)->count();
+        $premiumFramesCount = (clone $managed)->where('price_points', '>', 0)->count();
         $totalSlots = (clone $managed)->sum('slot_count');
         $creators = $frameFilters->creatorOptions(clone $managed);
         $hasActiveFilters = $frameFilters->hasActiveFilters($filters);
@@ -40,10 +45,10 @@ class FrameController extends Controller
         return view('creator.frames.index', compact(
             'frames',
             'totalFrames',
+            'freeFramesCount',
+            'premiumFramesCount',
             'totalSlots',
-            'creators',
-            'filters',
-            'hasActiveFilters',
+            'filterType'
         ));
     }
 

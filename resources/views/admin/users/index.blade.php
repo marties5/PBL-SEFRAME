@@ -9,7 +9,11 @@
         </div>
         <div>
             <a href="{{ route('admin.users.create') }}" class="px-4 py-2 bg-emerald-300 hover:bg-emerald-400 border border-black text-black text-sm font-medium rounded transition shadow-sm inline-flex items-center gap-2">
-                <span>+ Tambah User</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Tambah User</span>
             </a>
         </div>
     </div>
@@ -51,8 +55,19 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button type="submit" class="w-full px-4 py-2 bg-black text-white text-sm font-medium rounded hover:bg-neutral-800 transition">Cari</button>
-                <a href="{{ route('admin.users.index') }}" class="w-full text-center px-4 py-2 bg-gray-100 border border-black text-sm font-medium rounded hover:bg-gray-200">Reset</a>
+                <button type="submit" class="w-full px-4 py-2 bg-black text-white text-sm font-medium rounded hover:bg-neutral-800 transition inline-flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Cari</span>
+                </button>
+                <a href="{{ route('admin.users.index') }}" class="w-full text-center px-4 py-2 bg-gray-100 border border-black text-sm font-medium rounded hover:bg-gray-200 inline-flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Reset</span>
+                </a>
             </div>
         </form>
     </div>
@@ -82,8 +97,9 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="px-2.5 py-1 text-xs font-medium rounded border inline-block {{ $user->is_active ? 'bg-emerald-100 border-emerald-600 text-emerald-800' : 'bg-rose-100 border-rose-600 text-rose-800' }}">
-                                    {{ $user->is_active ? '● Aktif' : '○ Nonaktif' }}
+                                <span class="px-2.5 py-1 text-xs font-medium rounded border inline-flex items-center gap-1.5 {{ $user->is_active ? 'bg-emerald-100 border-emerald-600 text-emerald-800' : 'bg-rose-100 border-rose-600 text-rose-800' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $user->is_active ? 'bg-emerald-600' : 'bg-rose-600' }}"></span>
+                                    <span>{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-xs text-gray-500 whitespace-nowrap">{{ $user->created_at->format('d M Y, H:i') }}</td>

@@ -142,6 +142,10 @@ class CreatorFrameTest extends TestCase
         $response->assertSee('Konfigurasi Rotasi');
         $response->assertSee('Lokal Laptop User');
         $response->assertSee('Simpan &amp; Publikasikan Frame', false);
+        $response->assertSee('Rasio Aspek Bingkai');
+        $response->assertDontSee('Susunan Z-Index Frame &amp; Foto', false);
+        $response->assertDontSee('Sudut Rotasi Slot');
+        $response->assertDontSee('SLOT AKTIF');
 
         // 2. Creator memperbarui frame dengan slot dan rotasi baru
         $updatePayload = [
@@ -353,5 +357,46 @@ class CreatorFrameTest extends TestCase
         $response->assertDontSee('Susunan Z-Index Frame &amp; Foto', false);
         $response->assertDontSee('Sudut Rotasi Slot');
         $response->assertDontSee('SLOT AKTIF');
+    }
+
+    public function test_creator_can_filter_frames_by_free_and_premium_in_database(): void
+    {
+        $creator = User::factory()->creator()->create();
+
+        Frame::create([
+            'creator_id' => $creator->id,
+            'title' => 'Frame Gratis Kreator',
+            'slug' => 'frame-gratis-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/free.png',
+            'preview_path' => 'frames/free.png',
+            'layout_config' => ['slots' => []],
+            'slot_count' => 2,
+            'price_points' => 0,
+            'is_active' => true,
+        ]);
+
+        Frame::create([
+            'creator_id' => $creator->id,
+            'title' => 'Frame Eksklusif Berbayar',
+            'slug' => 'frame-premium-'.uniqid(),
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/premium.png',
+            'preview_path' => 'frames/premium.png',
+            'layout_config' => ['slots' => []],
+            'slot_count' => 2,
+            'price_points' => 25,
+            'is_active' => true,
+        ]);
+
+        $freeRes = $this->actingAs($creator)->get(route('creator.frames.index', ['type' => 'free']));
+        $freeRes->assertOk()
+            ->assertSee('Frame Gratis Kreator')
+            ->assertDontSee('Frame Eksklusif Berbayar');
+
+        $premiumRes = $this->actingAs($creator)->get(route('creator.frames.index', ['type' => 'premium']));
+        $premiumRes->assertOk()
+            ->assertSee('Frame Eksklusif Berbayar')
+            ->assertDontSee('Frame Gratis Kreator');
     }
 }

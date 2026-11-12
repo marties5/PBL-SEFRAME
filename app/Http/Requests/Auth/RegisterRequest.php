@@ -13,6 +13,16 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->routeIs('creator.register*') || ! $this->filled('role')) {
+            $defaultRole = $this->routeIs('creator.register*') ? 'creator' : 'user';
+            $this->merge([
+                'role' => $this->input('role', $defaultRole) ?: $defaultRole,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [

@@ -6,6 +6,7 @@ use App\Enums\RoleSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -13,7 +14,7 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['role_id', 'name', 'email', 'password', 'is_active'];
+    protected $fillable = ['role_id', 'name', 'email', 'google_id', 'avatar', 'password', 'is_active'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -32,8 +33,21 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(Wallet::class);
+    }
+
     /**
-     * Semua catatan sesi dari pengguna ini.
+     * Dompet token milik user; dibuat otomatis jika belum ada.
+     */
+    public function walletOrCreate(): Wallet
+    {
+        return $this->wallet ?? $this->wallet()->firstOrCreate([], ['token_balance' => 0]);
+    }
+
+    /**
+     * Semua catatan sesi login (HTTP/DB session) dari pengguna ini.
      */
     public function sessions(): HasMany
     {
@@ -41,7 +55,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Sesi yang sedang aktif dari pengguna ini (berdasarkan session lifetime).
+     * Sesi login yang sedang aktif dari pengguna ini (berdasarkan session lifetime).
      */
     public function activeSessions(): HasMany
     {
@@ -51,6 +65,14 @@ class User extends Authenticatable
         return $this->hasMany(Session::class)
             ->where('last_activity', '>=', $threshold)
             ->orderByDesc('last_activity');
+    }
+
+    /**
+     * Sesi bilik photobooth yang dibuat oleh pengguna ini (Host).
+     */
+    public function photoSessions(): HasMany
+    {
+        return $this->hasMany(PhotoSession::class, 'host_id');
     }
 
     public function roleSlug(): RoleSlug

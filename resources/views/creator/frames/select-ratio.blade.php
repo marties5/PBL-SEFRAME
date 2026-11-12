@@ -283,7 +283,7 @@
             </div>
             <div>
                 <span class="font-bold text-black block">Fleksibel &amp; Dapat Diubah Kapan Saja</span>
-                <span class="text-neutral-600 font-light">Pilihan rasio di atas menentukan dimensi kanvas awal. Anda tetap dapat mengganti rasio secara live di formulir Visual Slot Editor nantinya.</span>
+                <span class="text-neutral-600 font-light">Pilihan rasio di atas menentukan dimensi kanvas awal. Anda tetap dapat mengganti rasio secara live di editor nantinya.</span>
             </div>
         </div>
 

@@ -6,44 +6,51 @@
     <title>@yield('title') - {{ config('app.name', 'SEFRAME') }}</title>
     @include('partials.styles')
 </head>
-<body class="bg-white text-black font-sans antialiased min-h-screen flex flex-col selection:bg-neutral-200">
+<body class="bg-white dark:bg-[#0c0c0d] text-black dark:text-[#ededed] font-sans antialiased min-h-screen flex flex-col selection:bg-neutral-200 dark:selection:bg-neutral-800">
     <!-- Top Bar Navigation (DESIGN.md: 48px height, hairline bottom border, structural neutral) -->
-    <header class="sticky top-0 z-40 bg-white border-b border-black">
+    <header class="sticky top-0 z-40 bg-white dark:bg-[#121214] border-b border-black dark:border-[#2e2e33] transition-colors duration-150">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 sm:h-14 flex items-center justify-between">
             <!-- Brand & Status -->
             <div class="flex items-center gap-6">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-black no-underline hover:opacity-80 transition">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-black dark:text-white no-underline hover:opacity-80 transition">
                     <!-- SEFRAME Split Aperture Mark -->
-                    <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 5C3 3.89543 3.89543 3 5 3H11V21H5C3.89543 21 3 20.1046 3 19V5Z" stroke="#000000" stroke-width="1.75"/>
-                        <path d="M13 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H13V3Z" stroke="#000000" stroke-width="1.75"/>
-                        <circle cx="12" cy="12" r="3" fill="#000000"/>
+                    <svg class="w-5 h-5 flex-shrink-0 text-black dark:text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 5C3 3.89543 3.89543 3 5 3H11V21H5C3.89543 21 3 20.1046 3 19V5Z" stroke="currentColor" stroke-width="1.75"/>
+                        <path d="M13 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H13V3Z" stroke="currentColor" stroke-width="1.75"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
                         <circle cx="12" cy="12" r="1.2" fill="#3cd9b3"/>
                     </svg>
                     <span class="font-medium tracking-tight text-base">{{ config('app.name', 'SEFRAME') }}</span>
                 </a>
 
-                <div class="hidden sm:flex items-center gap-2 pl-4 border-l border-neutral-300">
+                <div class="hidden sm:flex items-center gap-2 pl-4 border-l border-neutral-300 dark:border-neutral-700">
                     <span class="w-2 h-2 rounded-full bg-[#3cd9b3] animate-pulse"></span>
-                    <span class="font-mono text-[10px] tracking-wider uppercase text-neutral-500 font-semibold">STUDIO VAULT ONLINE</span>
+                    <span class="font-mono text-[10px] tracking-wider uppercase text-neutral-500 dark:text-neutral-400 font-semibold">STUDIO VAULT ONLINE</span>
                 </div>
             </div>
 
             <!-- Right Profile & Quick Actions -->
             <div class="flex items-center gap-3">
-                <a href="{{ route('home') }}" class="hidden md:inline-flex items-center text-xs font-mono text-neutral-500 hover:text-black transition px-2">
+                <a href="{{ route('home') }}" class="hidden md:inline-flex items-center text-xs font-mono text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition px-2">
                     &larr; Landing Page
                 </a>
 
+                <!-- Theme Toggle Button -->
+                <x-theme-toggle />
+
                 @auth
                     <!-- User Profile Pill -->
-                    <div class="flex items-center gap-2.5 pl-3 border-l border-neutral-200">
-                        <div class="w-8 h-8 rounded-full border border-black bg-white flex items-center justify-center font-medium text-xs">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        </div>
+                    <div class="flex items-center gap-2.5 pl-3 border-l border-neutral-200 dark:border-neutral-800">
+                        @if (auth()->user()->avatar)
+                            <img src="{{ auth()->user()->avatar }}" alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full border border-black dark:border-neutral-700 object-cover">
+                        @else
+                            <div class="w-8 h-8 rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-[#18181b] text-black dark:text-white flex items-center justify-center font-medium text-xs">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </div>
+                        @endif
                         <div class="hidden sm:flex flex-col">
-                            <span class="text-xs font-medium text-black leading-tight">{{ auth()->user()->name }}</span>
-                            <span class="text-[10px] font-mono text-neutral-500 uppercase">{{ auth()->user()->roleSlug()->label() }}</span>
+                            <span class="text-xs font-medium text-black dark:text-white leading-tight">{{ auth()->user()->name }}</span>
+                            <span class="text-[10px] font-mono text-neutral-500 dark:text-neutral-400 uppercase">{{ auth()->user()->roleSlug()->label() }}</span>
                         </div>
                         <x-badge variant="mint">
                             {{ auth()->user()->roleSlug()->label() }}
@@ -58,8 +65,8 @@
                         </x-button>
                     </form>
                 @else
-                    <div class="flex items-center gap-2 pl-3 border-l border-neutral-200">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border border-black bg-neutral-50 shadow-[1px_1px_0px_#000]">
+                    <div class="flex items-center gap-2 pl-3 border-l border-neutral-200 dark:border-neutral-800">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border border-black dark:border-neutral-700 bg-neutral-50 dark:bg-[#18181b] text-black dark:text-white shadow-[1px_1px_0px_#000] dark:shadow-[1px_1px_0px_#333]">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             TAMU BILIK (GUEST)
                         </span>
@@ -72,7 +79,7 @@
         </div>
 
         <!-- Subnav / Anytype Nav Pills Bar -->
-        <div class="bg-white border-t border-neutral-200">
+        <div class="bg-white dark:bg-[#121214] border-t border-neutral-200 dark:border-[#2e2e33] transition-colors duration-150">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto text-xs py-2">
                 @php
                     $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
@@ -82,7 +89,7 @@
                 @endphp
 
                 @auth
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isOverview ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isOverview ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -93,7 +100,7 @@
                     </a>
 
                     @if (auth()->user()->hasRole('superadmin'))
-                        <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.users.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                        <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.users.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="9" cy="7" r="4"></circle>
@@ -105,7 +112,7 @@
                     @endif
 
                     @if (auth()->user()->hasRole('superadmin'))
-                        <a href="{{ route('admin.sessions.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.sessions.*') ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                        <a href="{{ route('admin.sessions.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.sessions.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                                 <line x1="8" y1="21" x2="16" y2="21"></line>
@@ -115,7 +122,7 @@
                         </a>
                     @endif
                 @else
-                    <a href="{{ route('home') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
+                    <a href="{{ route('home') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                             <polyline points="9 22 9 12 15 12 15 22"></polyline>
@@ -124,22 +131,43 @@
                     </a>
                 @endauth
 
-                <a href="{{ route('frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                <a href="{{ route('frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
                     <span>Koleksi Frame</span>
                 </a>
 
+                @auth
+                    <a href="{{ route('topup.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('topup.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"></path>
+                        </svg>
+                        <span>Top Up Token</span>
+                        <span class="font-mono text-[10px] opacity-80">{{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}</span>
+                    </a>
+                @endauth
+
+                @if (auth()->check() && auth()->user()->hasRole('superadmin'))
+                    <a href="{{ route('admin.payments.settings') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.payments.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                        <span>Pembayaran</span>
+                    </a>
+                @endif
+
                 @if (auth()->check() && auth()->user()->hasRole('creator', 'superadmin'))
-                    <a href="{{ route('creator.frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesIndex ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                    <a href="{{ route('creator.frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesIndex ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                         </svg>
                         <span>Katalog Frame</span>
                     </a>
 
-                    <a href="{{ route('creator.frames.select-ratio') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesCreate ? 'bg-[#3c3c3c] text-white font-medium' : 'text-neutral-600 hover:text-black hover:bg-neutral-100' }}">
+                    <a href="{{ route('creator.frames.select-ratio') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isFramesCreate ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -149,7 +177,7 @@
                 @endif
 
                 @if (auth()->check() && !auth()->user()->hasRole('creator', 'superadmin'))
-                    <a href="#galeri-strip" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
+                    <a href="#galeri-strip" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                             <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -158,7 +186,7 @@
                         <span>Galeri Strip</span>
                     </a>
 
-                    <a href="#paket-kuota" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 hover:text-black hover:bg-neutral-100 transition">
+                    <a href="#paket-kuota" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
@@ -176,17 +204,13 @@
     </main>
 
     <!-- Dashboard Footer (DESIGN.md: padding 52px 20px 48px, white canvas, ink-muted) -->
-    <footer class="bg-white border-t border-black py-8 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-neutral-500">
+    <footer class="bg-white dark:bg-[#0c0c0d] border-t border-black dark:border-[#2e2e33] py-8 mt-auto transition-colors duration-150">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-neutral-500 dark:text-neutral-400">
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#3cd9b3]"></span>
-                <span>SEFRAME BILIK PHOTOBOOTH &bull; PEER-TO-PEER ENCRYPTED</span>
+                <span>SEFRAME BILIK PHOTOBOOTH </span>
             </div>
-            <div class="flex items-center gap-4">
-                <span>CLIENT-SIDE RENDER ONLY</span>
-                <span>&bull;</span>
-                <span>ZERO CLOUD STORAGE EXPOSURE</span>
-            </div>
+            
         </div>
     </footer>
 

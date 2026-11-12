@@ -16,7 +16,7 @@
 
 <div class="form-group w-full mb-5">
     @if ($label)
-        <label for="{{ $name }}" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 mb-2">
+        <label for="{{ $name }}" class="block font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
             {{ $label }}
             @if ($required)
                 <span class="text-rose-600 font-bold">*</span>
@@ -31,11 +31,11 @@
             {{ $required ? 'required' : '' }}
             {{ $disabled ? 'disabled' : '' }}
             {{ $attributes->merge([
-                'class' => 'w-full h-11 px-4 pr-10 text-sm bg-white border font-sans text-black appearance-none outline-none rounded-[16px] transition duration-150 cursor-pointer ' .
+                'class' => 'w-full h-11 px-4 pr-10 text-sm bg-white dark:bg-[#141416] border font-sans text-black dark:text-white appearance-none outline-none rounded-[16px] transition duration-150 cursor-pointer ' .
                     ($hasError 
                         ? 'border-rose-500 focus:border-rose-600 focus:ring-1 focus:ring-rose-600' 
-                        : 'border-black focus:border-black focus:ring-1 focus:ring-black') .
-                    ($disabled ? ' bg-neutral-100 cursor-not-allowed opacity-75' : '')
+                        : 'border-black dark:border-[#3a3a40] focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white') .
+                    ($disabled ? ' bg-neutral-100 dark:bg-neutral-800 cursor-not-allowed opacity-75' : '')
             ]) }}
         >
             @if ($placeholder)
