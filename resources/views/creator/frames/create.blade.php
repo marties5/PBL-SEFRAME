@@ -47,16 +47,6 @@
         </div>
 
         <div class="flex items-center gap-3 w-full sm:w-auto justify-end flex-wrap text-xs">
-            <div class="flex items-center gap-2">
-                <span id="localStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span class="font-mono text-[11px] text-neutral-600">
-                    Penyimpanan: <strong class="text-black font-semibold">Lokal Laptop User</strong>
-                </span>
-                <x-info-popover title="Penyimpanan Lokal">
-                    Perubahan koordinat slot disimpan otomatis di memori browser lokal laptop Anda (tanpa query realtime ke database). Data akan disimpan permanen ke database saat Anda menekan tombol "Simpan &amp; Publikasikan Frame".
-                </x-info-popover>
-            </div>
-            <span class="text-neutral-300">&bull;</span>
             <x-badge class="bg-white text-[10px]" id="localSaveTime">Siap</x-badge>
             <x-button variant="secondary" size="sm" type="button" onclick="clearLocalStorageDraft(true)" class="text-[11px] h-8 px-2.5" title="Reset draft lokal dan kembali ke awal">
                 Reset Draft
@@ -527,13 +517,6 @@
     };
 
     /**
-     * Pilih rasio aspek melalui tab bar
-     */
-    function selectAspectRatioTab(ratio) {
-        handleAspectRatioChange(ratio, false);
-    }
-
-    /**
      * Live perubahan dimensi kanvas & container saat memilih rasio aspek bingkai
      */
     function handleAspectRatioChange(ratio, resetSlots = false) {
@@ -560,17 +543,6 @@
         if (inputEl && inputEl.value !== ratio) {
             inputEl.value = ratio;
         }
-
-        // Sinkronisasi status visual tab
-        const tabBtns = document.querySelectorAll('.ratio-tab-btn');
-        tabBtns.forEach(btn => {
-            const btnRatio = btn.getAttribute('data-ratio');
-            if (btnRatio === ratio) {
-                btn.className = 'ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none bg-black text-white font-semibold shadow-none';
-            } else {
-                btn.className = 'ratio-tab-btn flex flex-col items-center justify-center py-2.5 px-3 border border-black text-xs transition cursor-pointer select-none bg-white text-neutral-700 hover:bg-neutral-100 font-normal';
-            }
-        });
 
         if (resetSlots) {
             slots = JSON.parse(JSON.stringify(currentConfig.defaultSlots));
@@ -618,18 +590,6 @@
                 timeEl.textContent = `Tersimpan Lokal: ${timeFormatted} WIB`;
             }
 
-            const dot = document.getElementById('localStatusDot');
-            const text = document.getElementById('localStatusText');
-            if (!isSilent && dot && text) {
-                dot.classList.remove('bg-emerald-500');
-                dot.classList.add('bg-teal-400', 'scale-125');
-                text.textContent = 'Perpindahan posisi frame diamankan di laptop lokal (tanpa akses DB).';
-
-                setTimeout(() => {
-                    dot.classList.remove('bg-teal-400', 'scale-125');
-                    dot.classList.add('bg-emerald-500');
-                }, 500);
-            }
         } catch (e) {
             console.warn('Gagal menyimpan ke penyimpanan lokal laptop:', e);
         }

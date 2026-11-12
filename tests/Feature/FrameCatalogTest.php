@@ -112,4 +112,33 @@ class FrameCatalogTest extends TestCase
         $response->assertSee(route('frames.index'));
         $response->assertSee('+ Buat Sesi Baru');
     }
+
+    public function test_frame_catalog_renders_detail_button_and_modal(): void
+    {
+        $frame = Frame::create([
+            'creator_id' => $this->creator->id,
+            'title' => 'Vintage Sunset Duo with Detail',
+            'slug' => 'vintage-sunset-duo-detail',
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/test-sunset.png',
+            'preview_path' => 'frames/test-sunset.png',
+            'layout_config' => [
+                'canvas' => ['width' => 800, 'height' => 1200],
+                'slots' => [
+                    ['order' => 1, 'label' => 'Kotak #1', 'x' => 10, 'y' => 10, 'width' => 300, 'height' => 400],
+                    ['order' => 2, 'label' => 'Kotak #2', 'x' => 10, 'y' => 420, 'width' => 300, 'height' => 400],
+                ],
+            ],
+            'slot_count' => 2,
+            'price_points' => 0,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('frames.index'));
+
+        $response->assertOk();
+        $response->assertSee('Detail');
+        $response->assertSee('modal-frame-detail');
+        $response->assertSee('openFrameDetailModal');
+    }
 }
