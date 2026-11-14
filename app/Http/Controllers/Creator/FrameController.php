@@ -23,18 +23,15 @@ class FrameController extends Controller
     public function index(Request $request, FrameFilterService $frameFilters): View
     {
         $managed = Frame::managedBy($request->user());
-        $filterType = $request->query('type', 'all');
+        $filters = $frameFilters->filtersFromRequest($request);
 
-        $filteredQuery = clone $managed;
-        if ($filterType === 'free') {
-            $filteredQuery->where('price_points', 0);
-        } elseif ($filterType === 'premium') {
-            $filteredQuery->where('price_points', '>', 0);
-        } else {
-            $filterType = 'all';
-        }
+        $frames = $frameFilters
+            ->apply(clone $managed, $filters)
+            ->with(['creator', 'updater'])
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
 
-        $frames = $filteredQuery->with('creator')->withCount('sessions')->latest()->paginate(12)->withQueryString();
         $totalFrames = (clone $managed)->count();
         $freeFramesCount = (clone $managed)->where('price_points', 0)->count();
         $premiumFramesCount = (clone $managed)->where('price_points', '>', 0)->count();
@@ -48,7 +45,9 @@ class FrameController extends Controller
             'freeFramesCount',
             'premiumFramesCount',
             'totalSlots',
-            'filterType'
+            'creators',
+            'filters',
+            'hasActiveFilters',
         ));
     }
 

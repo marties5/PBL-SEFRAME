@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class FrameFilterService
 {
@@ -75,7 +76,9 @@ class FrameFilterService
     public function creatorOptions(Builder $query): Collection
     {
         $creatorIds = (clone $query)->whereNotNull('creator_id')->distinct()->pluck('creator_id');
-        $updaterIds = (clone $query)->whereNotNull('updated_by')->distinct()->pluck('updated_by');
+        $updaterIds = Schema::hasColumn('frames', 'updated_by')
+            ? (clone $query)->whereNotNull('updated_by')->distinct()->pluck('updated_by')
+            : collect();
 
         $userIds = $creatorIds
             ->merge($updaterIds)

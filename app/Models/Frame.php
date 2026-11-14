@@ -57,6 +57,14 @@ class Frame extends Model
     }
 
     /**
+     * Relasi ke Pengguna yang terakhir memperbarui desain.
+     */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
      * Relasi ke seluruh sesi photobooth yang menggunakan frame ini.
      */
     public function sessions(): HasMany
