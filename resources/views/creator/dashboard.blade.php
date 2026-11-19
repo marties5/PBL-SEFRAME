@@ -82,7 +82,7 @@
                                 src="{{ $frame->overlay_url }}" 
                                 alt="{{ $frame->title }}" 
                                 class="max-h-[200px] w-auto object-contain border border-black bg-white shadow-none hidden"
-                                onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                                onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                             />
 
                             <!-- Top Badges -->

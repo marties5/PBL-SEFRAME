@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        PhotoSession::purgeExpired();
+        PhotoSession::purgeExpiredThrottled();
 
         $activeSession = PhotoSession::where('host_id', $user->id)
             ->active()
@@ -65,7 +65,7 @@ class DashboardController extends Controller
             ->when($slotFilter && $slotFilter !== 'all', fn ($q) => $q->where('slot_count', $slotFilter))
             ->latest();
 
-        $availableFrames = $frameQuery->take(6)->get();
+        $availableFrames = $frameQuery->take(12)->get();
 
         return view('user.dashboard', compact(
             'activeSession',

@@ -28,7 +28,6 @@
                 <a href="#cara-kerja" class="text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">Cara Kerja</a>
                 <a href="#frame" class="text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">Frame</a>
                 <a href="#fitur" class="text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">Fitur</a>
-                <a href="#harga" class="text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">Harga</a>
                 <a href="#faq" class="text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">FAQ</a>
             </nav>
         @endif

@@ -260,7 +260,7 @@
                 @foreach ($recentSessions as $sessionItem)
                     @php
                         $latestPhoto = $sessionItem->photos->first(fn ($p) => str_contains($p->file_path, 'hd_strip')) ?? $sessionItem->photos->first();
-                        $photoUrl = $latestPhoto ? asset('storage/' . $latestPhoto->file_path) : null;
+                        $photoUrl = $latestPhoto ? $latestPhoto->url : null;
                         $frameTitle = $sessionItem->frame?->title ?? 'Classic Strip';
                         $retentionAt = $sessionItem->retentionDeadline();
                         $retentionDaysLeft = $retentionAt ? max(0, (int) ceil(now()->diffInHours($retentionAt, false) / 24)) : null;
@@ -274,13 +274,14 @@
                                         src="{{ $photoUrl }}"
                                         alt="{{ $sessionItem->title }}"
                                         class="max-h-[150px] w-auto object-contain border border-black bg-white"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                                     />
                                 @elseif ($sessionItem->frame)
                                     <img
                                         src="{{ $sessionItem->frame->overlay_url }}"
                                         alt="{{ $frameTitle }}"
                                         class="max-h-[140px] w-auto object-contain border border-black bg-white opacity-90"
-                                        onerror="this.src='{{ asset('images/samples/couple-strip.jpg') }}'"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                                     />
                                 @else
                                     <div class="w-36 bg-white border border-black p-2.5 flex flex-col gap-1.5 text-center">
@@ -329,7 +330,7 @@
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         @foreach ($sessionItem->photos->take(6) as $idx => $takePhoto)
                                             <a
-                                                href="{{ asset('storage/' . $takePhoto->file_path) }}"
+                                                href="{{ $takePhoto->url }}"
                                                 download="SEFRAME-{{ $sessionItem->session_code }}-TAKE-{{ $takePhoto->take_number }}-SLOT-{{ $takePhoto->slot_number }}.png"
                                                 class="px-1.5 py-0.5 text-[9px] font-mono border border-black bg-neutral-50 hover:bg-[#cdffea] text-black transition"
                                                 title="Unduh Jepretan #{{ $takePhoto->take_number }} (Kotak #{{ $takePhoto->slot_number }})"
@@ -378,57 +379,176 @@
         @endif
     </div>
 
-    <!-- Section: Templat Bingkai Tersedia (Real Data dari Tabel Frames) -->
-    <form method="GET" action="{{ url()->current() }}" class="mb-4">
-        <label class="mr-2" for="slot_filter">Filter Slot:</label>
-        <select name="slot_filter" id="slot_filter" onchange="this.form.submit()" class="form-select">
-            <option value="all" {{ request('slot_filter') == 'all' ? 'selected' : '' }}>Semua</option>
-            <option value="1" {{ request('slot_filter') == '1' ? 'selected' : '' }}>1 Orang</option>
-            <option value="2" {{ request('slot_filter') == '2' ? 'selected' : '' }}>2 Orang</option>
-            <option value="3" {{ request('slot_filter') == '3' ? 'selected' : '' }}>3 Orang</option>
-            <option value="4" {{ request('slot_filter') == '4' ? 'selected' : '' }}>4 Orang</option>
-        </select>
-    </form>
+    <!-- Section: Templat Bingkai Tersedia (Real Catalog dari Tabel Frames) -->
     <div id="templat-tersedia" class="border border-black bg-white p-6 sm:p-8 lg:p-10">
-        <div class="flex justify-between items-center mb-6 pb-4 border-b border-black">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-black">
             <div>
                 <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">DESAIN SIAP PAKAI DARI DATABASE</span>
                 <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Pilih Frame untuk Sesi Berikutnya</h2>
             </div>
-            <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline">Lihat Semua Frame &rarr;</a>
+            <div class="flex flex-wrap items-center gap-3">
+                <form method="GET" action="{{ url()->current() }}#templat-tersedia" class="flex items-center gap-2">
+                    <label class="text-xs font-mono uppercase tracking-wider text-neutral-600" for="slot_filter">Filter Slot:</label>
+                    <select name="slot_filter" id="slot_filter" onchange="this.form.submit()" class="px-3 py-1.5 text-xs font-mono border border-black bg-white text-black focus:outline-none">
+                        <option value="all" {{ request('slot_filter') == 'all' ? 'selected' : '' }}>Semua</option>
+                        <option value="1" {{ request('slot_filter') == '1' ? 'selected' : '' }}>1 Orang</option>
+                        <option value="2" {{ request('slot_filter') == '2' ? 'selected' : '' }}>2 Orang</option>
+                        <option value="3" {{ request('slot_filter') == '3' ? 'selected' : '' }}>3 Orang</option>
+                        <option value="4" {{ request('slot_filter') == '4' ? 'selected' : '' }}>4 Orang</option>
+                    </select>
+                </form>
+                <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline whitespace-nowrap">Lihat Semua Frame &rarr;</a>
+            </div>
         </div>
 
         @if ($availableFrames->isEmpty())
-            <div class="border border-dashed border-neutral-300 p-6 text-center text-xs text-neutral-500">
-                Belum ada bingkai publik yang diterbitkan. <a href="{{ route('frames.index') }}" class="underline font-medium text-black">Buka Katalog Frame</a>.
+            <div class="border border-dashed border-neutral-300 p-8 text-center text-xs text-neutral-500">
+                Belum ada bingkai publik yang sesuai filter. <a href="{{ route('frames.index') }}" class="underline font-medium text-black">Buka Katalog Frame</a>.
             </div>
         @else
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($availableFrames as $frameItem)
-                    <button
-                        type="button"
-                        onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
-                        class="border border-black p-3 text-left bg-neutral-50 hover:bg-[#cdffea]/40 cursor-pointer transition flex flex-col justify-between group"
-                    >
-                        <div>
-                            <div class="flex items-center justify-between gap-1 mb-1">
-                                <span class="text-[10px] font-mono text-neutral-500">{{ $frameItem->aspect_ratio }}</span>
+                    @php
+                        $layoutConfig = is_array($frameItem->layout_config) ? $frameItem->layout_config : [];
+                        $canvasWidth = max(100, (int) ($layoutConfig['canvas']['width'] ?? 800));
+                        $canvasHeight = max(100, (int) ($layoutConfig['canvas']['height'] ?? 1200));
+                        $isLandscapeCanvas = $canvasWidth > $canvasHeight;
+                        $slotTotal = max(1, (int) $frameItem->slot_count);
+                        $rawSlots = is_array($layoutConfig['slots'] ?? null) ? $layoutConfig['slots'] : [];
+                        $displaySlots = [];
+
+                        if (count($rawSlots) > 0) {
+                            foreach ($rawSlots as $idx => $slot) {
+                                $displaySlots[] = [
+                                    'order' => (int) ($slot['order'] ?? ($idx + 1)),
+                                    'label' => (string) ($slot['label'] ?? ('Kotak #' . ($idx + 1))),
+                                    'x' => (float) ($slot['x'] ?? 50),
+                                    'y' => (float) ($slot['y'] ?? 80),
+                                    'width' => (float) ($slot['width'] ?? ($canvasWidth * 0.8)),
+                                    'height' => (float) ($slot['height'] ?? ($canvasHeight * 0.35)),
+                                    'rotation' => (float) ($slot['rotation'] ?? 0),
+                                ];
+                            }
+                        } else {
+                            for ($i = 0; $i < $slotTotal; $i++) {
+                                $displaySlots[] = [
+                                    'order' => $i + 1,
+                                    'label' => 'Kotak #' . ($i + 1),
+                                    'x' => $canvasWidth * 0.08,
+                                    'y' => ($canvasHeight / $slotTotal) * $i + 24,
+                                    'width' => $canvasWidth * 0.84,
+                                    'height' => max(80, ($canvasHeight / $slotTotal) - 48),
+                                    'rotation' => 0,
+                                ];
+                            }
+                        }
+                    @endphp
+
+                    <div class="border border-black bg-white flex flex-col justify-between group hover:bg-neutral-50/40 transition-colors">
+                        <!-- Visual Canvas Preview Area -->
+                        <div
+                            onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
+                            class="relative bg-neutral-100 border-b border-black h-64 flex items-center justify-center p-4 overflow-hidden cursor-pointer"
+                        >
+                            <!-- Top-Left: Aspect Ratio -->
+                            <div class="absolute top-3 left-3 z-20">
+                                <span class="bg-white border border-black text-black font-mono text-[10px] font-bold px-2 py-0.5 uppercase">
+                                    {{ $frameItem->aspect_ratio }}
+                                </span>
+                            </div>
+
+                            <!-- Top-Right: Price -->
+                            <div class="absolute top-3 right-3 z-20">
                                 @if ($frameItem->isFree())
-                                    <span class="text-[9px] font-mono font-semibold text-teal-800 bg-[#cdffea] px-1.5 py-0.2 border border-black">GRATIS</span>
+                                    <span class="bg-[#cdffea] border border-black text-teal-900 font-mono text-[10px] font-bold px-2 py-0.5">
+                                        GRATIS
+                                    </span>
                                 @else
-                                    <span class="text-[9px] font-mono font-semibold text-amber-900 bg-amber-100 px-1.5 py-0.2 border border-amber-400">{{ $frameItem->price_points }} TOKEN</span>
+                                    <span class="bg-amber-100 border border-black text-amber-900 font-mono text-[10px] font-bold px-2 py-0.5">
+                                        {{ $frameItem->price_points }} TOKEN
+                                    </span>
                                 @endif
                             </div>
-                            <span class="text-xs font-medium block text-black line-clamp-1 group-hover:underline">{{ $frameItem->title }}</span>
+
+                            <!-- Proportional Frame Canvas + Slot Overlay -->
+                            <div
+                                class="relative border border-black shadow-sm bg-white overflow-hidden group-hover:scale-[1.03] transition-transform duration-300 {{ $isLandscapeCanvas ? 'w-[82%] h-auto max-h-[82%]' : 'h-[84%] w-auto max-w-[80%]' }}"
+                                style="aspect-ratio: {{ $canvasWidth }} / {{ $canvasHeight }};"
+                            >
+                                <img
+                                    src="{{ $frameItem->overlay_url }}"
+                                    alt="{{ $frameItem->title }}"
+                                    class="w-full h-full object-fill block pointer-events-none"
+                                    onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
+                                />
+
+                                <div class="absolute inset-0 pointer-events-none z-10">
+                                    @foreach ($displaySlots as $slotBox)
+                                        @php
+                                            $leftPct = round(($slotBox['x'] / $canvasWidth) * 100, 2);
+                                            $topPct = round(($slotBox['y'] / $canvasHeight) * 100, 2);
+                                            $widthPct = round(($slotBox['width'] / $canvasWidth) * 100, 2);
+                                            $heightPct = round(($slotBox['height'] / $canvasHeight) * 100, 2);
+                                        @endphp
+                                        <div
+                                            class="absolute border-2 border-dashed border-emerald-600 bg-emerald-500/20 flex items-center justify-center p-0.5 text-center overflow-hidden"
+                                            style="left: {{ $leftPct }}%; top: {{ $topPct }}%; width: {{ $widthPct }}%; height: {{ $heightPct }}%; transform: rotate({{ $slotBox['rotation'] }}deg); transform-origin: center center;"
+                                        >
+                                            <span class="px-1 py-0.5 bg-black/90 text-[#3cd9b3] font-mono font-bold text-[8px] leading-none border border-black">
+                                                #{{ $slotBox['order'] }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <!-- Bottom-Right: Slot Count -->
+                            <div class="absolute bottom-3 right-3 z-20">
+                                <span class="bg-black text-white text-[10px] font-mono font-bold px-2 py-1 flex items-center gap-1 shadow-[2px_2px_0px_#ffffff]">
+                                    <span>{{ $slotTotal }} KOTAK FOTO</span>
+                                </span>
+                            </div>
                         </div>
-                        <span class="text-[10px] text-neutral-500 font-mono mt-2 block">{{ $frameItem->slot_count }} Slot Foto &rarr;</span>
-                    </button>
+
+                        <!-- Info Deskripsi & Tombol Pilih -->
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <h3 class="font-sans font-medium text-base text-black tracking-tight line-clamp-1" title="{{ $frameItem->title }}">
+                                    {{ $frameItem->title }}
+                                </h3>
+                                <p class="text-xs text-neutral-500 font-light line-clamp-2 mt-1 leading-relaxed">
+                                    {{ $frameItem->description ?: 'Template desain bingkai photobooth siap pakai dengan tata letak slot foto presisi.' }}
+                                </p>
+                                <div class="text-[11px] font-mono text-neutral-500 mt-2">
+                                    Kreator: <span class="text-black font-medium">{{ $frameItem->creator?->name ?? 'Studio Creator' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-t border-neutral-200 flex flex-col gap-2.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    @foreach ($displaySlots as $slotBox)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-semibold border border-black bg-[#cdffea]/60 text-black" title="{{ $slotBox['label'] }}">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                            <span>Kotak #{{ $slotBox['order'] }}</span>
+                                        </span>
+                                    @endforeach
+                                </div>
+
+                                <x-button
+                                    type="button"
+                                    size="sm"
+                                    class="w-full justify-center"
+                                    onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
+                                >
+                                    Pilih &amp; Mulai Sesi &rarr;
+                                </x-button>
+                            </div>
+                        </div>
+                    </div>
                 @endforeach
             </div>
         @endif
     </div>
-
-  56
 
     <!-- Modal Buat Sesi Baru (Terhubung ke Database: POST /user/sessions) -->
     <div id="modal-create-session" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">

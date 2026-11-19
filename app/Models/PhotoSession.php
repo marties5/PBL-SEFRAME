@@ -79,6 +79,55 @@ class PhotoSession extends Model
                 $session->waiting_expires_at = now()->addMinutes((int) config('photobooth.waiting_minutes', 5));
             }
         });
+
+        static::saved(function (PhotoSession $session) {
+            $session->flushLiveCache();
+        });
+
+        static::deleted(function (PhotoSession $session) {
+            $session->flushLiveCache();
+        });
+    }
+
+    public static function liveCacheKey(string $uuid): string
+    {
+        return "live_session_snap:{$uuid}";
+    }
+
+    public function flushLiveCache(): void
+    {
+        if (! empty($this->uuid)) {
+            Cache::forget(self::liveCacheKey($this->uuid));
+        }
+    }
+
+    /**
+     * Ambil snapshot sesi (dengan relasi frame & photos bila sudah lunas) dari cache lokal
+     * agar polling state/signals tidak menembak database jarak jauh setiap detik.
+     */
+    public static function cachedForLive(string $uuid): ?self
+    {
+        $cached = Cache::get(self::liveCacheKey($uuid));
+        if ($cached instanceof self) {
+            return $cached;
+        }
+
+        $session = static::where('uuid', $uuid)
+            ->with(['frame'])
+            ->withCount('photos')
+            ->first();
+
+        if (! $session) {
+            return null;
+        }
+
+        if ($session->is_paid) {
+            $session->load('photos');
+        }
+
+        Cache::put(self::liveCacheKey($uuid), $session, now()->addSeconds(30));
+
+        return $session;
     }
 
     /**
@@ -255,7 +304,19 @@ class PhotoSession extends Model
         $uuid = $this->uuid;
 
         $this->photos()->get()->each->delete();
-        Storage::disk('public')->deleteDirectory("sessions/{$uuid}");
+
+        $disk = (string) config('filesystems.sessions_disk', 'public');
+        try {
+            Storage::disk($disk)->deleteDirectory("sessions/{$uuid}");
+        } catch (\Throwable) {
+        }
+
+        if ($disk !== 'public') {
+            try {
+                Storage::disk('public')->deleteDirectory("sessions/{$uuid}");
+            } catch (\Throwable) {
+            }
+        }
         SessionSignal::where('photo_session_id', $this->id)->delete();
 
         foreach (['rtc_peers', 'rtc_live_frames', 'rtc_kicked'] as $prefix) {
@@ -263,6 +324,19 @@ class PhotoSession extends Model
         }
 
         $this->delete();
+    }
+
+    /**
+     * Versi ringan untuk request web: pembersihan hanya dijalankan paling sering sekali per interval
+     * agar setiap pindah halaman tidak menambah query ke database.
+     */
+    public static function purgeExpiredThrottled(int $seconds = 60): int
+    {
+        if (! Cache::add('photo_sessions:purge_throttle', true, $seconds)) {
+            return 0;
+        }
+
+        return static::purgeExpired();
     }
 
     /**

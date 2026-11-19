@@ -292,7 +292,7 @@
                                     src="{{ $frame->overlay_url }}" 
                                     alt="{{ $frame->title }}" 
                                     class="w-full h-full object-fill block pointer-events-none"
-                                    onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                                    onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                                 />
 
                                 <!-- Layer 2: Visual Kotak Foto / Lokasi Foto User pada Frame -->

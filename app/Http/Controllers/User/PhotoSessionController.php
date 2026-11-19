@@ -28,7 +28,7 @@ class PhotoSessionController extends Controller
      */
     public function index(Request $request): View
     {
-        PhotoSession::purgeExpired();
+        PhotoSession::purgeExpiredThrottled();
 
         $openSessions = PhotoSession::query()
             ->whereIn('status', ['waiting', 'ready'])
@@ -183,6 +183,7 @@ class PhotoSessionController extends Controller
 
         $walletBalance = 0;
         if ($request->user()) {
+            Cache::put("user_display_name:{$request->user()->id}", $request->user()->name, now()->addHours(2));
             $wallet = Wallet::firstOrCreate(['user_id' => $request->user()->id], ['token_balance' => 0]);
             $walletBalance = (int) $wallet->token_balance;
         }
@@ -200,7 +201,8 @@ class PhotoSessionController extends Controller
      */
     public function state(Request $request, string $uuid): JsonResponse
     {
-        $session = PhotoSession::where('uuid', $uuid)->with(['photos', 'frame', 'host'])->firstOrFail();
+        $session = PhotoSession::cachedForLive($uuid);
+        abort_unless($session !== null, 404);
 
         if ($session->isExpired()) {
             $reason = $session->expiryReason();
@@ -274,14 +276,14 @@ class PhotoSessionController extends Controller
             'live_frames' => collect(Cache::get("rtc_live_frames:{$session->uuid}", []))
                 ->filter(fn (array $f) => ($f['seen'] ?? 0) >= now()->timestamp - 15)
                 ->all(),
-            'db_photos_count' => $session->photos->count(),
+            'db_photos_count' => (int) ($session->photos_count ?? $session->photos->count()),
             'photos' => $session->is_paid
                 ? $session->photos->map(fn (SessionPhoto $p) => [
                     'id' => $p->id,
                     'slot_number' => $p->slot_number,
                     'take_number' => $p->take_number,
                     'is_composite' => str_contains($p->file_path, 'hd_strip'),
-                    'url' => asset('storage/'.$p->file_path),
+                    'url' => $p->url,
                 ])->values()
                 : [],
         ]);
@@ -685,8 +687,6 @@ class PhotoSessionController extends Controller
      */
     public function syncPreview(Request $request, string $uuid): JsonResponse
     {
-        $session = PhotoSession::where('uuid', $uuid)->firstOrFail();
-
         $validated = $request->validate([
             'slot_number' => ['nullable', 'integer', 'min:1', 'max:12'],
             'take_number' => ['nullable', 'integer', 'min:1', 'max:200'],
@@ -699,6 +699,39 @@ class PhotoSessionController extends Controller
             'voice_active' => ['nullable', 'boolean'],
             'rtc_signal' => ['nullable', 'array'],
         ]);
+
+        $needsDbUpdate = (! empty($validated['slot_number']) && ! empty($validated['preview_data']))
+            || array_key_exists('voice_active', $validated)
+            || ! empty($validated['rtc_signal']);
+
+        // Jalur cepat untuk live_frame webcam: hanya pakai cache lokal (0 query database)
+        if (! $needsDbUpdate && ! empty($validated['live_frame']) && ! empty($validated['peer_id'])) {
+            $now = now()->timestamp;
+            $liveFramesKey = "rtc_live_frames:{$uuid}";
+            $liveFrames = collect(Cache::get($liveFramesKey, []))
+                ->filter(fn (array $f) => ($f['seen'] ?? 0) >= $now - 15)
+                ->all();
+
+            $peerId = $validated['peer_id'];
+            $liveSlot = (int) ($validated['live_slot'] ?? $validated['slot_number'] ?? ($liveFrames[$peerId]['slot_number'] ?? 1));
+            $liveFrames[$peerId] = [
+                'peer_id' => $peerId,
+                'name' => $validated['peer_name'] ?? 'Peserta',
+                'role' => $validated['peer_role'] ?? 'partner',
+                'slot_number' => $liveSlot,
+                'frame' => $validated['live_frame'],
+                'seen' => $now,
+            ];
+            Cache::put($liveFramesKey, $liveFrames, now()->addMinutes(5));
+
+            return response()->json([
+                'success' => true,
+                'stored_in_db_photos' => false,
+                'live_frames' => $liveFrames,
+            ]);
+        }
+
+        $session = PhotoSession::where('uuid', $uuid)->firstOrFail();
 
         $now = now()->timestamp;
         $liveFramesKey = "rtc_live_frames:{$session->uuid}";
@@ -1027,10 +1060,11 @@ class PhotoSessionController extends Controller
         $slotNumber = (int) $request->input('slot_number', 1);
         $takeNumber = (int) $request->input('take_number', max(1, $session->current_take + 1));
         $isComposite = $request->boolean('is_composite');
+        $sessionsDisk = (string) config('filesystems.sessions_disk', 'public');
         $filePath = null;
 
         if ($request->hasFile('photo')) {
-            $filePath = $request->file('photo')->store("sessions/{$session->uuid}", 'public');
+            $filePath = $request->file('photo')->store("sessions/{$session->uuid}", $sessionsDisk);
         } elseif ($request->filled('image_data')) {
             $dataUrl = $request->input('image_data');
             if (preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $type)) {
@@ -1041,7 +1075,7 @@ class PhotoSessionController extends Controller
                 if ($data !== false) {
                     $prefix = $isComposite ? "hd_strip_take{$takeNumber}" : "hd_slot{$slotNumber}_take{$takeNumber}";
                     $fileName = "sessions/{$session->uuid}/{$prefix}_".Str::random(8).".{$type}";
-                    Storage::disk('public')->put($fileName, $data);
+                    Storage::disk($sessionsDisk)->put($fileName, $data);
                     $filePath = $fileName;
                 }
             }
@@ -1067,8 +1101,9 @@ class PhotoSessionController extends Controller
         } else {
             $session->increment('current_take');
         }
+        $session->flushLiveCache();
 
-        $url = asset('storage/'.$filePath);
+        $url = $sessionPhoto->url;
 
         if ($isComposite) {
             $roomState = $session->room_state ?? [];

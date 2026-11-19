@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Frame extends Model
@@ -73,17 +74,48 @@ class Frame extends Model
     }
 
     /**
-     * URL publik untuk file overlay PNG frame.
+     * URL publik untuk file overlay PNG frame (mendukung S3 bucket maupun storage lokal, dengan fallback).
      */
     protected function overlayUrl(): Attribute
     {
         return Attribute::make(
             get: function () {
+                if (empty($this->overlay_path)) {
+                    return asset('images/default-photo.jpg');
+                }
+
                 if (Str::startsWith($this->overlay_path, ['http://', 'https://'])) {
                     return $this->overlay_path;
                 }
 
-                return asset('storage/'.ltrim($this->overlay_path, '/'));
+                $path = ltrim((string) $this->overlay_path, '/');
+                $disk = (string) config('filesystems.frames_disk', 'public');
+
+                if ($disk !== 'public') {
+                    $hasCredentials = (bool) (config('filesystems.disks.'.$disk.'.key') && config('filesystems.disks.'.$disk.'.secret'));
+
+                    if (! $hasCredentials) {
+                        try {
+                            if (Storage::disk('public')->exists($path)) {
+                                return asset('storage/'.$path);
+                            }
+                        } catch (\Throwable) {
+                        }
+
+                        return asset('images/default-photo.jpg');
+                    }
+
+                    return Storage::disk($disk)->url($path);
+                }
+
+                try {
+                    if (Storage::disk('public')->exists($path)) {
+                        return asset('storage/'.$path);
+                    }
+                } catch (\Throwable) {
+                }
+
+                return asset('images/default-photo.jpg');
             }
         );
     }

@@ -81,18 +81,38 @@ class FrameService
         $frame->delete();
     }
 
+    private function framesDisk(): string
+    {
+        return (string) config('filesystems.frames_disk', 'public');
+    }
+
     private function storeOverlay(UploadedFile $file): string
     {
         $name = Str::uuid().'.'.$file->getClientOriginalExtension();
-        $file->storeAs('frames', $name, 'public');
+        $file->storeAs('frames', $name, $this->framesDisk());
 
         return 'frames/'.$name;
     }
 
     private function deleteOverlay(Frame $frame): void
     {
-        if ($frame->overlay_path && Storage::disk('public')->exists($frame->overlay_path)) {
-            Storage::disk('public')->delete($frame->overlay_path);
+        if (! $frame->overlay_path) {
+            return;
+        }
+
+        $disk = $this->framesDisk();
+        try {
+            if (Storage::disk($disk)->exists($frame->overlay_path)) {
+                Storage::disk($disk)->delete($frame->overlay_path);
+            }
+        } catch (\Throwable) {
+        }
+
+        try {
+            if ($disk !== 'public' && Storage::disk('public')->exists($frame->overlay_path)) {
+                Storage::disk('public')->delete($frame->overlay_path);
+            }
+        } catch (\Throwable) {
         }
     }
 

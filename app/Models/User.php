@@ -18,7 +18,7 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $with = ['role.permissions']; // Eager load role & permissions untuk hindari query N+1
+    protected $with = ['role']; // Permission dimuat via cache per-role (lihat Role::permissionSlugs) agar tidak 2 query tambahan tiap request
 
     protected function casts(): array
     {
@@ -99,7 +99,7 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->role->permissions->contains('slug', $permission);
+        return in_array($permission, $this->role->permissionSlugs(), true);
     }
 
     /**
