@@ -25,18 +25,8 @@ class FrameCatalogController extends Controller
 
         $creators = $frameFilters->creatorOptions(Frame::query()->active());
         $hasActiveFilters = $frameFilters->hasActiveFilters($filters);
-
-        if ($request->filled('search')) {
-            $search = $request->query('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        $frames = $query->latest()->paginate(9)->withQueryString();
         $walletBalance = (int) ($request->user()?->walletOrCreate()->token_balance ?? 0);
 
-        return view('frames.index', compact('frames', 'walletBalance'));
+        return view('frames.index', compact('frames', 'creators', 'filters', 'hasActiveFilters', 'walletBalance'));
     }
 }
