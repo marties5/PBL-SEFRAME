@@ -4,10 +4,12 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Frame;
+use App\Models\LedgerEntry;
 use App\Models\PhotoSession;
 use App\Models\SessionPhoto;
 use App\Models\TokenLot;
 use App\Models\Wallet;
+use App\Services\Payment\CreatorPayoutService;
 use App\Services\Payment\TopupCreditService;
 use App\Services\Session\RoomRoster;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +30,7 @@ class PhotoSessionController extends Controller
      */
     public function index(Request $request): View
     {
-        PhotoSession::purgeExpired();
+        PhotoSession::purgeExpiredThrottled();
 
         $openSessions = PhotoSession::query()
             ->whereIn('status', ['waiting', 'ready'])
@@ -183,6 +185,7 @@ class PhotoSessionController extends Controller
 
         $walletBalance = 0;
         if ($request->user()) {
+            Cache::put("user_display_name:{$request->user()->id}", $request->user()->name, now()->addHours(2));
             $wallet = Wallet::firstOrCreate(['user_id' => $request->user()->id], ['token_balance' => 0]);
             $walletBalance = (int) $wallet->token_balance;
         }
@@ -200,7 +203,8 @@ class PhotoSessionController extends Controller
      */
     public function state(Request $request, string $uuid): JsonResponse
     {
-        $session = PhotoSession::where('uuid', $uuid)->with(['photos', 'frame', 'host'])->firstOrFail();
+        $session = PhotoSession::cachedForLive($uuid);
+        abort_unless($session !== null, 404);
 
         if ($session->isExpired()) {
             $reason = $session->expiryReason();
@@ -274,14 +278,14 @@ class PhotoSessionController extends Controller
             'live_frames' => collect(Cache::get("rtc_live_frames:{$session->uuid}", []))
                 ->filter(fn (array $f) => ($f['seen'] ?? 0) >= now()->timestamp - 15)
                 ->all(),
-            'db_photos_count' => $session->photos->count(),
+            'db_photos_count' => (int) ($session->photos_count ?? $session->photos->count()),
             'photos' => $session->is_paid
                 ? $session->photos->map(fn (SessionPhoto $p) => [
                     'id' => $p->id,
                     'slot_number' => $p->slot_number,
                     'take_number' => $p->take_number,
                     'is_composite' => str_contains($p->file_path, 'hd_strip'),
-                    'url' => asset('storage/'.$p->file_path),
+                    'url' => $p->url,
                 ])->values()
                 : [],
         ]);
@@ -685,8 +689,6 @@ class PhotoSessionController extends Controller
      */
     public function syncPreview(Request $request, string $uuid): JsonResponse
     {
-        $session = PhotoSession::where('uuid', $uuid)->firstOrFail();
-
         $validated = $request->validate([
             'slot_number' => ['nullable', 'integer', 'min:1', 'max:12'],
             'take_number' => ['nullable', 'integer', 'min:1', 'max:200'],
@@ -699,6 +701,39 @@ class PhotoSessionController extends Controller
             'voice_active' => ['nullable', 'boolean'],
             'rtc_signal' => ['nullable', 'array'],
         ]);
+
+        $needsDbUpdate = (! empty($validated['slot_number']) && ! empty($validated['preview_data']))
+            || array_key_exists('voice_active', $validated)
+            || ! empty($validated['rtc_signal']);
+
+        // Jalur cepat untuk live_frame webcam: hanya pakai cache lokal (0 query database)
+        if (! $needsDbUpdate && ! empty($validated['live_frame']) && ! empty($validated['peer_id'])) {
+            $now = now()->timestamp;
+            $liveFramesKey = "rtc_live_frames:{$uuid}";
+            $liveFrames = collect(Cache::get($liveFramesKey, []))
+                ->filter(fn (array $f) => ($f['seen'] ?? 0) >= $now - 15)
+                ->all();
+
+            $peerId = $validated['peer_id'];
+            $liveSlot = (int) ($validated['live_slot'] ?? $validated['slot_number'] ?? ($liveFrames[$peerId]['slot_number'] ?? 1));
+            $liveFrames[$peerId] = [
+                'peer_id' => $peerId,
+                'name' => $validated['peer_name'] ?? 'Peserta',
+                'role' => $validated['peer_role'] ?? 'partner',
+                'slot_number' => $liveSlot,
+                'frame' => $validated['live_frame'],
+                'seen' => $now,
+            ];
+            Cache::put($liveFramesKey, $liveFrames, now()->addMinutes(5));
+
+            return response()->json([
+                'success' => true,
+                'stored_in_db_photos' => false,
+                'live_frames' => $liveFrames,
+            ]);
+        }
+
+        $session = PhotoSession::where('uuid', $uuid)->firstOrFail();
 
         $now = now()->timestamp;
         $liveFramesKey = "rtc_live_frames:{$session->uuid}";
@@ -908,9 +943,9 @@ class PhotoSessionController extends Controller
     /**
      * Step 6: Lakukan pembayaran dengan token yang dimiliki untuk membuka download & penyimpanan hasil HD bagi semua user di room.
      */
-    public function payWithTokens(Request $request, string $uuid, TopupCreditService $crediting): JsonResponse
+    public function payWithTokens(Request $request, string $uuid, TopupCreditService $crediting, CreatorPayoutService $payouts): JsonResponse
     {
-        $session = PhotoSession::where('uuid', $uuid)->with('host')->firstOrFail();
+        $session = PhotoSession::where('uuid', $uuid)->with(['host', 'frame.creator'])->firstOrFail();
 
         if (! $session->is_paid && ($session->status === 'cancelled' || $session->isExpired())) {
             $reason = $session->status === 'cancelled' ? 'cancelled' : $session->expiryReason();
@@ -933,9 +968,9 @@ class PhotoSessionController extends Controller
             ], 401);
         }
 
-        // Opsi klaim token demo untuk pengujian cepat jika diminta
+        // Opsi klaim token demo untuk pengujian cepat jika diminta (tetap seimbang di ledger)
         if ($request->boolean('claim_demo_tokens')) {
-            DB::transaction(function () use ($payer) {
+            DB::transaction(function () use ($payer, $session) {
                 $wallet = Wallet::firstOrCreate(['user_id' => $payer->id], ['token_balance' => 0]);
                 $wallet->increment('token_balance', 5);
                 TokenLot::create([
@@ -944,6 +979,29 @@ class PhotoSessionController extends Controller
                     'token_source' => 'BONUS',
                     'initial_tokens' => 5,
                     'remaining_tokens' => 5,
+                ]);
+                LedgerEntry::create([
+                    'topup_id' => null,
+                    'wallet_id' => null,
+                    'journal' => 'DEMO',
+                    'account' => 'PROMO_EXPENSE',
+                    'direction' => 'DEBIT',
+                    'unit' => 'TOKEN',
+                    'amount' => 5,
+                    'ref_type' => 'PHOTO_SESSION',
+                    'ref_id' => $session->id,
+                ]);
+                LedgerEntry::create([
+                    'topup_id' => null,
+                    'wallet_id' => $wallet->id,
+                    'journal' => 'DEMO',
+                    'account' => 'USER_WALLET',
+                    'direction' => 'CREDIT',
+                    'unit' => 'TOKEN',
+                    'amount' => 5,
+                    'token_source' => 'BONUS',
+                    'ref_type' => 'PHOTO_SESSION',
+                    'ref_id' => $session->id,
                 ]);
             });
         }
@@ -988,6 +1046,9 @@ class PhotoSessionController extends Controller
             'room_state' => $roomState,
         ]);
 
+        // Kreditkan royalti otomatis ke dompet Creator pemilik frame (jika frame milik akun Creator)
+        $payouts->creditCreatorRoyalty($session);
+
         $wallet = Wallet::where('user_id', $payer->id)->first();
 
         return response()->json([
@@ -1027,10 +1088,11 @@ class PhotoSessionController extends Controller
         $slotNumber = (int) $request->input('slot_number', 1);
         $takeNumber = (int) $request->input('take_number', max(1, $session->current_take + 1));
         $isComposite = $request->boolean('is_composite');
+        $sessionsDisk = (string) config('filesystems.sessions_disk', 'public');
         $filePath = null;
 
         if ($request->hasFile('photo')) {
-            $filePath = $request->file('photo')->store("sessions/{$session->uuid}", 'public');
+            $filePath = $request->file('photo')->store("sessions/{$session->uuid}", $sessionsDisk);
         } elseif ($request->filled('image_data')) {
             $dataUrl = $request->input('image_data');
             if (preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $type)) {
@@ -1041,7 +1103,7 @@ class PhotoSessionController extends Controller
                 if ($data !== false) {
                     $prefix = $isComposite ? "hd_strip_take{$takeNumber}" : "hd_slot{$slotNumber}_take{$takeNumber}";
                     $fileName = "sessions/{$session->uuid}/{$prefix}_".Str::random(8).".{$type}";
-                    Storage::disk('public')->put($fileName, $data);
+                    Storage::disk($sessionsDisk)->put($fileName, $data);
                     $filePath = $fileName;
                 }
             }
@@ -1067,8 +1129,9 @@ class PhotoSessionController extends Controller
         } else {
             $session->increment('current_take');
         }
+        $session->flushLiveCache();
 
-        $url = asset('storage/'.$filePath);
+        $url = $sessionPhoto->url;
 
         if ($isComposite) {
             $roomState = $session->room_state ?? [];

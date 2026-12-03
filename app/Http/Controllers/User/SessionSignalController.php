@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\PhotoSession;
 use App\Models\SessionSignal;
+use App\Models\User;
 use App\Services\Session\RoomRoster;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,9 @@ class SessionSignalController extends Controller
             'after' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $session = PhotoSession::where('uuid', $uuid)->with('frame')->firstOrFail();
+        $session = PhotoSession::cachedForLive($uuid);
+        abort_unless($session !== null, 404);
+
         $peerId = $validated['peer'];
         $prevPeerId = $validated['prev_peer'] ?? null;
         $slot = isset($validated['slot']) ? (int) $validated['slot'] : null;
@@ -47,7 +50,19 @@ class SessionSignalController extends Controller
             ], 410);
         }
 
-        if ($this->roster->isKicked($session, $peerId, $prevPeerId, $request->user()?->id)) {
+        // Ambil user_id & nama dari sesi/cache tanpa query users/roles di setiap poll
+        $guard = auth()->guard('web');
+        $rawUserId = $guard->hasUser()
+            ? $guard->id()
+            : ($request->hasSession() ? $request->session()->get($guard->getName()) : null);
+        $userId = is_numeric($rawUserId) ? (int) $rawUserId : null;
+        $userName = $guard->hasUser()
+            ? ($guard->user()?->name ?? 'Tamu')
+            : ($userId !== null
+                ? Cache::remember("user_display_name:{$userId}", now()->addHours(2), fn () => (string) (User::whereKey($userId)->value('name') ?? 'Peserta'))
+                : 'Tamu');
+
+        if ($this->roster->isKicked($session, $peerId, $prevPeerId, $userId)) {
             return response()->json([
                 'success' => false,
                 'kicked' => true,
@@ -55,7 +70,7 @@ class SessionSignalController extends Controller
             ], 403);
         }
 
-        $peers = $this->registerPeer($session, $peerId, $request->user()?->name ?? 'Tamu', $capacity, $prevPeerId, $slot, $request->user()?->id);
+        $peers = $this->registerPeer($session, $peerId, $userName, $capacity, $prevPeerId, $slot, $userId);
 
         if ($peers === null) {
             return response()->json([
@@ -66,12 +81,23 @@ class SessionSignalController extends Controller
             ], 409);
         }
 
-        $signals = SessionSignal::where('photo_session_id', $session->id)
-            ->where('to_peer', $peerId)
-            ->where('id', '>', (int) ($validated['after'] ?? 0))
-            ->orderBy('id')
-            ->limit(100)
-            ->get(['id', 'from_peer', 'type', 'payload']);
+        $afterId = (int) ($validated['after'] ?? 0);
+        $sigMaxKey = "rtc_signal_max:{$session->id}:{$peerId}";
+        $cachedMaxId = Cache::get($sigMaxKey);
+
+        if ($cachedMaxId !== null && (int) $cachedMaxId <= $afterId) {
+            $signals = collect();
+        } else {
+            $signals = SessionSignal::where('photo_session_id', $session->id)
+                ->where('to_peer', $peerId)
+                ->where('id', '>', $afterId)
+                ->orderBy('id')
+                ->limit(100)
+                ->get(['id', 'from_peer', 'type', 'payload']);
+
+            $maxFound = (int) ($signals->last()?->id ?? $afterId);
+            Cache::put($sigMaxKey, max((int) ($cachedMaxId ?? 0), $maxFound), now()->addMinutes(10));
+        }
 
         $liveFrames = Cache::get("rtc_live_frames:{$session->uuid}", []);
 
@@ -104,7 +130,8 @@ class SessionSignalController extends Controller
             'payload' => ['required', 'array'],
         ]);
 
-        $session = PhotoSession::where('uuid', $uuid)->firstOrFail();
+        $session = PhotoSession::cachedForLive($uuid);
+        abort_unless($session !== null, 404);
 
         SessionSignal::where('photo_session_id', $session->id)
             ->where('created_at', '<', now()->subMinutes(5))

@@ -6,6 +6,7 @@ use App\Enums\RoleSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class Role extends Model
 {
@@ -14,6 +15,25 @@ class Role extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * Daftar slug permission milik role ini, di-cache agar tidak query ke database tiap request.
+     *
+     * @return array<int, string>
+     */
+    public function permissionSlugs(): array
+    {
+        return Cache::remember(
+            "role_permission_slugs:{$this->getKey()}",
+            now()->addMinutes(10),
+            fn () => $this->permissions()->pluck('slug')->all()
+        );
+    }
+
+    public function flushPermissionCache(): void
+    {
+        Cache::forget("role_permission_slugs:{$this->getKey()}");
     }
 
     /**
@@ -49,6 +69,7 @@ class Role extends Model
         }
 
         $this->unsetRelation('permissions');
+        $this->flushPermissionCache();
 
         return $this;
     }
@@ -69,6 +90,7 @@ class Role extends Model
         }
 
         $this->unsetRelation('permissions');
+        $this->flushPermissionCache();
 
         return $this;
     }
@@ -95,6 +117,7 @@ class Role extends Model
 
         $this->permissions()->sync($ids);
         $this->unsetRelation('permissions');
+        $this->flushPermissionCache();
 
         return $this;
     }

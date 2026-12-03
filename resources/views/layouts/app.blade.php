@@ -82,9 +82,10 @@
         <div class="bg-white dark:bg-[#121214] border-t border-neutral-200 dark:border-[#2e2e33] transition-colors duration-150">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto text-xs py-2">
                 @php
-                    $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
+                    $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('creator.payouts.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
                     $isFramesIndex = request()->routeIs('creator.frames.index');
                     $isFramesCreate = request()->routeIs('creator.frames.create', 'creator.frames.select-ratio');
+                    $isCreatorPayouts = request()->routeIs('creator.payouts.*');
                     $isPublicCatalog = request()->routeIs('frames.index');
                 @endphp
 
@@ -173,6 +174,15 @@
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
                         <span>Rancang Frame</span>
+                    </a>
+
+                    <a href="{{ route('creator.payouts.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isCreatorPayouts ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                            <circle cx="12" cy="12" r="2"></circle>
+                            <path d="M6 12h.01M18 12h.01"></path>
+                        </svg>
+                        <span>Penukaran Token</span>
                     </a>
                 @endif
 

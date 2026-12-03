@@ -271,7 +271,7 @@
                                         src="{{ $dbFrame->overlay_url }}"
                                         alt="{{ $dbFrame->title }}"
                                         class="max-h-36 w-auto object-contain border border-black bg-white"
-                                        onerror="this.src='{{ asset('images/samples/couple-strip.jpg') }}'"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                                     />
                                     <span class="absolute top-2 left-2 bg-white border border-black px-2 py-0.5 font-mono text-[10px]">
                                         {{ $dbFrame->slot_count }} SLOT &bull; {{ $dbFrame->aspect_ratio }}
@@ -685,98 +685,6 @@
         <div class="flex flex-col items-center gap-1">
             <span class="font-medium text-base text-black">Budi &amp; Rizky</span>
             <span class="text-xs text-neutral-500 font-mono">LDR Malang &ndash; Bandung &bull; 2 Tahun Bersama</span>
-        </div>
-    </div>
-</section>
-
-
-<section id="harga" class="py-16 md:py-24 bg-neutral-50 border-b border-black">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="max-w-2xl mx-auto text-center mb-14">
-            <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">PILIHAN PAKET</span>
-            <h2 class="font-sans font-medium text-3xl sm:text-4xl tracking-tight text-black mt-2 mb-3">
-                Mulai gratis, upgrade kapan saja
-            </h2>
-            <p class="font-sans font-light text-neutral-600 text-base sm:text-lg">
-                Tidak ada biaya tersembunyi. Kamu bisa mencoba sesi lengkap tanpa mengeluarkan sepeser pun.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <div class="bg-white border border-black p-8 md:p-10 flex flex-col justify-between">
-                <div>
-                    <div class="flex justify-between items-center mb-6">
-                        <span class="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">GRATIS</span>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-neutral-100 border border-neutral-300">Untuk Mencoba</span>
-                    </div>
-                    <div class="mb-6">
-                        <div class="text-4xl font-light text-black font-sans">Rp 0</div>
-                        <span class="text-xs text-neutral-500 font-light">Selamanya gratis dicoba</span>
-                    </div>
-                    <ul class="space-y-3.5 text-sm font-light text-neutral-700 mb-8">
-                        <li class="flex items-center gap-3">
-                            <span class="text-black font-bold">&#10003;</span>
-                            <span>1 sesi foto per hari</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-black font-bold">&#10003;</span>
-                            <span>Maksimal 6 kali take per sesi</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-black font-bold">&#10003;</span>
-                            <span>3 pilihan frame dasar</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-black font-bold">&#10003;</span>
-                            <span>Unduh resolusi standar (web quality)</span>
-                        </li>
-                    </ul>
-                </div>
-                <x-button variant="secondary" class="w-full" type="button" onclick="openStudioModal('classic')">
-                    Mulai Sesi Gratis
-                </x-button>
-            </div>
-
-            <div class="bg-white border border-black p-8 md:p-10 flex flex-col justify-between relative">
-                <div class="absolute -top-3 right-6 bg-black text-mint-teal text-[10px] font-mono px-3 py-1 font-semibold uppercase tracking-wider">
-                    PALING POPULER
-                </div>
-                <div>
-                    <div class="flex justify-between items-center mb-6">
-                        <span class="text-xs font-mono font-bold uppercase tracking-wider text-black">SATU MOMEN</span>
-                        <x-badge variant="mint" class="text-[11px]">Best Value</x-badge>
-                    </div>
-                    <div class="mb-6">
-                        <div class="text-4xl font-medium text-black font-sans">Rp 15.000</div>
-                        <span class="text-xs text-neutral-500 font-light">Per sesi (lebih murah dari secangkir kopi)</span>
-                    </div>
-                    <ul class="space-y-3.5 text-sm font-light text-neutral-800 mb-8">
-                        <li class="flex items-center gap-3">
-                            <span class="text-teal-600 font-bold">&#10003;</span>
-                            <span>10 kali take penuh per sesi</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-teal-600 font-bold">&#10003;</span>
-                            <span>Akses ke SEMUA frame (termasuk film analog &amp; duo)</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-teal-600 font-bold">&#10003;</span>
-                            <span>Unduh resolusi tinggi (siap cetak fisik)</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-teal-600 font-bold">&#10003;</span>
-                            <span>Tanpa watermark SEFRAME</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="text-teal-600 font-bold">&#10003;</span>
-                            <span>Custom tanggal, nama kota, dan stiker khusus</span>
-                        </li>
-                    </ul>
-                </div>
-                <x-button class="w-full text-center" href="{{ route('register') }}">
-                    Beli untuk Satu Sesi &rarr;
-                </x-button>
-            </div>
         </div>
     </div>
 </section>

@@ -27,10 +27,10 @@
         <x-stat-card 
             title="ROYALTI TOKEN"
             :value="number_format($totalRoyaltyTokens, 0, ',', '.') . ' Token'"
-            :subtext="$paidSessionsCount . ' sesi terbayar / terunduh pengguna'"
-            :badge="$totalRoyaltyTokens > 0 ? 'EARNED' : 'SIAP'"
-            :badgeType="$totalRoyaltyTokens > 0 ? 'mint' : 'mono'"
-            footer="CLOSED-LOOP TOKEN LEDGER"
+            :subtext="'Siap ditukar: ' . number_format($balance['available_tokens'] ?? 0, 0, ',', '.') . ' token (' . $paidSessionsCount . ' sesi berbayar)'"
+            :badge="($balance['available_tokens'] ?? 0) > 0 ? 'SIAP CAIR' : 'EARNED'"
+            :badgeType="($balance['available_tokens'] ?? 0) > 0 ? 'mint' : 'mono'"
+            footer="PENUKARAN TOKEN KE REKENING"
         />
 
         <x-stat-card 
@@ -41,6 +41,25 @@
             :badgeType="$totalPhotosGenerated > 0 ? 'mint' : 'mono'"
             footer="RENDERING: 300 DPI LOSSLESS"
         />
+    </div>
+
+    <!-- Banner Cepat Penukaran Token Royalti -->
+    <div class="border border-black bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+            <div class="flex items-center gap-2 mb-2">
+                <x-badge variant="mint">CREATOR PAYOUT</x-badge>
+                <span class="font-mono text-[11px] text-neutral-500 uppercase">SALDO DOMPET AKTIF: {{ number_format($balance['wallet_balance'] ?? 0, 0, ',', '.') }} TOKEN</span>
+            </div>
+            <h2 class="font-sans font-medium text-lg sm:text-xl text-black">Tukarkan Token Royalti Menjadi Pencairan Dana</h2>
+            <p class="text-xs sm:text-sm text-neutral-600 font-light mt-1">
+                Tersedia <strong>{{ number_format($balance['available_tokens'] ?? 0, 0, ',', '.') }} token</strong> bebas yang siap diajukan ke Admin SEFRAME lengkap dengan transparansi status transfer &amp; bukti resi.
+            </p>
+        </div>
+        <div class="shrink-0">
+            <x-button href="{{ route('creator.payouts.index') }}">
+                Tukarkan Token &amp; Riwayat &rarr;
+            </x-button>
+        </div>
     </div>
 
     <!-- Creator Frame Library -->
@@ -82,7 +101,7 @@
                                 src="{{ $frame->overlay_url }}" 
                                 alt="{{ $frame->title }}" 
                                 class="max-h-[200px] w-auto object-contain border border-black bg-white shadow-none hidden"
-                                onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                                onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                             />
 
                             <!-- Top Badges -->

@@ -176,14 +176,7 @@
         @endif
     </div>
 
-    <!-- Notice Penyimpanan Lokal 24 Jam (Belum Bayar) -->
-    <div id="localVaultNoticeBox" class="{{ $session->is_paid ? 'hidden' : 'flex' }} p-3.5 rounded-none border border-black dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-300 items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-            <span>💾 <strong>Penyimpanan Lokal:</strong> Hasil foto tersimpan aman di browser Anda selama <strong>24 jam</strong>. Jika belum dibayar, foto akan hilang otomatis setelah 24 jam.</span>
-        </div>
-        <span id="localExpiryCountdown" class="font-mono text-[11px] text-neutral-500 shrink-0">24 Jam</span>
-    </div>
+   
 
     <div id="startBlockedHint" class="hidden p-3 rounded-none border border-black dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-600 dark:text-neutral-400 font-mono"></div>
 
@@ -234,11 +227,22 @@
                     </div>
                 </div>
 
-                <!-- Guidance banner for slot selection -->
-                <div id="waitingSlotNotice" class="p-3 rounded-none bg-emerald-50/70 dark:bg-emerald-950/30 border border-black dark:border-emerald-800/50 text-xs text-neutral-800 dark:text-neutral-200 flex items-center justify-between gap-2">
+                <!-- Guidance banner for slot selection & Start Session CTA -->
+                <div id="waitingSlotNotice" class="p-3 rounded-none bg-emerald-50/70 dark:bg-emerald-950/30 border border-black dark:border-emerald-800/50 text-xs text-neutral-800 dark:text-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <span id="waitingSlotNoticeText">
-                        📌 <strong>Waktu Tunggu:</strong> Pilih <strong>Kotak Foto (#1 .. #{{ $frame->slot_count ?: 2 }})</strong> terlebih dahulu sebelum sesi dimulai. Saat sesi berlangsung, Anda dapat <strong>bertukar posisi (⇄ Tukar Posisi)</strong>.
+                        📌 <strong>Waktu Tunggu:</strong> Pilih <strong>Kotak Foto (#1 .. #{{ $frame->slot_count ?: 2 }})</strong> terlebih dahulu, lalu Host klik <strong>Mulai Sesi</strong> untuk mengaktifkan tombol jepret foto.
                     </span>
+                    @if ($isHost)
+                        <button
+                            type="button"
+                            id="startTimerBtn"
+                            onclick="startFourMinuteSession()"
+                            class="{{ $session->status === 'in_progress' || $session->is_paid ? 'hidden' : 'inline-flex' }} shrink-0 items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-black hover:bg-emerald-600 text-white text-xs font-semibold border border-black transition cursor-pointer shadow-xs"
+                        >
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            <span class="start-btn-label">Mulai Sesi Foto</span>
+                        </button>
+                    @endif
                 </div>
 
                 <!-- Multi-Box Live Video Stage Grid (Dynamic per slot count) -->
@@ -444,7 +448,7 @@
                 <!-- Frame Preview Card -->
                 <div class="p-3 rounded-none border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between gap-3 hover:border-black dark:hover:border-neutral-500 transition">
                     <div class="flex items-center gap-3 min-w-0">
-                        <img src="{{ $frame->overlay_url }}" alt="{{ $frame->title }}" class="w-16 h-12 object-contain rounded-none border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 p-0.5 shrink-0" onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'" />
+                        <img src="{{ $frame->overlay_url }}" alt="{{ $frame->title }}" class="w-16 h-12 object-contain rounded-none border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 p-0.5 shrink-0" onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';" />
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
                                 <h3 class="font-bold text-xs text-neutral-900 dark:text-white truncate">{{ $frame->title }}</h3>
@@ -696,7 +700,6 @@
         </div>
         <div id="voiceCodecBadge"></div>
         <button type="button" id="toggleCamBtn" onclick="toggleLocalCamera()">Kamera</button>
-        <button type="button" id="startTimerBtn" onclick="startFourMinuteSession()">Mulai</button>
         <span id="shutterBtnLabel">JEPRET FOTO</span>
         <div id="paymentActionBox"></div>
         <div id="allTakesSection">
@@ -749,21 +752,40 @@
         </div>
     </div>
 
-    <!-- Tengah-Kiri: Live Status Badge -->
-    <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-black dark:border-emerald-700">
+    <!-- Tengah: Start Sesi / Live Badge & Primary Shutter Button -->
+    <div class="flex items-center gap-2.5 sm:gap-3">
+        @if ($isHost)
+            <button
+                type="button"
+                id="dockStartSessionBtn"
+                onclick="startFourMinuteSession()"
+                class="{{ $session->status === 'in_progress' || $session->is_paid ? 'hidden' : 'inline-flex' }} items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-black hover:bg-emerald-600 text-white border border-black dark:border-white transition cursor-pointer shadow-xs shrink-0"
+                title="Mulai Sesi Foto 4 Menit untuk mengaktifkan tombol jepret"
+            >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span class="start-btn-label">Mulai Sesi</span>
+            </button>
+        @else
+            <span id="dockGuestWaitBadge" class="{{ $session->status === 'in_progress' || $session->is_paid ? 'hidden' : 'inline-flex' }} items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-black dark:border-amber-700">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                <span>Menunggu Host</span>
+            </span>
+        @endif
+
+        <span id="dockLiveBadge" class="{{ $session->status === 'in_progress' ? 'inline-flex' : 'hidden' }} items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-black dark:border-emerald-700">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Live</span>
         </span>
 
-        <!-- Primary Capture Button (Large Circular Shutter in Center) -->
-        <button 
-            type="button" 
-            id="shutterBtn" 
-            onclick="handleHostShutterClick()" 
-            aria-label="Jepret Foto" 
-            title="Jepret Foto (Spasi atau Klik)"
-            class="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-2 border-black dark:border-white flex items-center justify-center text-white transition-all transform shrink-0 ring-4 ring-emerald-500/20"
+        <!-- Primary Capture Button (Aktif setelah Host menekan Mulai Sesi) -->
+        <button
+            type="button"
+            id="shutterBtn"
+            onclick="handleHostShutterClick()"
+            aria-label="Jepret Foto"
+            {{ $session->status === 'in_progress' ? '' : 'disabled' }}
+            title="{{ $session->status === 'in_progress' ? 'Jepret Foto (Klik untuk memotret serentak)' : 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret' }}"
+            class="w-13 h-13 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center transition-all transform shrink-0 {{ $session->status === 'in_progress' ? 'bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-black dark:border-white text-white ring-4 ring-emerald-500/20 cursor-pointer' : 'bg-neutral-200 dark:bg-neutral-800 border-neutral-400 dark:border-neutral-600 text-neutral-400 dark:text-neutral-500 cursor-not-allowed opacity-70' }}"
         >
             <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
@@ -1275,7 +1297,7 @@
         frameOverlayImage.crossOrigin = 'anonymous';
         frameOverlayImage.onload = () => renderComposite();
         frameOverlayImage.onerror = () => {
-            frameOverlayImage.src = "{{ asset('storage/frames/seframe-duo-strip.png') }}";
+            frameOverlayImage.src = "{{ asset('images/default-photo.jpg') }}";
         };
         frameOverlayImage.src = frameOverlayUrl;
     }
@@ -1797,10 +1819,19 @@
         return liveFrameCanvas.toDataURL('image/jpeg', 0.42);
     }
 
-    function startLiveFrameSyncLoop() {
-        setTimeout(pushLiveFrameToServer, 150);
+    let liveFramePushInFlight = false;
+    let latestRemotePeerCount = 0;
 
+    function allRemotePeersHaveRtcVideo() {
+        if (latestRemotePeerCount <= 0) return false;
+        const peerList = Object.values(rtcPeers);
+        if (peerList.length < latestRemotePeerCount) return false;
+        return peerList.every(entry => entry && entry.pc && entry.pc.connectionState === 'connected' && entry.remoteStream && entry.remoteStream.getVideoTracks().length > 0);
+    }
+
+    function startLiveFrameSyncLoop() {
         setInterval(() => {
+            if (sessionEnded || document.hidden) return;
             const frame = captureLowResLiveFrame();
             if (frame && roomChannel) {
                 roomChannel.postMessage({
@@ -1811,14 +1842,24 @@
                     frame
                 });
             }
-        }, 300);
+        }, 450);
 
-        setInterval(pushLiveFrameToServer, 650);
+        const scheduleNextPush = async () => {
+            if (sessionEnded) return;
+            const shouldPush = !document.hidden && latestRemotePeerCount > 0 && !allRemotePeersHaveRtcVideo();
+            if (shouldPush) {
+                await pushLiveFrameToServer();
+            }
+            setTimeout(scheduleNextPush, document.hidden ? 4000 : (allRemotePeersHaveRtcVideo() ? 3500 : 1400));
+        };
+        setTimeout(scheduleNextPush, 600);
     }
 
     async function pushLiveFrameToServer() {
+        if (liveFramePushInFlight || sessionEnded) return;
         const frame = captureLowResLiveFrame();
         if (!frame) return;
+        liveFramePushInFlight = true;
         try {
             const res = await fetch("{{ route('user.sessions.sync-preview', $session->uuid) }}", {
                 method: 'POST',
@@ -1843,11 +1884,14 @@
                     renderRemoteLiveFrame(item.peer_id, item.name, item.frame, item.slot_number);
                 }
             });
-        } catch (e) {}
+        } catch (e) {} finally {
+            liveFramePushInFlight = false;
+        }
     }
 
     async function pollRtcSignals() {
-        let delay = 900;
+        if (sessionEnded) return;
+        let delay = document.hidden ? 4000 : (allRemotePeersHaveRtcVideo() ? 2500 : 1200);
         try {
             const prevParam = prevRtcPeerId ? `&prev_peer=${encodeURIComponent(prevRtcPeerId)}` : '';
             const slotParam = mySlotNumber ? `&slot=${mySlotNumber}` : '';
@@ -1869,6 +1913,7 @@
                 const data = await res.json();
                 serverClockOffsetMs = data.server_time_ms - Date.now();
                 const peers = data.peers || [];
+                latestRemotePeerCount = peers.length;
                 peers.forEach(p => {
                     if (p.slot && p.slot !== mySlotNumber) {
                         peerSlotMap[p.id] = p.slot;
@@ -1886,9 +1931,12 @@
                     autoClaimDone = true;
                     autoClaimFreeSlot();
                 }
+                delay = document.hidden ? 4000 : (allRemotePeersHaveRtcVideo() ? 2500 : 1200);
             }
         } catch (e) {}
-        setTimeout(pollRtcSignals, delay);
+        if (!sessionEnded) {
+            setTimeout(pollRtcSignals, delay);
+        }
     }
 
     async function reconcileRtcPeers(peers) {
@@ -2315,12 +2363,65 @@
     // =========================================================================
     // STEP 5: MULAI SESI & JEPRET FOTO
     // =========================================================================
+    function syncStartAndShutterControls() {
+        const isInProgress = sessionStatus === 'in_progress';
+        const isWaiting = ['waiting', 'ready'].includes(sessionStatus) && !isSessionPaid;
+
+        const bannerStartBtn = document.getElementById('startTimerBtn');
+        const dockStartBtn = document.getElementById('dockStartSessionBtn');
+        const guestWaitBadge = document.getElementById('dockGuestWaitBadge');
+        const liveBadge = document.getElementById('dockLiveBadge');
+        const shutterBtn = document.getElementById('shutterBtn');
+
+        if (bannerStartBtn) {
+            bannerStartBtn.classList.toggle('hidden', !isWaiting);
+            bannerStartBtn.classList.toggle('inline-flex', isWaiting);
+        }
+        if (dockStartBtn) {
+            dockStartBtn.classList.toggle('hidden', !isWaiting);
+            dockStartBtn.classList.toggle('inline-flex', isWaiting);
+        }
+        if (guestWaitBadge) {
+            guestWaitBadge.classList.toggle('hidden', !isWaiting);
+            guestWaitBadge.classList.toggle('inline-flex', isWaiting);
+        }
+        if (liveBadge) {
+            liveBadge.classList.toggle('hidden', !isInProgress);
+            liveBadge.classList.toggle('inline-flex', isInProgress);
+        }
+
+        if (shutterBtn && !isCountingDown) {
+            shutterBtn.disabled = !isInProgress;
+            if (isInProgress) {
+                shutterBtn.title = 'Jepret Foto (Klik untuk memotret serentak)';
+                shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-2 border-black dark:border-white flex items-center justify-center text-white transition-all transform shrink-0 ring-4 ring-emerald-500/20 cursor-pointer';
+            } else {
+                shutterBtn.title = isWaiting
+                    ? 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret'
+                    : 'Sesi pemotretan telah berakhir';
+                shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-neutral-200 dark:bg-neutral-800 border-2 border-neutral-400 dark:border-neutral-600 flex items-center justify-center text-neutral-400 dark:text-neutral-500 transition-all transform shrink-0 cursor-not-allowed opacity-70';
+            }
+        }
+    }
+
+    let startingSessionInFlight = false;
     async function startFourMinuteSession() {
+        if (startingSessionInFlight) return;
+        startingSessionInFlight = true;
+        const startBtns = [document.getElementById('startTimerBtn'), document.getElementById('dockStartSessionBtn')].filter(Boolean);
+        startBtns.forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-wait');
+            const lbl = btn.querySelector('.start-btn-label');
+            if (lbl) lbl.textContent = 'Memulai...';
+        });
+
         try {
             const res = await fetch("{{ route('user.sessions.start', $session->uuid) }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: JSON.stringify({
@@ -2334,21 +2435,33 @@
                 sessionStatus = 'in_progress';
                 remainingSeconds = data.remaining_seconds || 240;
                 timerRunning = true;
+                waitingLeft = null;
+                renderLifecycleTimers(false);
+                syncStartAndShutterControls();
                 applySlotAssignmentsUI(currentSlotAssignments);
-                updateFlowStepUI(5);
-                showToast('⏱️ Sesi foto 4 menit dimulai! Semua jepretan tersimpan otomatis.');
+                updateFlowStepUI(4);
+                showToast('⏱️ Sesi foto 4 menit dimulai! Tombol Jepret Foto sekarang AKTIF.');
                 if (roomChannel) {
                     roomChannel.postMessage({ type: 'TIMER_STARTED', remaining_seconds: remainingSeconds });
                 }
             } else {
-                showToast(data.message || 'Pastikan semua peserta sudah terhubung & memilih kotak foto terlebih dahulu.');
+                showToast(data.message || 'Pastikan semua peserta sudah terhubung & memilih kotak foto terlebih dahulu.', 'warning');
             }
         } catch (e) {
-            showToast('Gagal memulai sesi.');
+            showToast('Gagal memulai sesi.', 'error');
+        } finally {
+            startingSessionInFlight = false;
+            startBtns.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-wait');
+                const lbl = btn.querySelector('.start-btn-label');
+                if (lbl) lbl.textContent = btn.id === 'startTimerBtn' ? 'Mulai Sesi Foto' : 'Mulai Sesi';
+            });
         }
     }
 
     function initTimerLoop() {
+        syncStartAndShutterControls();
         renderTimerDisplay(remainingSeconds);
         setInterval(() => {
             if (timerRunning && remainingSeconds > 0) {
@@ -2357,6 +2470,7 @@
 
                 if (remainingSeconds === 0) {
                     timerRunning = false;
+                    syncStartAndShutterControls();
                     showToast('⏰ Waktu sesi 4 menit selesai! Silakan lanjut ke pembayaran token.');
                     finishShootingAndOpenPayment();
                 }
@@ -2391,11 +2505,16 @@
     }
 
     async function handleHostShutterClick() {
+        if (sessionStatus !== 'in_progress') {
+            showToast('Tekan tombol "Mulai Sesi" terlebih dahulu untuk mengaktifkan tombol jepret foto.', 'warning');
+            return;
+        }
         try {
             const res = await fetch("{{ route('user.sessions.start', $session->uuid) }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: JSON.stringify({
@@ -2414,8 +2533,9 @@
                 sessionStatus = 'in_progress';
                 lastShutterTriggerId = data.shutter_trigger.id;
                 timerRunning = true;
+                syncStartAndShutterControls();
                 applySlotAssignmentsUI(currentSlotAssignments);
-                updateFlowStepUI(5);
+                updateFlowStepUI(4);
                 const triggeredTake = data.shutter_trigger.take_number || data.current_take || (currentTakeNumber + 1);
                 if (roomChannel) {
                     roomChannel.postMessage({
@@ -2878,6 +2998,9 @@
             });
         } catch (e) {}
 
+        sessionStatus = isSessionPaid ? 'completed' : 'awaiting_payment';
+        timerRunning = false;
+        syncStartAndShutterControls();
         updateFlowStepUI(5);
         openPaymentModal();
     }
@@ -3114,9 +3237,21 @@
                 const msg = event.data || {};
                 if (msg.type === 'LIVE_CAMERA_FRAME' && msg.frame && msg.peer_id !== rtcPeerId) {
                     renderRemoteLiveFrame(msg.peer_id, msg.name, msg.frame, msg.slot_number);
+                } else if (msg.type === 'TIMER_STARTED') {
+                    sessionStatus = 'in_progress';
+                    remainingSeconds = msg.remaining_seconds || 240;
+                    timerRunning = true;
+                    waitingLeft = null;
+                    renderLifecycleTimers(false);
+                    syncStartAndShutterControls();
+                    applySlotAssignmentsUI(currentSlotAssignments);
+                    updateFlowStepUI(4);
+                    showToast('⏱️ Host memulai sesi foto 4 menit!');
                 } else if (msg.type === 'SHUTTER_TRIGGER' && msg.id !== lastShutterTriggerId) {
                     lastShutterTriggerId = msg.id;
                     sessionStatus = 'in_progress';
+                    timerRunning = true;
+                    syncStartAndShutterControls();
                     applySlotAssignmentsUI(currentSlotAssignments);
                     triggerCountdownAndCapture(msg.fire_at_ms || null, msg.take_number || null);
                 } else if (msg.type === 'SLOT_PREVIEW' && msg.slot_number && msg.preview_data) {
@@ -3144,9 +3279,10 @@
             };
         }
 
-        setInterval(async () => {
+        const pollRoomState = async () => {
+            if (sessionEnded) return;
             try {
-                const res = await fetch("{{ route('user.sessions.state', $session->uuid) }}");
+                const res = await fetch("{{ route('user.sessions.state', $session->uuid) }}", { headers: { 'Accept': 'application/json' } });
                 if (res.status === 410) {
                     const endBody = await res.json().catch(() => ({}));
                     handleSessionEnded(endBody.message || 'Sesi telah berakhir dan dihapus.', endBody.redirect || null);
@@ -3156,77 +3292,83 @@
                     handleSessionEnded('Sesi telah dihapus. Silakan buat sesi baru.');
                     return;
                 }
-                if (!res.ok) return;
-                const state = await res.json();
-                serverClockOffsetMs = state.server_time_ms - Date.now();
-                sessionStatus = state.status || sessionStatus;
-                if (typeof state.current_take === 'number' && state.current_take > currentTakeNumber) {
-                    currentTakeNumber = state.current_take;
-                }
-                applyLifecycleState(state);
-
-                const lastSwap = state.room_state?.last_slot_swap;
-                if (lastSwap && lastSwap.id && lastSwap.id !== lastSeenSlotSwapId) {
-                    const isFirstLoad = (lastSeenSlotSwapId === null);
-                    lastSeenSlotSwapId = lastSwap.id;
-                    if (!isFirstLoad && lastSwap.from_slot && lastSwap.to_slot) {
-                        swapSlotLocalMedia(parseInt(lastSwap.from_slot, 10), parseInt(lastSwap.to_slot, 10));
-                        Object.keys(rtcPeers).forEach(pid => attachRemoteTile(pid, true));
+                if (res.ok) {
+                    const state = await res.json();
+                    serverClockOffsetMs = state.server_time_ms - Date.now();
+                    sessionStatus = state.status || sessionStatus;
+                    if (typeof state.current_take === 'number' && state.current_take > currentTakeNumber) {
+                        currentTakeNumber = state.current_take;
                     }
-                }
+                    applyLifecycleState(state);
 
-                if (state.slot_assignments) {
-                    applySlotAssignmentsUI(state.slot_assignments);
-                }
+                    const lastSwap = state.room_state?.last_slot_swap;
+                    if (lastSwap && lastSwap.id && lastSwap.id !== lastSeenSlotSwapId) {
+                        const isFirstLoad = (lastSeenSlotSwapId === null);
+                        lastSeenSlotSwapId = lastSwap.id;
+                        if (!isFirstLoad && lastSwap.from_slot && lastSwap.to_slot) {
+                            swapSlotLocalMedia(parseInt(lastSwap.from_slot, 10), parseInt(lastSwap.to_slot, 10));
+                            Object.keys(rtcPeers).forEach(pid => attachRemoteTile(pid, true));
+                        }
+                    }
 
-                if (state.live_frames) {
-                    Object.values(state.live_frames).forEach(item => {
-                        if (item && item.peer_id && item.peer_id !== rtcPeerId && item.frame) {
-                            renderRemoteLiveFrame(item.peer_id, item.name, item.frame, item.slot_number);
+                    if (state.slot_assignments) {
+                        applySlotAssignmentsUI(state.slot_assignments);
+                    }
+
+                    if (state.live_frames) {
+                        Object.values(state.live_frames).forEach(item => {
+                            if (item && item.peer_id && item.peer_id !== rtcPeerId && item.frame) {
+                                renderRemoteLiveFrame(item.peer_id, item.name, item.frame, item.slot_number);
+                            }
+                        });
+                    }
+
+                    const trigger = state.room_state?.shutter_trigger;
+                    if (trigger && trigger.id && trigger.id !== lastShutterTriggerId) {
+                        lastShutterTriggerId = trigger.id;
+                        const staleMs = trigger.fire_at_ms ? (state.server_time_ms - trigger.fire_at_ms) : 0;
+                        if (staleMs < 10000) {
+                            triggerCountdownAndCapture(trigger.fire_at_ms || null, trigger.take_number || state.current_take || null);
+                        }
+                    }
+
+                    const serverTakes = state.room_state?.takes || {};
+                    Object.values(serverTakes).forEach(t => {
+                        if (t && t.slot_number && t.take_number && t.preview_data) {
+                            const takeId = `${sessionUuid}_take_${t.take_number}_slot_${t.slot_number}`;
+                            if (!allSessionTakes.some(item => item.id === takeId)) {
+                                saveHdToLocalIndexedDb(parseInt(t.slot_number, 10), t.preview_data, parseInt(t.take_number, 10), false);
+                            }
                         }
                     });
-                }
 
-                const trigger = state.room_state?.shutter_trigger;
-                if (trigger && trigger.id && trigger.id !== lastShutterTriggerId) {
-                    lastShutterTriggerId = trigger.id;
-                    const staleMs = trigger.fire_at_ms ? (state.server_time_ms - trigger.fire_at_ms) : 0;
-                    if (staleMs < 10000) {
-                        triggerCountdownAndCapture(trigger.fire_at_ms || null, trigger.take_number || state.current_take || null);
-                    }
-                }
-
-                const serverTakes = state.room_state?.takes || {};
-                Object.values(serverTakes).forEach(t => {
-                    if (t && t.slot_number && t.take_number && t.preview_data) {
-                        const takeId = `${sessionUuid}_take_${t.take_number}_slot_${t.slot_number}`;
-                        if (!allSessionTakes.some(item => item.id === takeId)) {
-                            saveHdToLocalIndexedDb(parseInt(t.slot_number, 10), t.preview_data, parseInt(t.take_number, 10), false);
+                    const previews = state.room_state?.previews || {};
+                    Object.keys(previews).forEach(sNum => {
+                        const p = previews[sNum];
+                        if (p && p.preview_data && !slotPhotos[sNum]) {
+                            loadPhotoIntoSlot(parseInt(sNum, 10), p.preview_data, false);
                         }
+                    });
+
+                    if (typeof state.db_photos_count !== 'undefined') {
+                        const dbCount = document.getElementById('dbPhotosCountText');
+                        if (dbCount) dbCount.textContent = `${state.db_photos_count} Foto HD`;
                     }
-                });
 
-                const previews = state.room_state?.previews || {};
-                Object.keys(previews).forEach(sNum => {
-                    const p = previews[sNum];
-                    if (p && p.preview_data && !slotPhotos[sNum]) {
-                        loadPhotoIntoSlot(parseInt(sNum, 10), p.preview_data, false);
+                    if (state.is_paid && !isSessionPaid) {
+                        unlockPaidUiState();
+                        collectAndUploadLocalHdPhotosToServer();
+                        updateFlowStepUI(7);
+                        showToast('🎉 Pembayaran token selesai! Silakan unduh hasil foto HD.');
                     }
-                });
-
-                if (typeof state.db_photos_count !== 'undefined') {
-                    const dbCount = document.getElementById('dbPhotosCountText');
-                    if (dbCount) dbCount.textContent = `${state.db_photos_count} Foto HD`;
-                }
-
-                if (state.is_paid && !isSessionPaid) {
-                    unlockPaidUiState();
-                    collectAndUploadLocalHdPhotosToServer();
-                    updateFlowStepUI(7);
-                    showToast('🎉 Pembayaran token selesai! Silakan unduh hasil foto HD.');
                 }
             } catch (e) {}
-        }, 1500);
+            if (!sessionEnded) {
+                setTimeout(pollRoomState, document.hidden ? 4000 : 2000);
+            }
+        };
+
+        setTimeout(pollRoomState, 250);
     }
 
     // =========================================================================
@@ -3275,6 +3417,17 @@
                 noticeText.innerHTML = `📌 <strong>Waktu Tunggu:</strong> Pilih <strong>Kotak Foto (#1 .. #${state.room_capacity ?? totalSlotCount})</strong> terlebih dahulu sebelum sesi dimulai.`;
             }
         }
+
+        if (state.status === 'in_progress') {
+            if (!timerRunning && typeof state.remaining_seconds === 'number') {
+                remainingSeconds = state.remaining_seconds;
+                renderTimerDisplay(remainingSeconds);
+            }
+            timerRunning = true;
+        } else {
+            timerRunning = false;
+        }
+        syncStartAndShutterControls();
 
         waitingLeft = (typeof state.waiting_remaining_seconds === 'number') ? state.waiting_remaining_seconds : null;
         paymentLeft = (typeof state.payment_remaining_seconds === 'number' && !state.is_paid) ? state.payment_remaining_seconds : null;
