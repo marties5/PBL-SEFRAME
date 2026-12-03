@@ -45,7 +45,7 @@ class UserController extends Controller
         }
 
         $users = $query->latest()->paginate(10)->withQueryString();
-        $roles = Role::all();
+        $roles = Role::cachedMap()->values();
 
         return view('admin.users.index', compact('users', 'roles'));
     }

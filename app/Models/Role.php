@@ -6,11 +6,65 @@ use App\Enums\RoleSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class Role extends Model
 {
+    private const MAP_CACHE_KEY = 'roles:all_by_id';
+
+    private const MAP_INSTANCE_KEY = 'seframe.roles.map';
+
     protected $fillable = ['name', 'slug'];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::flushCachedMap());
+        static::deleted(fn () => static::flushCachedMap());
+    }
+
+    /**
+     * Seluruh role (tabel kecil & hampir statis) dikunci di memori request + cache 1 jam,
+     * sehingga memuat relasi role user tidak menambah query database di setiap request.
+     *
+     * @return Collection<int, Role>
+     */
+    public static function cachedMap(): Collection
+    {
+        if (app()->bound(self::MAP_INSTANCE_KEY)) {
+            return app(self::MAP_INSTANCE_KEY);
+        }
+
+        $map = Cache::get(self::MAP_CACHE_KEY);
+
+        if (! $map instanceof Collection || $map->isEmpty()) {
+            $map = static::query()->get()->keyBy('id');
+
+            if ($map->isNotEmpty()) {
+                Cache::put(self::MAP_CACHE_KEY, $map, now()->addHour());
+            }
+        }
+
+        if ($map->isNotEmpty()) {
+            app()->instance(self::MAP_INSTANCE_KEY, $map);
+        }
+
+        return $map;
+    }
+
+    public static function cachedById(?int $id): ?self
+    {
+        return $id === null ? null : static::cachedMap()->get($id);
+    }
+
+    public static function flushCachedMap(): void
+    {
+        Cache::forget(self::MAP_CACHE_KEY);
+
+        if (app()->bound(self::MAP_INSTANCE_KEY)) {
+            app()->forgetInstance(self::MAP_INSTANCE_KEY);
+        }
+    }
 
     public function users(): HasMany
     {
@@ -126,6 +180,6 @@ class Role extends Model
     {
         $slug = $slug instanceof RoleSlug ? $slug->value : $slug;
 
-        return (int) static::where('slug', $slug)->value('id');
+        return (int) (static::cachedMap()->firstWhere('slug', $slug)?->id ?? static::where('slug', $slug)->value('id'));
     }
 }

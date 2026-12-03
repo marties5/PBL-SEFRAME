@@ -5,6 +5,7 @@ namespace App\Services\Payment;
 use App\Models\TokenRate;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -14,7 +15,17 @@ class RateService
 
     public function activeRate(?CarbonInterface $at = null): ?TokenRate
     {
-        return TokenRate::activeAt($at ?? now())
+        if ($at !== null) {
+            return $this->queryActiveRate($at);
+        }
+
+        // Rate aktif sering dibaca (halaman top-up, quote, order, payout): cache singkat, di-flush saat rate berubah.
+        return Cache::remember(TokenRate::ACTIVE_CACHE_KEY, now()->addMinute(), fn () => $this->queryActiveRate(now()));
+    }
+
+    private function queryActiveRate(CarbonInterface $at): ?TokenRate
+    {
+        return TokenRate::activeAt($at)
             ->where('currency', 'IDR')
             ->orderByDesc('effective_from')
             ->first();

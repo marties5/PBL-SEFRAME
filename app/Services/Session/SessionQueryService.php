@@ -9,6 +9,11 @@ use Illuminate\Support\Carbon;
 
 class SessionQueryService
 {
+    /**
+     * Batas sampel sesi aktif yang payload-nya diurai untuk menghitung rata-rata durasi.
+     */
+    private const METRIC_SAMPLE_LIMIT = 300;
+
     public function __construct(
         protected UserAgentParser $agentParser,
         protected IpLocationService $locationService,
@@ -35,20 +40,27 @@ class SessionQueryService
 
         $activeSessionsQuery = Session::query()->where('last_activity', '>=', $threshold);
 
-        $totalSessions = (clone $activeSessionsQuery)->count();
-        $uniqueUsers = (clone $activeSessionsQuery)->whereNotNull('user_id')->distinct()->count('user_id');
-        $uniqueDevices = (clone $activeSessionsQuery)->distinct()->count('user_agent');
+        // Tiga hitungan digabung menjadi satu query agregat
+        $counts = (clone $activeSessionsQuery)->toBase()->selectRaw(
+            'COUNT(*) AS total, COUNT(DISTINCT user_id) AS unique_users, COUNT(DISTINCT user_agent) AS unique_devices'
+        )->first();
 
-        // Kalkulasi durasi rata-rata sesi aktif
-        $activeSessions = (clone $activeSessionsQuery)->get(['payload', 'last_activity']);
+        $totalSessions = (int) $counts->total;
+        $uniqueUsers = (int) $counts->unique_users;
+        $uniqueDevices = (int) $counts->unique_devices;
+
+        // Durasi rata-rata dihitung dari sampel sesi aktif terbaru saja (payload bisa besar; batasi memori/CPU)
         $totalDuration = 0;
         $sessionCount = 0;
 
-        foreach ($activeSessions as $session) {
-            $duration = $this->calculateSessionDuration($session->payload, $session->last_activity);
-            $totalDuration += $duration;
-            $sessionCount++;
-        }
+        (clone $activeSessionsQuery)
+            ->orderByDesc('last_activity')
+            ->limit(self::METRIC_SAMPLE_LIMIT)
+            ->get(['payload', 'last_activity'])
+            ->each(function ($session) use (&$totalDuration, &$sessionCount) {
+                $totalDuration += $this->calculateSessionDuration($session->payload, $session->last_activity);
+                $sessionCount++;
+            });
 
         $averageSeconds = $sessionCount > 0 ? (int) round($totalDuration / $sessionCount) : 0;
 
