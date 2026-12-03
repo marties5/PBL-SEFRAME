@@ -60,9 +60,9 @@ class FrameController extends Controller
         return view('creator.frames.select-ratio');
     }
 
-    /**
-     * Tampilkan formulir unggah frame dan Visual Interactive Slot Editor.
-     */
+    public function pleasecheck(){
+        return view('creator.frames.pleasecheck');
+    }
     public function create(Request $request): View
     {
         $selectedRatio = $request->query('ratio', '2:3');
