@@ -5,17 +5,23 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Payment\AuditLogger;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * Tampilkan daftar pengguna (Read + Filter + Search + Pagination)
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = User::with('role');
 
@@ -47,7 +53,7 @@ class UserController extends Controller
     /**
      * Form Tambah User baru
      */
-    public function create()
+    public function create(): View
     {
         $roles = Role::all();
 
@@ -57,7 +63,7 @@ class UserController extends Controller
     /**
      * Simpan User Baru (Create)
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -66,7 +72,7 @@ class UserController extends Controller
             'role_id' => ['required', 'exists:roles,id'],
         ]);
 
-        User::create([
+        $created = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'], // Otomatis di-hash oleh Model cast
@@ -74,13 +80,21 @@ class UserController extends Controller
             'is_active' => $request->has('is_active') ? (bool) $request->is_active : true,
         ]);
 
+        $this->audit->log(
+            $request->user(),
+            'user.created',
+            $created,
+            null,
+            $created->only(['id', 'name', 'email', 'role_id', 'is_active'])
+        );
+
         return redirect()->route('admin.users.index')->with('success', 'Pengguna berhasil ditambahkan.');
     }
 
     /**
      * Detail User (Read Detail)
      */
-    public function show(User $user)
+    public function show(User $user): View
     {
         $user->load('role', 'sessions');
 
@@ -90,7 +104,7 @@ class UserController extends Controller
     /**
      * Form Edit User
      */
-    public function edit(User $user)
+    public function edit(User $user): View
     {
         $roles = Role::all();
 
@@ -100,7 +114,7 @@ class UserController extends Controller
     /**
      * Update Data User (Update)
      */
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
         // Proteksi: Super Admin tidak boleh menonaktifkan akun sendiri
         if (Auth::id() === $user->id && $request->has('is_active') && ! $request->is_active) {
@@ -123,10 +137,17 @@ class UserController extends Controller
             }
         }
 
+        $before = $user->only(['name', 'email', 'role_id', 'is_active']);
+        $passwordChanged = filled($validated['password'] ?? null);
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->role_id = $validated['role_id'];
         $user->is_active = $validated['is_active'];
+
+        if ($passwordChanged) {
+            $user->password = $validated['password'];
+        }
 
         $user->save();
 
@@ -135,25 +156,37 @@ class UserController extends Controller
             DB::table('sessions')->where('user_id', $user->id)->delete();
         }
 
+        $this->audit->log(
+            $request->user(),
+            'user.updated',
+            $user,
+            $before,
+            $user->only(['name', 'email', 'role_id', 'is_active']) + ['password_changed' => $passwordChanged]
+        );
+
         return redirect()->route('admin.users.index')->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
     /**
      * Hapus User (Delete)
      */
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         // Proteksi: Super Admin tidak boleh menghapus akun sendiri
         if (Auth::id() === $user->id) {
             return back()->withErrors(['error' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
         }
 
+        $before = $user->only(['id', 'name', 'email', 'role_id', 'is_active']);
+
         try {
             DB::table('sessions')->where('user_id', $user->id)->delete();
             $user->delete();
 
+            $this->audit->log($request->user() ?? Auth::user(), 'user.deleted', null, $before, null);
+
             return redirect()->route('admin.users.index')->with('success', 'Pengguna berhasil dihapus.');
-        } catch (\QueryException $e) {
+        } catch (QueryException $e) {
             return back()->withErrors(['error' => 'Gagal menghapus pengguna karena data masih terikat dengan record lain.']);
         }
     }
@@ -161,18 +194,27 @@ class UserController extends Controller
     /**
      * Toggle Status Aktif / Nonaktif via Tombol Cepat
      */
-    public function toggleStatus(User $user)
+    public function toggleStatus(Request $request, User $user): RedirectResponse
     {
         if (Auth::id() === $user->id) {
             return back()->withErrors(['error' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.']);
         }
 
+        $beforeActive = (bool) $user->is_active;
         $user->is_active = ! $user->is_active;
         $user->save();
 
         if (! $user->is_active) {
             DB::table('sessions')->where('user_id', $user->id)->delete();
         }
+
+        $this->audit->log(
+            $request->user() ?? Auth::user(),
+            'user.status_toggled',
+            $user,
+            ['is_active' => $beforeActive],
+            ['is_active' => (bool) $user->is_active]
+        );
 
         $statusText = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
 

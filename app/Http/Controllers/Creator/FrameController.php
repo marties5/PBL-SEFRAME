@@ -60,9 +60,11 @@ class FrameController extends Controller
         return view('creator.frames.select-ratio');
     }
 
-    public function pleasecheck(){
+    public function pleasecheck()
+    {
         return view('creator.frames.pleasecheck');
     }
+
     public function create(Request $request): View
     {
         $selectedRatio = $request->query('ratio', '2:3');
@@ -122,11 +124,11 @@ class FrameController extends Controller
     /**
      * Hapus frame dari sistem.
      */
-    public function destroy(Frame $frame): RedirectResponse
+    public function destroy(Request $request, Frame $frame): RedirectResponse
     {
         Gate::authorize('delete', $frame);
 
-        $this->frames->delete($frame);
+        $this->frames->delete($frame, $request->user());
 
         return redirect()->route('creator.frames.index')
             ->with('success', 'Frame berhasil dihapus dari katalog studio.');

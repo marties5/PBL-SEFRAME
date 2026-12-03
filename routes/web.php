@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\PayoutAdminController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SessionController as AdminSessionController;
+use App\Http\Controllers\Admin\SystemLogController;
 use App\Http\Controllers\Admin\TokenLedgerController;
 use App\Http\Controllers\Admin\TokenRateController;
 use App\Http\Controllers\Admin\TopupAdminController;
@@ -153,6 +154,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/sessions/{session}', [AdminSessionController::class, 'show'])->name('sessions.show');
         Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy'])->name('sessions.destroy');
         Route::delete('/sessions', [AdminSessionController::class, 'destroyBatch'])->name('sessions.destroy-batch');
+
+        // Laravel System & Activity Log Viewer (Terkunci khusus Superadmin)
+        Route::prefix('logs')->name('logs.')->group(function () {
+            Route::get('/', [SystemLogController::class, 'index'])->name('index');
+            Route::get('/download', [SystemLogController::class, 'download'])->name('download');
+            Route::delete('/clear', [SystemLogController::class, 'clear'])->name('clear');
+        });
     });
 
     Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {

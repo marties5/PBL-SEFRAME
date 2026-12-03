@@ -9,6 +9,7 @@ use App\Models\PhotoSession;
 use App\Models\SessionPhoto;
 use App\Models\TokenLot;
 use App\Models\Wallet;
+use App\Services\Payment\AuditLogger;
 use App\Services\Payment\CreatorPayoutService;
 use App\Services\Payment\TopupCreditService;
 use App\Services\Session\RoomRoster;
@@ -23,7 +24,10 @@ use Illuminate\View\View;
 
 class PhotoSessionController extends Controller
 {
-    public function __construct(private RoomRoster $roster) {}
+    public function __construct(
+        private RoomRoster $roster,
+        private AuditLogger $audit,
+    ) {}
 
     /**
      * Daftar sesi terbuka (ruang tunggu) yang bisa dilihat & diikuti semua pengguna (CRUD biasa, tanpa realtime).
@@ -115,6 +119,12 @@ class PhotoSessionController extends Controller
                 'waiting_expires_at' => now()->addMinutes((int) config('photobooth.waiting_minutes', 5)),
             ]);
         });
+
+        $this->audit->log($request->user(), 'photo_session.created', $session, null, [
+            'session_code' => $session->session_code,
+            'frame_id' => $frame->id,
+            'unlock_cost' => $session->unlock_cost,
+        ]);
 
         return redirect()->route('user.sessions.show', $session->uuid)
             ->with('success', "Bilik foto \"{$session->title}\" berhasil dibuat. Pilih kotak foto Anda terlebih dahulu pada waktu tunggu ".config('photobooth.waiting_minutes', 5).' menit sebelum memulai sesi!');
@@ -674,6 +684,11 @@ class PhotoSessionController extends Controller
             'room_state' => $roomState,
         ]);
 
+        $this->audit->log($request->user(), 'photo_session.started', $session, null, [
+            'session_code' => $session->session_code,
+            'duration_seconds' => $duration,
+        ]);
+
         return response()->json([
             'success' => true,
             'message' => 'Sesi foto bersama dimulai! Waktu sesi 4 menit berjalan.',
@@ -860,6 +875,11 @@ class PhotoSessionController extends Controller
         if ($session->is_paid) {
             $session->closeLiveRoom(true);
 
+            $this->audit->log($user, 'photo_session.stopped', $session, null, [
+                'session_code' => $session->session_code,
+                'was_paid' => true,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'paid_closed' => true,
@@ -875,6 +895,11 @@ class PhotoSessionController extends Controller
             'status' => 'cancelled',
             'ended_at' => now(),
             'room_state' => $roomState,
+        ]);
+
+        $this->audit->log($user, 'photo_session.stopped', $session, null, [
+            'session_code' => $session->session_code,
+            'was_paid' => false,
         ]);
 
         return response()->json([
@@ -918,6 +943,11 @@ class PhotoSessionController extends Controller
         }
 
         $session->refresh();
+
+        $this->audit->log($user, 'photo_session.participant_kicked', $session, null, [
+            'session_code' => $session->session_code,
+            'kicked_peer_id' => $peerId,
+        ]);
 
         return response()->json([
             'success' => true,
@@ -1047,7 +1077,14 @@ class PhotoSessionController extends Controller
         ]);
 
         // Kreditkan royalti otomatis ke dompet Creator pemilik frame (jika frame milik akun Creator)
-        $payouts->creditCreatorRoyalty($session);
+        $royaltyTokens = $payouts->creditCreatorRoyalty($session);
+
+        $this->audit->log($payer, 'photo_session.paid', $session, ['is_paid' => false], [
+            'is_paid' => true,
+            'session_code' => $session->session_code,
+            'tokens_spent' => $tokensRequired,
+            'royalty_credited' => $royaltyTokens,
+        ]);
 
         $wallet = Wallet::where('user_id', $payer->id)->first();
 
@@ -1219,8 +1256,16 @@ class PhotoSessionController extends Controller
         }
 
         $sessionTitle = $session->title;
+        $before = [
+            'id' => $session->id,
+            'session_code' => $session->session_code,
+            'title' => $sessionTitle,
+            'is_paid' => (bool) $session->is_paid,
+        ];
 
         $session->purge();
+
+        $this->audit->log($request->user(), 'photo_session.deleted', null, $before, null);
 
         return redirect()->route('user.dashboard')
             ->with('success', "Bilik foto \"{$sessionTitle}\" dan seluruh data fotonya berhasil dihapus secara permanen dari sistem.");
