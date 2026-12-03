@@ -28,6 +28,7 @@ class FrameController extends Controller
         $frames = $frameFilters
             ->apply(clone $managed, $filters)
             ->with(['creator', 'updater'])
+            ->withCount('sessions')
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -47,7 +48,7 @@ class FrameController extends Controller
             'totalSlots',
             'creators',
             'filters',
-            'hasActiveFilters',
+            'hasActiveFilters'
         ));
     }
 

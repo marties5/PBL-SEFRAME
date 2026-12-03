@@ -38,19 +38,11 @@
     </div>
 
     <!-- Filter & Toolbar Bar -->
-    <div class="border border-black bg-white p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div class="flex items-center gap-2 flex-wrap text-xs">
-            <span class="font-mono text-neutral-500 uppercase font-semibold mr-1">Filter:</span>
-            <x-button :variant="($filterType ?? 'all') === 'all' ? 'primary' : 'secondary'" size="sm" href="{{ route('creator.frames.index') }}">
-                Semua Frame ({{ $totalFrames }})
-            </x-button>
-            <x-button :variant="($filterType ?? 'all') === 'free' ? 'primary' : 'secondary'" size="sm" class="text-neutral-600 hover:text-black" href="{{ route('creator.frames.index', ['type' => 'free']) }}">
-                Gratis ({{ $freeFramesCount ?? 0 }})
-            </x-button>
-            <x-button :variant="($filterType ?? 'all') === 'premium' ? 'primary' : 'secondary'" size="sm" class="text-neutral-600 hover:text-black" href="{{ route('creator.frames.index', ['type' => 'premium']) }}">
-                Premium ({{ $premiumFramesCount ?? 0 }})
-            </x-button>
-        </div>
+    <div class="border border-black bg-white p-4 sm:p-5 space-y-4">
+        <form method="GET" action="{{ route('creator.frames.index') }}" class="space-y-3">
+            @if(request('type'))
+                <input type="hidden" name="type" value="{{ request('type') }}">
+            @endif
 
             <div class="flex flex-col xl:flex-row items-stretch gap-3">
                 <div class="relative flex-1">
@@ -135,9 +127,9 @@
 
                 @php
                     $typeOptions = [
-                        '' => 'Semua Frame',
-                        'free' => 'Gratis',
-                        'premium' => 'Premium',
+                        '' => 'Semua Frame ('.$totalFrames.')',
+                        'free' => 'Gratis ('.($freeFramesCount ?? 0).')',
+                        'premium' => 'Premium ('.($premiumFramesCount ?? 0).')',
                     ];
                 @endphp
 

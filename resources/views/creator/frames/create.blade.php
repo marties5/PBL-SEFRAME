@@ -47,6 +47,16 @@
         </div>
 
         <div class="flex items-center gap-3 w-full sm:w-auto justify-end flex-wrap text-xs">
+            <div class="flex items-center gap-2">
+                <span id="localStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="font-mono text-[11px] text-neutral-600">
+                    Penyimpanan: <strong class="text-black font-semibold">Lokal Laptop User</strong>
+                </span>
+                <x-info-popover title="Penyimpanan Lokal">
+                    Perubahan koordinat slot disimpan otomatis di memori browser lokal laptop Anda (tanpa query realtime ke database). Data akan disimpan permanen ke database saat Anda menekan tombol "Simpan &amp; Publikasikan Frame".
+                </x-info-popover>
+            </div>
+            <span class="text-neutral-300">&bull;</span>
             <x-badge class="bg-white text-[10px]" id="localSaveTime">Siap</x-badge>
             <x-button variant="secondary" size="sm" type="button" onclick="clearLocalStorageDraft(true)" class="text-[11px] h-8 px-2.5" title="Reset draft lokal dan kembali ke awal">
                 Reset Draft
