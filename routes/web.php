@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PaymentSettingController;
+use App\Http\Controllers\Admin\PayoutAdminController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SessionController as AdminSessionController;
+use App\Http\Controllers\Admin\TokenLedgerController;
 use App\Http\Controllers\Admin\TokenRateController;
 use App\Http\Controllers\Admin\TopupAdminController;
 use App\Http\Controllers\Admin\UserController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Creator\DashboardController as CreatorDashboardController;
 use App\Http\Controllers\Creator\FrameController;
+use App\Http\Controllers\Creator\PayoutController as CreatorPayoutController;
 use App\Http\Controllers\Creator\RegisterController as CreatorRegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FrameCatalogController;
@@ -37,7 +40,7 @@ Route::get('/', function () {
 // Webhook Midtrans (tanpa auth/CSRF; divalidasi lewat signature)
 Route::post('/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
 
-//Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
+// Tautan Cepat Masuk Bilik Foto & Akses Sesi Real untuk Tamu / Guest (Tanpa Login)
 Route::get('/room/{code}', [PhotoSessionController::class, 'joinByCode'])->name('room.join');
 
 Route::prefix('user')->name('user.')->group(function () {
@@ -55,10 +58,10 @@ Route::prefix('user')->name('user.')->group(function () {
     Route::post('/sessions/join', [PhotoSessionController::class, 'join'])->name('sessions.join');
 });
 
-//Alias rute sesi langsung: /sessions/{uuid}
+// Alias rute sesi langsung: /sessions/{uuid}
 Route::get('/sessions/{session:uuid}', [PhotoSessionController::class, 'show']);
 
-//Khusus guest
+// Khusus guest
 Route::middleware('guest')->group(function () {
     // Registrasi Pengguna Biasa (Default Role: User)
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -86,11 +89,11 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1')->name('password.update');
 });
 
-//Khusus yang sudah login
+// Khusus yang sudah login
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    //Redirect otomatis sesuai role
+    // Redirect otomatis sesuai role
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Top-up token via Midtrans (semua role yang login) + alias endpoint sesuai spesifikasi /v1/topup
@@ -109,7 +112,7 @@ Route::middleware('auth')->group(function () {
     // Katalog publik semua frame yang dipublikasikan kreator
     Route::get('/frames', [FrameCatalogController::class, 'index'])->name('frames.index');
 
-    //Group Khusus Super Admin
+    // Group Khusus Super Admin
     Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
@@ -134,6 +137,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/topups/{topup}/approve-review', [TopupAdminController::class, 'approveReview'])->name('topups.approve-review');
             Route::post('/topups/{topup}/reject-review', [TopupAdminController::class, 'rejectReview'])->name('topups.reject-review');
             Route::post('/topups/{topup}/clawback', [TopupAdminController::class, 'clawback'])->name('topups.clawback');
+
+            Route::get('/payouts', [PayoutAdminController::class, 'index'])->name('payouts');
+            Route::post('/payouts/{payout}/approve', [PayoutAdminController::class, 'approve'])->name('payouts.approve');
+            Route::post('/payouts/{payout}/mark-transferred', [PayoutAdminController::class, 'markTransferred'])->name('payouts.mark-transferred');
+            Route::post('/payouts/{payout}/reject', [PayoutAdminController::class, 'reject'])->name('payouts.reject');
+
+            Route::get('/ledger', TokenLedgerController::class)->name('ledger');
         });
         // User Management [NEWREQ002]
         Route::resource('users', UserController::class);
@@ -149,9 +159,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', CreatorDashboardController::class)->name('dashboard');
         Route::get('/frames/select-ratio', [FrameController::class, 'selectRatio'])->name('frames.select-ratio');
         Route::resource('frames', FrameController::class);
+
+        Route::get('/payouts', [CreatorPayoutController::class, 'index'])->name('payouts.index');
+        Route::post('/payouts', [CreatorPayoutController::class, 'store'])->middleware('throttle:10,1')->name('payouts.store');
+        Route::get('/payouts/{payout}/proof', [CreatorPayoutController::class, 'proof'])->name('payouts.proof');
     });
 
-    //Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
+    // Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)
     Route::prefix('user')->name('user.')->group(function () {
         Route::get('/dashboard', UserDashboardController::class)->middleware('role:user')->name('dashboard');
         Route::post('/sessions', [PhotoSessionController::class, 'store'])->name('sessions.store');

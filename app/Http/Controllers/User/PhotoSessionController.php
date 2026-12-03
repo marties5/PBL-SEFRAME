@@ -4,10 +4,12 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Frame;
+use App\Models\LedgerEntry;
 use App\Models\PhotoSession;
 use App\Models\SessionPhoto;
 use App\Models\TokenLot;
 use App\Models\Wallet;
+use App\Services\Payment\CreatorPayoutService;
 use App\Services\Payment\TopupCreditService;
 use App\Services\Session\RoomRoster;
 use Illuminate\Http\JsonResponse;
@@ -941,9 +943,9 @@ class PhotoSessionController extends Controller
     /**
      * Step 6: Lakukan pembayaran dengan token yang dimiliki untuk membuka download & penyimpanan hasil HD bagi semua user di room.
      */
-    public function payWithTokens(Request $request, string $uuid, TopupCreditService $crediting): JsonResponse
+    public function payWithTokens(Request $request, string $uuid, TopupCreditService $crediting, CreatorPayoutService $payouts): JsonResponse
     {
-        $session = PhotoSession::where('uuid', $uuid)->with('host')->firstOrFail();
+        $session = PhotoSession::where('uuid', $uuid)->with(['host', 'frame.creator'])->firstOrFail();
 
         if (! $session->is_paid && ($session->status === 'cancelled' || $session->isExpired())) {
             $reason = $session->status === 'cancelled' ? 'cancelled' : $session->expiryReason();
@@ -966,9 +968,9 @@ class PhotoSessionController extends Controller
             ], 401);
         }
 
-        // Opsi klaim token demo untuk pengujian cepat jika diminta
+        // Opsi klaim token demo untuk pengujian cepat jika diminta (tetap seimbang di ledger)
         if ($request->boolean('claim_demo_tokens')) {
-            DB::transaction(function () use ($payer) {
+            DB::transaction(function () use ($payer, $session) {
                 $wallet = Wallet::firstOrCreate(['user_id' => $payer->id], ['token_balance' => 0]);
                 $wallet->increment('token_balance', 5);
                 TokenLot::create([
@@ -977,6 +979,29 @@ class PhotoSessionController extends Controller
                     'token_source' => 'BONUS',
                     'initial_tokens' => 5,
                     'remaining_tokens' => 5,
+                ]);
+                LedgerEntry::create([
+                    'topup_id' => null,
+                    'wallet_id' => null,
+                    'journal' => 'DEMO',
+                    'account' => 'PROMO_EXPENSE',
+                    'direction' => 'DEBIT',
+                    'unit' => 'TOKEN',
+                    'amount' => 5,
+                    'ref_type' => 'PHOTO_SESSION',
+                    'ref_id' => $session->id,
+                ]);
+                LedgerEntry::create([
+                    'topup_id' => null,
+                    'wallet_id' => $wallet->id,
+                    'journal' => 'DEMO',
+                    'account' => 'USER_WALLET',
+                    'direction' => 'CREDIT',
+                    'unit' => 'TOKEN',
+                    'amount' => 5,
+                    'token_source' => 'BONUS',
+                    'ref_type' => 'PHOTO_SESSION',
+                    'ref_id' => $session->id,
                 ]);
             });
         }
@@ -1020,6 +1045,9 @@ class PhotoSessionController extends Controller
             'expires_at' => now()->addDays($retentionDays),
             'room_state' => $roomState,
         ]);
+
+        // Kreditkan royalti otomatis ke dompet Creator pemilik frame (jika frame milik akun Creator)
+        $payouts->creditCreatorRoyalty($session);
 
         $wallet = Wallet::where('user_id', $payer->id)->first();
 

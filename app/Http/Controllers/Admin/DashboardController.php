@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PayoutStatus;
 use App\Enums\TopupStatus;
 use App\Http\Controllers\Controller;
+use App\Models\CreatorPayout;
 use App\Models\Frame;
 use App\Models\LedgerEntry;
 use App\Models\PhotoSession;
@@ -106,6 +108,9 @@ class DashboardController extends Controller
         $activeSessionsCount = (int) PhotoSession::active()->count();
         $activeFramesCount = (int) Frame::active()->count();
         $recentTopups = Topup::with('user')->latest('id')->limit(6)->get();
+        $pendingPayoutsCount = (int) CreatorPayout::where('status', PayoutStatus::Pending->value)->count();
+        $approvedPayoutsCount = (int) CreatorPayout::where('status', PayoutStatus::Approved->value)->count();
+        $totalPaidOutIdr = (int) CreatorPayout::where('status', PayoutStatus::Transferred->value)->sum('amount_idr');
 
         return view('admin.dashboard', [
             'totalRevenueIdr' => $totalRevenueIdr,
@@ -137,6 +142,9 @@ class DashboardController extends Controller
             'activeSessionsCount' => $activeSessionsCount,
             'activeFramesCount' => $activeFramesCount,
             'recentTopups' => $recentTopups,
+            'pendingPayoutsCount' => $pendingPayoutsCount,
+            'approvedPayoutsCount' => $approvedPayoutsCount,
+            'totalPaidOutIdr' => $totalPaidOutIdr,
         ]);
     }
 }

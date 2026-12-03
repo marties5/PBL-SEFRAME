@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Frame;
 use App\Models\PhotoSession;
 use App\Models\SessionPhoto;
+use App\Services\Payment\CreatorPayoutService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,9 +15,13 @@ class DashboardController extends Controller
     /**
      * Tampilkan halaman dashboard kreator dengan ringkasan statistik & katalog frame aktif dari database.
      */
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, CreatorPayoutService $payouts): View
     {
-        $baseQuery = Frame::managedBy($request->user());
+        $user = $request->user();
+        $payouts->syncUncreditedSessionRoyalties($user);
+        $balance = $payouts->balanceBreakdown($user);
+
+        $baseQuery = Frame::managedBy($user);
 
         $totalFrames = (clone $baseQuery)->count();
         $activeFrames = (clone $baseQuery)->where('is_active', true)->count();
@@ -61,7 +66,8 @@ class DashboardController extends Controller
             'totalRoyaltyTokens',
             'paidSessionsCount',
             'totalPhotosGenerated',
-            'frames'
+            'frames',
+            'balance',
         ));
     }
 }

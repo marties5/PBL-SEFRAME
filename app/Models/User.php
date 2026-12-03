@@ -75,6 +75,14 @@ class User extends Authenticatable
         return $this->hasMany(PhotoSession::class, 'host_id');
     }
 
+    /**
+     * Permintaan penukaran token milik kreator ini.
+     */
+    public function creatorPayouts(): HasMany
+    {
+        return $this->hasMany(CreatorPayout::class);
+    }
+
     public function roleSlug(): RoleSlug
     {
         return RoleSlug::from($this->role->slug);

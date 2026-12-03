@@ -19,6 +19,8 @@ return [
 
     'sessions_disk' => (env('AWS_SECRET_ACCESS_KEY') && env('SESSIONS_DISK')) ? env('SESSIONS_DISK') : 'public',
 
+    'payouts_disk' => env('PAYOUTS_DISK', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

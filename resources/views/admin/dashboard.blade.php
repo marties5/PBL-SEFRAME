@@ -18,6 +18,21 @@
         </div>
     @endif
 
+    @if (($pendingPayoutsCount ?? 0) > 0 || ($approvedPayoutsCount ?? 0) > 0)
+        <div class="border border-black bg-[#f0fdf9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-teal-950">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <x-badge variant="mint">PENUKARAN TOKEN CREATOR</x-badge>
+                    <strong class="font-mono">{{ $pendingPayoutsCount }} Menunggu Approval &bull; {{ $approvedPayoutsCount }} Siap Ditransfer Manual</strong>
+                </div>
+                <p class="text-teal-900">Tinjau pengajuan pencairan kreator, lakukan auto-deduct token, dan unggah bukti transfer manual.</p>
+            </div>
+            <x-button size="sm" href="{{ route('admin.payments.payouts') }}" class="whitespace-nowrap">
+                Kelola Penukaran Creator &rarr;
+            </x-button>
+        </div>
+    @endif
+
     <!-- Header Banner (DESIGN.md: Serif-Sans Split & Asymmetric Breathing Room) -->
     <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -36,7 +51,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-                <x-button variant="secondary" size="sm" href="{{ route('admin.payments.settings') }}">Konfigurasi Midtrans</x-button>
+                <x-button variant="secondary" size="sm" href="{{ route('admin.payments.ledger') }}">Log Token &amp; Audit Fraud</x-button>
+                <x-button variant="secondary" size="sm" href="{{ route('admin.payments.payouts') }}">Penukaran Creator</x-button>
                 <x-button size="sm" href="{{ route('admin.payments.topups') }}">Kelola Top-Up &rarr;</x-button>
             </div>
         </div>
