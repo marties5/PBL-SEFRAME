@@ -437,7 +437,7 @@
                             <div class="text-center">
                                 <span class="text-[11px] text-neutral-500 font-light inline-flex items-center gap-1">
                                     <span>Tersimpan di database &amp; dapat langsung diuji coba</span>
-                                    <x-info-popover title="Penyimpanan &amp; Publikasi">
+                                    <x-info-popover title="Penyimpanan & Publikasi">
                                         Perubahan koordinat slot dan berkas frame akan langsung diperbarui ke Database Server saat Anda menekan tombol di atas.
                                     </x-info-popover>
                                 </span>
