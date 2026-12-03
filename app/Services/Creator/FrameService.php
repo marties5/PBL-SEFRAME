@@ -4,12 +4,15 @@ namespace App\Services\Creator;
 
 use App\Models\Frame;
 use App\Models\User;
+use App\Services\Payment\AuditLogger;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class FrameService
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * Simpan frame baru beserta file overlay-nya.
      *
@@ -20,7 +23,7 @@ class FrameService
         $path = $this->storeOverlay($overlay);
         $layoutConfig = $this->parseLayoutConfig($data['layout_config']);
 
-        return Frame::create([
+        $frame = Frame::create([
             'creator_id' => $creator->id,
             'updated_by' => $creator->id,
             'title' => $data['title'],
@@ -34,6 +37,16 @@ class FrameService
             'price_points' => (int) ($data['price_points'] ?? 0),
             'is_active' => true,
         ]);
+
+        $this->audit->log(
+            $creator,
+            'frame.created',
+            $frame,
+            null,
+            $frame->only(['id', 'title', 'slug', 'aspect_ratio', 'slot_count', 'price_points', 'is_active'])
+        );
+
+        return $frame;
     }
 
     /**
@@ -43,6 +56,8 @@ class FrameService
      */
     public function update(Frame $frame, array $data, ?UploadedFile $overlay = null, ?User $editor = null): Frame
     {
+        $before = $frame->only(['title', 'aspect_ratio', 'slot_count', 'price_points', 'is_active', 'overlay_path']);
+
         if ($overlay) {
             $this->deleteOverlay($frame);
             $path = $this->storeOverlay($overlay);
@@ -69,16 +84,28 @@ class FrameService
 
         $frame->save();
 
+        $this->audit->log(
+            $editor,
+            'frame.updated',
+            $frame,
+            $before,
+            $frame->only(['title', 'aspect_ratio', 'slot_count', 'price_points', 'is_active', 'overlay_path'])
+        );
+
         return $frame;
     }
 
     /**
      * Hapus frame beserta file fisiknya.
      */
-    public function delete(Frame $frame): void
+    public function delete(Frame $frame, ?User $actor = null): void
     {
+        $before = $frame->only(['id', 'title', 'slug', 'creator_id', 'price_points']);
+
         $this->deleteOverlay($frame);
         $frame->delete();
+
+        $this->audit->log($actor, 'frame.deleted', null, $before, null);
     }
 
     private function framesDisk(): string

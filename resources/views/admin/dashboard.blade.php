@@ -50,7 +50,8 @@
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <x-button variant="secondary" size="sm" href="{{ route('admin.logs.index') }}">Laravel Logs</x-button>
                 <x-button variant="secondary" size="sm" href="{{ route('admin.payments.ledger') }}">Log Token &amp; Audit Fraud</x-button>
                 <x-button variant="secondary" size="sm" href="{{ route('admin.payments.payouts') }}">Penukaran Creator</x-button>
                 <x-button size="sm" href="{{ route('admin.payments.topups') }}">Kelola Top-Up &rarr;</x-button>
