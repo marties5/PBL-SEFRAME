@@ -69,7 +69,7 @@
         <x-stat-card
             title="STATUS BILIK"
             :value="$activeSession ? 'Bilik Aktif' : 'Kamera Siap'"
-            :subtext="$activeSession ? 'Kode: ' . $activeSession->session_code . ' (' . strtoupper($activeSession->status) . ')' : 'WebRTC &amp; Canvas Sinkron'"
+            :subtext="$activeSession ? 'Kode: ' . $activeSession->session_code . ' (' . strtoupper($activeSession->status) . ')' : 'WebRTC & Canvas Sinkron'"
             :badge="$activeSession ? 'LIVE' : 'SIAP'"
             badgeType="mint"
             :footer="$activeSession ? ('SESI: ' . $activeSession->title) : 'PERAMBAN: CHROME / SAFARI'"
@@ -78,7 +78,7 @@
         <x-stat-card
             title="SALDO TOKEN"
             value="{{ number_format($wallet->token_balance ?? 0, 0, ',', '.') }} Token"
-            subtext="Dompet closed-loop untuk frame &amp; sesi"
+            subtext="Dompet closed-loop untuk frame & sesi"
             badge="WALLET"
             badgeType="mint"
             footer="TOP UP VIA MIDTRANS SNAP"
@@ -96,7 +96,7 @@
         <x-stat-card
             title="STRIP TERSIMPAN"
             value="{{ $savedPhotosCount }} Foto HD"
-            subtext="Tersimpan di database &amp; siap diunduh"
+            subtext="Tersimpan di database & siap diunduh"
             badge="UNDUH"
             badgeType="mono"
             footer="FORMAT: PNG LOSSLESS 300DPI"

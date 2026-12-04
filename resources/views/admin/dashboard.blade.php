@@ -64,7 +64,7 @@
         <x-stat-card
             title="TOTAL PENDAPATAN (IDR)"
             value="Rp{{ number_format($totalRevenueIdr, 0, ',', '.') }}"
-            subtext="Bulan ini: Rp{{ number_format($monthRevenueIdr, 0, ',', '.') }} &bull; Hari ini: Rp{{ number_format($todayRevenueIdr, 0, ',', '.') }}"
+            subtext="Bulan ini: Rp{{ number_format($monthRevenueIdr, 0, ',', '.') }} • Hari ini: Rp{{ number_format($todayRevenueIdr, 0, ',', '.') }}"
             badge="{{ number_format($totalCreditedCount, 0, ',', '.') }} SETTLED"
             badgeType="mint"
             footer="SISA PEMBULATAN: RP{{ number_format($roundingRemainderIdr, 0, ',', '.') }}"
@@ -73,7 +73,7 @@
         <x-stat-card
             title="TOKEN BEREDAR (SUPPLY)"
             value="{{ number_format($circulatingTokens, 0, ',', '.') }} Token"
-            subtext="Utama (MAIN): {{ number_format($circulatingMainTokens, 0, ',', '.') }} &bull; Bonus: {{ number_format($circulatingBonusTokens, 0, ',', '.') }}"
+            subtext="Utama (MAIN): {{ number_format($circulatingMainTokens, 0, ',', '.') }} • Bonus: {{ number_format($circulatingBonusTokens, 0, ',', '.') }}"
             badge="AKTIF DI WALLET"
             badgeType="mint"
             footer="TOTAL DITERBITKAN: {{ number_format($totalMintedTokens, 0, ',', '.') }} TOKEN"
@@ -82,19 +82,19 @@
         <x-stat-card
             title="TOKEN DIGUNAKAN (SPENT)"
             value="{{ number_format($totalSpentTokens, 0, ',', '.') }} Token"
-            subtext="Bulan ini: {{ number_format($monthSpentTokens, 0, ',', '.') }} &bull; Hari ini: {{ number_format($todaySpentTokens, 0, ',', '.') }}"
+            subtext="Bulan ini: {{ number_format($monthSpentTokens, 0, ',', '.') }} • Hari ini: {{ number_format($todaySpentTokens, 0, ',', '.') }}"
             badge="BURN {{ $burnRatePercent }}%"
             badgeType="mono"
             footer="{{ number_format($spendTransactionsCount, 0, ',', '.') }} SESI FRAME BERBAYAR"
         />
 
         <x-stat-card
-            title="INTEGRITAS LEDGER &amp; RISIKO"
+            title="INTEGRITAS LEDGER & RISIKO"
             value="{{ $ledgerDiscrepancy === 0 ? 'Seimbang (0)' : 'Selisih '.$ledgerDiscrepancy }}"
             subtext="Antrean Review: {{ $reviewCount }} (Rp{{ number_format($reviewAmountIdr, 0, ',', '.') }})"
             badge="{{ $ledgerDiscrepancy === 0 ? 'VALID' : 'CEK LEDGER' }}"
             badgeType="{{ $ledgerDiscrepancy === 0 ? 'mint' : 'mono' }}"
-            footer="FROZEN WALLET: {{ $frozenWalletsCount }} &bull; CLAWBACK: {{ $clawbackCount }}"
+            footer="FROZEN WALLET: {{ $frozenWalletsCount }} • CLAWBACK: {{ $clawbackCount }}"
         />
     </div>
 

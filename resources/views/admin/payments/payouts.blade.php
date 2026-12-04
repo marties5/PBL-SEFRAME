@@ -13,7 +13,7 @@
             :subtext="number_format($pendingTokens, 0, ',', '.') . ' token siap dipotong otomatis'"
             :badge="$pendingCount > 0 ? 'ACTION NEEDED' : 'BERSIH'"
             :badgeType="$pendingCount > 0 ? 'mint' : 'mono'"
-            footer="TAHAP 1: VERIFIKASI &amp; AUTO-DEDUCT"
+            footer="TAHAP 1: VERIFIKASI & AUTO-DEDUCT"
         />
 
         <x-stat-card
@@ -22,7 +22,7 @@
             :subtext="'Total: Rp' . number_format($approvedAmountIdr, 0, ',', '.')"
             :badge="$approvedCount > 0 ? 'MENUNGGU BUKTI' : 'SELESAI'"
             :badgeType="$approvedCount > 0 ? 'mint' : 'mono'"
-            footer="TAHAP 2: TRANSFER &amp; UPLOAD BUKTI"
+            footer="TAHAP 2: TRANSFER & UPLOAD BUKTI"
         />
 
         <x-stat-card
@@ -37,7 +37,7 @@
         <x-stat-card
             title="INDIKATOR RISIKO FRAUD"
             :value="$flaggedActiveCount . ' Flag Aktif'"
-            subtext="Deteksi rekening bersama &amp; lonjakan frekuensi"
+            subtext="Deteksi rekening bersama & lonjakan frekuensi"
             :badge="$flaggedActiveCount > 0 ? 'PERIKSA AUDIT' : 'AMAN'"
             :badgeType="$flaggedActiveCount > 0 ? 'mono' : 'mint'"
             footer="TERHUBUNG KE LOG AUDIT TOKEN"
