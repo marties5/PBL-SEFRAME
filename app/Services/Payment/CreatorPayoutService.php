@@ -4,6 +4,7 @@ namespace App\Services\Payment;
 
 use App\Enums\PayoutStatus;
 use App\Models\CreatorPayout;
+use App\Models\Frame;
 use App\Models\LedgerEntry;
 use App\Models\PhotoSession;
 use App\Models\TokenLot;
@@ -148,7 +149,7 @@ class CreatorPayoutService
         $uncreditedSessions = PhotoSession::query()
             ->where('is_paid', true)
             ->where('unlock_cost', '>', 0)
-            ->whereHas('frame', fn ($q) => $q->where('creator_id', $creator->id))
+            ->whereIn('frame_id', Frame::query()->select('id')->where('creator_id', $creator->id))
             ->whereNotExists(function ($sub) {
                 $sub->select(DB::raw(1))
                     ->from('ledger_entries')

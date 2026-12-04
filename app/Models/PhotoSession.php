@@ -349,16 +349,18 @@ class PhotoSession extends Model
 
         static::query()
             ->whereIn('status', ['waiting', 'ready', 'in_progress', 'awaiting_payment', 'cancelled', 'completed'])
-            ->each(function (PhotoSession $session) use (&$purged) {
-                if ($session->isExpired()) {
-                    $session->purge();
-                    $purged++;
+            ->chunkById(100, function ($sessions) use (&$purged) {
+                foreach ($sessions as $session) {
+                    if ($session->isExpired()) {
+                        $session->purge();
+                        $purged++;
 
-                    return;
-                }
+                        continue;
+                    }
 
-                if ($session->is_paid && ! ($session->room_state['room_closed'] ?? false) && $session->isLiveRoomClosed()) {
-                    $session->closeLiveRoom(false);
+                    if ($session->is_paid && ! ($session->room_state['room_closed'] ?? false) && $session->isLiveRoomClosed()) {
+                        $session->closeLiveRoom(false);
+                    }
                 }
             });
 

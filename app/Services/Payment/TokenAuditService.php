@@ -27,33 +27,55 @@ class TokenAuditService
         $todayStart = $now->copy()->startOfDay();
         $monthStart = $now->copy()->startOfMonth();
 
-        $inQuery = LedgerEntry::query()
+        // 14 agregasi ledger digabung menjadi satu pemindaian tabel (conditional aggregation)
+        $sums = [
+            'total_in' => ["direction = 'CREDIT'", []],
+            'today_in' => ["direction = 'CREDIT' AND created_at >= ?", [$todayStart]],
+            'month_in' => ["direction = 'CREDIT' AND created_at >= ?", [$monthStart]],
+            'topup_main_in' => ["direction = 'CREDIT' AND journal = 'J2'", []],
+            'promo_bonus_in' => ["direction = 'CREDIT' AND journal = 'J3'", []],
+            'trial_demo_in' => ["direction = 'CREDIT' AND journal IN ('TRIAL', 'DEMO')", []],
+            'royalty_in' => ["direction = 'CREDIT' AND journal = 'ROYALTY'", []],
+            'payout_reversal_in' => ["direction = 'CREDIT' AND journal = 'PAYOUT_REV'", []],
+            'total_out' => ["direction = 'DEBIT'", []],
+            'today_out' => ["direction = 'DEBIT' AND created_at >= ?", [$todayStart]],
+            'month_out' => ["direction = 'DEBIT' AND created_at >= ?", [$monthStart]],
+            'session_spend_out' => ["direction = 'DEBIT' AND journal = 'SPEND'", []],
+            'creator_payout_out' => ["direction = 'DEBIT' AND journal = 'PAYOUT'", []],
+            'clawback_out' => ["direction = 'DEBIT' AND journal IN ('R2', 'R3')", []],
+        ];
+
+        $selects = [];
+        $bindings = [];
+        foreach ($sums as $alias => [$condition, $conditionBindings]) {
+            $selects[] = "COALESCE(SUM(CASE WHEN {$condition} THEN amount END), 0) AS {$alias}";
+            $bindings = array_merge($bindings, $conditionBindings);
+        }
+
+        $row = LedgerEntry::query()
+            ->toBase()
             ->where('unit', 'TOKEN')
             ->where('account', 'USER_WALLET')
-            ->where('direction', 'CREDIT');
+            ->selectRaw(implode(', ', $selects), $bindings)
+            ->first();
 
-        $outQuery = LedgerEntry::query()
-            ->where('unit', 'TOKEN')
-            ->where('account', 'USER_WALLET')
-            ->where('direction', 'DEBIT');
+        $totalTokensIn = (int) $row->total_in;
+        $todayTokensIn = (int) $row->today_in;
+        $monthTokensIn = (int) $row->month_in;
 
-        $totalTokensIn = (int) (clone $inQuery)->sum('amount');
-        $todayTokensIn = (int) (clone $inQuery)->where('created_at', '>=', $todayStart)->sum('amount');
-        $monthTokensIn = (int) (clone $inQuery)->where('created_at', '>=', $monthStart)->sum('amount');
+        $topupMainIn = (int) $row->topup_main_in;
+        $promoBonusIn = (int) $row->promo_bonus_in;
+        $trialAndDemoIn = (int) $row->trial_demo_in;
+        $royaltyIn = (int) $row->royalty_in;
+        $payoutReversalIn = (int) $row->payout_reversal_in;
 
-        $topupMainIn = (int) (clone $inQuery)->where('journal', 'J2')->sum('amount');
-        $promoBonusIn = (int) (clone $inQuery)->where('journal', 'J3')->sum('amount');
-        $trialAndDemoIn = (int) (clone $inQuery)->whereIn('journal', ['TRIAL', 'DEMO'])->sum('amount');
-        $royaltyIn = (int) (clone $inQuery)->where('journal', 'ROYALTY')->sum('amount');
-        $payoutReversalIn = (int) (clone $inQuery)->where('journal', 'PAYOUT_REV')->sum('amount');
+        $totalTokensOut = (int) $row->total_out;
+        $todayTokensOut = (int) $row->today_out;
+        $monthTokensOut = (int) $row->month_out;
 
-        $totalTokensOut = (int) (clone $outQuery)->sum('amount');
-        $todayTokensOut = (int) (clone $outQuery)->where('created_at', '>=', $todayStart)->sum('amount');
-        $monthTokensOut = (int) (clone $outQuery)->where('created_at', '>=', $monthStart)->sum('amount');
-
-        $sessionSpendOut = (int) (clone $outQuery)->where('journal', 'SPEND')->sum('amount');
-        $creatorPayoutOut = (int) (clone $outQuery)->where('journal', 'PAYOUT')->sum('amount');
-        $clawbackOut = (int) (clone $outQuery)->whereIn('journal', ['R2', 'R3'])->sum('amount');
+        $sessionSpendOut = (int) $row->session_spend_out;
+        $creatorPayoutOut = (int) $row->creator_payout_out;
+        $clawbackOut = (int) $row->clawback_out;
 
         $circulatingWalletTokens = (int) Wallet::sum('token_balance');
         $expectedNetTokens = $totalTokensIn - $totalTokensOut;

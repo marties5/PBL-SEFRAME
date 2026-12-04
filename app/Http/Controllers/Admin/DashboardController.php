@@ -15,55 +15,105 @@ use App\Models\Topup;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Services\Payment\RateService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /**
+     * Statistik agregat dashboard di-cache singkat (30 detik) karena berisi puluhan agregasi
+     * pada tabel besar (topups, ledger_entries) di database jarak jauh.
+     */
+    private const STATS_TTL_SECONDS = 30;
+
     public function __invoke(RateService $rates): View
+    {
+        $stats = Cache::remember('admin_dashboard:stats', now()->addSeconds(self::STATS_TTL_SECONDS), fn () => $this->buildStats());
+
+        $activeSessions = PhotoSession::active()->with(['host', 'frame'])->latest()->limit(5)->get();
+        $recentTopups = Topup::with('user')->latest('id')->limit(6)->get();
+
+        return view('admin.dashboard', $stats + [
+            'activeRate' => $rates->activeRate(),
+            'activeSessions' => $activeSessions,
+            'recentTopups' => $recentTopups,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildStats(): array
     {
         $now = now();
         $todayStart = $now->copy()->startOfDay();
         $monthStart = $now->copy()->startOfMonth();
 
-        // 1. Monitoring Jumlah Pendapatan (IDR) dari transaksi CREDITED
-        $creditedQuery = Topup::where('status', TopupStatus::Credited->value);
+        $credited = TopupStatus::Credited->value;
 
-        $totalRevenueIdr = (int) (clone $creditedQuery)->sum('amount');
-        $totalCreditedCount = (int) (clone $creditedQuery)->count();
-        $todayRevenueIdr = (int) (clone $creditedQuery)->where('credited_at', '>=', $todayStart)->sum('amount');
-        $monthRevenueIdr = (int) (clone $creditedQuery)->where('credited_at', '>=', $monthStart)->sum('amount');
-        $roundingRemainderIdr = (int) (clone $creditedQuery)->sum('rounding_remainder_idr');
+        // 1. Seluruh agregat top-up dalam satu query (pendapatan, review, clawback, token terbit)
+        $topup = Topup::query()->toBase()->selectRaw(
+            'COALESCE(SUM(CASE WHEN status = ? THEN amount END), 0) AS revenue_total,
+             COUNT(CASE WHEN status = ? THEN 1 END) AS credited_count,
+             COALESCE(SUM(CASE WHEN status = ? AND credited_at >= ? THEN amount END), 0) AS revenue_today,
+             COALESCE(SUM(CASE WHEN status = ? AND credited_at >= ? THEN amount END), 0) AS revenue_month,
+             COALESCE(SUM(CASE WHEN status = ? THEN rounding_remainder_idr END), 0) AS rounding_total,
+             COALESCE(SUM(CASE WHEN status = ? THEN base_tokens END), 0) AS minted_base,
+             COALESCE(SUM(CASE WHEN status = ? THEN bonus_tokens END), 0) AS minted_bonus,
+             COUNT(CASE WHEN status = ? THEN 1 END) AS review_count,
+             COALESCE(SUM(CASE WHEN status = ? THEN amount END), 0) AS review_amount,
+             COUNT(CASE WHEN status = ? THEN 1 END) AS clawback_count',
+            [
+                $credited, $credited,
+                $credited, $todayStart,
+                $credited, $monthStart,
+                $credited, $credited, $credited,
+                TopupStatus::Review->value, TopupStatus::Review->value,
+                TopupStatus::ClawedBack->value,
+            ]
+        )->first();
 
-        $reviewQuery = Topup::where('status', TopupStatus::Review->value);
-        $reviewCount = (int) (clone $reviewQuery)->count();
-        $reviewAmountIdr = (int) (clone $reviewQuery)->sum('amount');
+        // 2. Seluruh agregat ledger (token terpakai & invarian wallet) dalam satu query
+        $spendCondition = "journal = 'SPEND' AND account = 'TOKEN_REVENUE' AND direction = 'CREDIT' AND unit = 'TOKEN'";
+        $ledger = LedgerEntry::query()->toBase()->selectRaw(
+            "COALESCE(SUM(CASE WHEN {$spendCondition} THEN amount END), 0) AS spent_total,
+             COALESCE(SUM(CASE WHEN {$spendCondition} AND created_at >= ? THEN amount END), 0) AS spent_today,
+             COALESCE(SUM(CASE WHEN {$spendCondition} AND created_at >= ? THEN amount END), 0) AS spent_month,
+             COUNT(CASE WHEN {$spendCondition} THEN 1 END) AS spend_count,
+             COALESCE(SUM(CASE WHEN account = 'USER_WALLET' AND unit = 'TOKEN' AND direction = 'CREDIT' THEN amount END), 0) AS wallet_credit,
+             COALESCE(SUM(CASE WHEN account = 'USER_WALLET' AND unit = 'TOKEN' AND direction = 'DEBIT' THEN amount END), 0) AS wallet_debit",
+            [$todayStart, $monthStart]
+        )->first();
 
-        // 2. Monitoring Jumlah Token Beredar (Circulating Supply) & Diterbitkan (Minted)
-        $circulatingTokens = (int) Wallet::sum('token_balance');
-        $circulatingMainTokens = (int) TokenLot::where('token_source', 'MAIN')->sum('remaining_tokens');
-        $circulatingBonusTokens = (int) TokenLot::where('token_source', 'BONUS')->sum('remaining_tokens');
+        $wallet = Wallet::query()->toBase()->selectRaw(
+            'COALESCE(SUM(token_balance), 0) AS circulating, COUNT(CASE WHEN is_frozen THEN 1 END) AS frozen_count'
+        )->first();
 
-        $mintedBaseTokens = (int) (clone $creditedQuery)->sum('base_tokens');
-        $mintedBonusTokens = (int) (clone $creditedQuery)->sum('bonus_tokens');
-        $totalMintedTokens = $mintedBaseTokens + $mintedBonusTokens;
+        $lots = TokenLot::query()->toBase()
+            ->selectRaw('token_source, COALESCE(SUM(remaining_tokens), 0) AS remaining')
+            ->whereIn('token_source', ['MAIN', 'BONUS'])
+            ->groupBy('token_source')
+            ->pluck('remaining', 'token_source');
 
-        // 3. Monitoring Token Digunakan (Token Burn / Consumption dari Ledger SPEND)
-        $spendQuery = LedgerEntry::where('journal', 'SPEND')
-            ->where('account', 'TOKEN_REVENUE')
-            ->where('direction', 'CREDIT')
-            ->where('unit', 'TOKEN');
+        $payouts = CreatorPayout::query()->toBase()
+            ->selectRaw('status, COUNT(*) AS total, COALESCE(SUM(amount_idr), 0) AS amount_idr')
+            ->whereIn('status', [PayoutStatus::Pending->value, PayoutStatus::Approved->value, PayoutStatus::Transferred->value])
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
 
-        $totalSpentTokens = (int) (clone $spendQuery)->sum('amount');
-        $todaySpentTokens = (int) (clone $spendQuery)->where('created_at', '>=', $todayStart)->sum('amount');
-        $monthSpentTokens = (int) (clone $spendQuery)->where('created_at', '>=', $monthStart)->sum('amount');
-        $spendTransactionsCount = (int) (clone $spendQuery)->count();
+        $circulatingTokens = (int) $wallet->circulating;
+        $totalMintedTokens = (int) $topup->minted_base + (int) $topup->minted_bonus;
+        $totalSpentTokens = (int) $ledger->spent_total;
 
         $burnRatePercent = $totalMintedTokens > 0
             ? (int) intdiv($totalSpentTokens * 100, $totalMintedTokens)
             : 0;
 
-        // Top Frame Berbayar berdasarkan konsumsi token
+        $expectedWalletBalance = (int) $ledger->wallet_credit - (int) $ledger->wallet_debit;
+
+        // 3. Top frame berbayar berdasarkan konsumsi token
         $topFramesByToken = DB::table('ledger_entries')
             ->join('photo_sessions', 'ledger_entries.ref_id', '=', 'photo_sessions.id')
             ->join('frames', 'photo_sessions.frame_id', '=', 'frames.id')
@@ -84,67 +134,36 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // 4. Kesehatan Invarian Buku Besar & Risiko
-        $ledgerWalletCredit = (int) LedgerEntry::where('account', 'USER_WALLET')
-            ->where('unit', 'TOKEN')
-            ->where('direction', 'CREDIT')
-            ->sum('amount');
-
-        $ledgerWalletDebit = (int) LedgerEntry::where('account', 'USER_WALLET')
-            ->where('unit', 'TOKEN')
-            ->where('direction', 'DEBIT')
-            ->sum('amount');
-
-        $expectedWalletBalance = $ledgerWalletCredit - $ledgerWalletDebit;
-        $ledgerDiscrepancy = $circulatingTokens - $expectedWalletBalance;
-        $frozenWalletsCount = (int) Wallet::where('is_frozen', true)->count();
-        $clawbackCount = (int) Topup::where('status', TopupStatus::ClawedBack->value)->count();
-
-        // 5. Statistik Operasional Aplikasi & Transaksi Terbaru
-        $activeRate = $rates->activeRate();
-        $activePromotionsCount = (int) Promotion::runningAt($now)->count();
-        $totalUsersCount = (int) User::count();
-        $activeSessions = PhotoSession::active()->with(['host', 'frame'])->latest()->limit(5)->get();
-        $activeSessionsCount = (int) PhotoSession::active()->count();
-        $activeFramesCount = (int) Frame::active()->count();
-        $recentTopups = Topup::with('user')->latest('id')->limit(6)->get();
-        $pendingPayoutsCount = (int) CreatorPayout::where('status', PayoutStatus::Pending->value)->count();
-        $approvedPayoutsCount = (int) CreatorPayout::where('status', PayoutStatus::Approved->value)->count();
-        $totalPaidOutIdr = (int) CreatorPayout::where('status', PayoutStatus::Transferred->value)->sum('amount_idr');
-
-        return view('admin.dashboard', [
-            'totalRevenueIdr' => $totalRevenueIdr,
-            'totalCreditedCount' => $totalCreditedCount,
-            'todayRevenueIdr' => $todayRevenueIdr,
-            'monthRevenueIdr' => $monthRevenueIdr,
-            'roundingRemainderIdr' => $roundingRemainderIdr,
-            'reviewCount' => $reviewCount,
-            'reviewAmountIdr' => $reviewAmountIdr,
+        return [
+            'totalRevenueIdr' => (int) $topup->revenue_total,
+            'totalCreditedCount' => (int) $topup->credited_count,
+            'todayRevenueIdr' => (int) $topup->revenue_today,
+            'monthRevenueIdr' => (int) $topup->revenue_month,
+            'roundingRemainderIdr' => (int) $topup->rounding_total,
+            'reviewCount' => (int) $topup->review_count,
+            'reviewAmountIdr' => (int) $topup->review_amount,
             'circulatingTokens' => $circulatingTokens,
-            'circulatingMainTokens' => $circulatingMainTokens,
-            'circulatingBonusTokens' => $circulatingBonusTokens,
-            'mintedBaseTokens' => $mintedBaseTokens,
-            'mintedBonusTokens' => $mintedBonusTokens,
+            'circulatingMainTokens' => (int) ($lots['MAIN'] ?? 0),
+            'circulatingBonusTokens' => (int) ($lots['BONUS'] ?? 0),
+            'mintedBaseTokens' => (int) $topup->minted_base,
+            'mintedBonusTokens' => (int) $topup->minted_bonus,
             'totalMintedTokens' => $totalMintedTokens,
             'totalSpentTokens' => $totalSpentTokens,
-            'todaySpentTokens' => $todaySpentTokens,
-            'monthSpentTokens' => $monthSpentTokens,
-            'spendTransactionsCount' => $spendTransactionsCount,
+            'todaySpentTokens' => (int) $ledger->spent_today,
+            'monthSpentTokens' => (int) $ledger->spent_month,
+            'spendTransactionsCount' => (int) $ledger->spend_count,
             'burnRatePercent' => $burnRatePercent,
             'topFramesByToken' => $topFramesByToken,
-            'ledgerDiscrepancy' => $ledgerDiscrepancy,
-            'frozenWalletsCount' => $frozenWalletsCount,
-            'clawbackCount' => $clawbackCount,
-            'activeRate' => $activeRate,
-            'activePromotionsCount' => $activePromotionsCount,
-            'totalUsersCount' => $totalUsersCount,
-            'activeSessions' => $activeSessions,
-            'activeSessionsCount' => $activeSessionsCount,
-            'activeFramesCount' => $activeFramesCount,
-            'recentTopups' => $recentTopups,
-            'pendingPayoutsCount' => $pendingPayoutsCount,
-            'approvedPayoutsCount' => $approvedPayoutsCount,
-            'totalPaidOutIdr' => $totalPaidOutIdr,
-        ]);
+            'ledgerDiscrepancy' => $circulatingTokens - $expectedWalletBalance,
+            'frozenWalletsCount' => (int) $wallet->frozen_count,
+            'clawbackCount' => (int) $topup->clawback_count,
+            'activePromotionsCount' => (int) Promotion::runningAt($now)->count(),
+            'totalUsersCount' => (int) User::count(),
+            'activeSessionsCount' => (int) PhotoSession::active()->count(),
+            'activeFramesCount' => (int) Frame::active()->count(),
+            'pendingPayoutsCount' => (int) ($payouts[PayoutStatus::Pending->value]->total ?? 0),
+            'approvedPayoutsCount' => (int) ($payouts[PayoutStatus::Approved->value]->total ?? 0),
+            'totalPaidOutIdr' => (int) ($payouts[PayoutStatus::Transferred->value]->amount_idr ?? 0),
+        ];
     }
 }
