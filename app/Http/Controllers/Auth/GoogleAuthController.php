@@ -6,6 +6,7 @@ use App\Enums\RoleSlug;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Payment\AuditLogger;
 use App\Services\Payment\TrialTokenGrant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,11 +34,13 @@ class GoogleAuthController extends Controller
     /**
      * Tangani callback dari Google OAuth dan masuk/daftarkan pengguna.
      */
-    public function callback(Request $request): RedirectResponse
+    public function callback(Request $request, AuditLogger $audit): RedirectResponse
     {
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (Throwable) {
+            $audit->log(null, 'auth.google_failed', null, null, ['reason' => 'oauth_callback_exception']);
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Gagal mengautentikasi dengan Google. Silakan coba lagi.',
             ]);
@@ -47,6 +50,8 @@ class GoogleAuthController extends Controller
         $googleId = (string) $googleUser->getId();
 
         if (! $email || $googleId === '') {
+            $audit->log(null, 'auth.google_failed', null, null, ['reason' => 'missing_email_or_id']);
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Akun Google tidak memiliki informasi email yang valid.',
             ]);
@@ -60,6 +65,8 @@ class GoogleAuthController extends Controller
         if (! in_array($requestedRole, [RoleSlug::User->value, RoleSlug::Creator->value], true)) {
             $requestedRole = RoleSlug::User->value;
         }
+
+        $wasCreated = false;
 
         if ($user) {
             $updates = [];
@@ -94,10 +101,14 @@ class GoogleAuthController extends Controller
                 'is_active' => true,
             ]);
 
+            $wasCreated = true;
+
             app(TrialTokenGrant::class)->grant($user);
         }
 
         if (! $user->is_active) {
+            $audit->log($user, 'auth.google_blocked_inactive', $user);
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Email atau password salah, atau akun tidak aktif.',
             ]);
@@ -106,6 +117,10 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->put('login_at', now()->timestamp);
+
+        $audit->log($user, $wasCreated ? 'auth.google_registered' : 'auth.google_login', $user, null, [
+            'role' => $user->role?->slug ?? $requestedRole,
+        ]);
 
         return redirect()->intended(route('dashboard'));
     }

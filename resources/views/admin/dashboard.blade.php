@@ -18,6 +18,21 @@
         </div>
     @endif
 
+    @if (($pendingPayoutsCount ?? 0) > 0 || ($approvedPayoutsCount ?? 0) > 0)
+        <div class="border border-black bg-[#f0fdf9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-teal-950">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <x-badge variant="mint">PENUKARAN TOKEN CREATOR</x-badge>
+                    <strong class="font-mono">{{ $pendingPayoutsCount }} Menunggu Approval &bull; {{ $approvedPayoutsCount }} Siap Ditransfer Manual</strong>
+                </div>
+                <p class="text-teal-900">Tinjau pengajuan pencairan kreator, lakukan auto-deduct token, dan unggah bukti transfer manual.</p>
+            </div>
+            <x-button size="sm" href="{{ route('admin.payments.payouts') }}" class="whitespace-nowrap">
+                Kelola Penukaran Creator &rarr;
+            </x-button>
+        </div>
+    @endif
+
     <!-- Header Banner (DESIGN.md: Serif-Sans Split & Asymmetric Breathing Room) -->
     <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -35,8 +50,10 @@
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-                <x-button variant="secondary" size="sm" href="{{ route('admin.payments.settings') }}">Konfigurasi Midtrans</x-button>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <x-button variant="secondary" size="sm" href="{{ route('admin.logs.index') }}">Laravel Logs</x-button>
+                <x-button variant="secondary" size="sm" href="{{ route('admin.payments.ledger') }}">Log Token &amp; Audit Fraud</x-button>
+                <x-button variant="secondary" size="sm" href="{{ route('admin.payments.payouts') }}">Penukaran Creator</x-button>
                 <x-button size="sm" href="{{ route('admin.payments.topups') }}">Kelola Top-Up &rarr;</x-button>
             </div>
         </div>
@@ -47,7 +64,7 @@
         <x-stat-card
             title="TOTAL PENDAPATAN (IDR)"
             value="Rp{{ number_format($totalRevenueIdr, 0, ',', '.') }}"
-            subtext="Bulan ini: Rp{{ number_format($monthRevenueIdr, 0, ',', '.') }} &bull; Hari ini: Rp{{ number_format($todayRevenueIdr, 0, ',', '.') }}"
+            subtext="Bulan ini: Rp{{ number_format($monthRevenueIdr, 0, ',', '.') }} • Hari ini: Rp{{ number_format($todayRevenueIdr, 0, ',', '.') }}"
             badge="{{ number_format($totalCreditedCount, 0, ',', '.') }} SETTLED"
             badgeType="mint"
             footer="SISA PEMBULATAN: RP{{ number_format($roundingRemainderIdr, 0, ',', '.') }}"
@@ -56,7 +73,7 @@
         <x-stat-card
             title="TOKEN BEREDAR (SUPPLY)"
             value="{{ number_format($circulatingTokens, 0, ',', '.') }} Token"
-            subtext="Utama (MAIN): {{ number_format($circulatingMainTokens, 0, ',', '.') }} &bull; Bonus: {{ number_format($circulatingBonusTokens, 0, ',', '.') }}"
+            subtext="Utama (MAIN): {{ number_format($circulatingMainTokens, 0, ',', '.') }} • Bonus: {{ number_format($circulatingBonusTokens, 0, ',', '.') }}"
             badge="AKTIF DI WALLET"
             badgeType="mint"
             footer="TOTAL DITERBITKAN: {{ number_format($totalMintedTokens, 0, ',', '.') }} TOKEN"
@@ -65,19 +82,19 @@
         <x-stat-card
             title="TOKEN DIGUNAKAN (SPENT)"
             value="{{ number_format($totalSpentTokens, 0, ',', '.') }} Token"
-            subtext="Bulan ini: {{ number_format($monthSpentTokens, 0, ',', '.') }} &bull; Hari ini: {{ number_format($todaySpentTokens, 0, ',', '.') }}"
+            subtext="Bulan ini: {{ number_format($monthSpentTokens, 0, ',', '.') }} • Hari ini: {{ number_format($todaySpentTokens, 0, ',', '.') }}"
             badge="BURN {{ $burnRatePercent }}%"
             badgeType="mono"
             footer="{{ number_format($spendTransactionsCount, 0, ',', '.') }} SESI FRAME BERBAYAR"
         />
 
         <x-stat-card
-            title="INTEGRITAS LEDGER &amp; RISIKO"
+            title="INTEGRITAS LEDGER & RISIKO"
             value="{{ $ledgerDiscrepancy === 0 ? 'Seimbang (0)' : 'Selisih '.$ledgerDiscrepancy }}"
             subtext="Antrean Review: {{ $reviewCount }} (Rp{{ number_format($reviewAmountIdr, 0, ',', '.') }})"
             badge="{{ $ledgerDiscrepancy === 0 ? 'VALID' : 'CEK LEDGER' }}"
             badgeType="{{ $ledgerDiscrepancy === 0 ? 'mint' : 'mono' }}"
-            footer="FROZEN WALLET: {{ $frozenWalletsCount }} &bull; CLAWBACK: {{ $clawbackCount }}"
+            footer="FROZEN WALLET: {{ $frozenWalletsCount }} • CLAWBACK: {{ $clawbackCount }}"
         />
     </div>
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Frame;
 use App\Models\PhotoSession;
 use App\Models\SessionPhoto;
+use App\Services\Payment\CreatorPayoutService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,36 +15,45 @@ class DashboardController extends Controller
     /**
      * Tampilkan halaman dashboard kreator dengan ringkasan statistik & katalog frame aktif dari database.
      */
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, CreatorPayoutService $payouts): View
     {
-        $baseQuery = Frame::managedBy($request->user());
+        $user = $request->user();
+        $payouts->syncUncreditedSessionRoyalties($user);
+        $balance = $payouts->balanceBreakdown($user);
 
-        $totalFrames = (clone $baseQuery)->count();
-        $activeFrames = (clone $baseQuery)->where('is_active', true)->count();
-        $draftFrames = (clone $baseQuery)->where('is_active', false)->count();
-        $totalSlots = (clone $baseQuery)->sum('slot_count');
+        $baseQuery = Frame::managedBy($user);
 
-        $creatorFrameIds = (clone $baseQuery)->pluck('id');
+        // Statistik frame dalam satu query agregat
+        $frameStats = (clone $baseQuery)->toBase()->selectRaw(
+            'COUNT(*) AS total, COUNT(CASE WHEN is_active THEN 1 END) AS active_total, COALESCE(SUM(slot_count), 0) AS slots_total'
+        )->first();
 
-        // Metrik pemakaian real dari tabel photo_sessions & session_photos
-        $sessionsQuery = PhotoSession::whereIn('frame_id', $creatorFrameIds);
-        $totalUsage = (clone $sessionsQuery)->count();
-        $weeklyGain = (clone $sessionsQuery)
-            ->where('created_at', '>=', now()->subDays(7))
-            ->count();
+        $totalFrames = (int) $frameStats->total;
+        $activeFrames = (int) $frameStats->active_total;
+        $draftFrames = $totalFrames - $activeFrames;
+        $totalSlots = (int) $frameStats->slots_total;
 
-        // Total royalti token dari sesi berbayar yang menggunakan frame kreator ini
-        $totalRoyaltyTokens = (int) (clone $sessionsQuery)
-            ->where('is_paid', true)
-            ->sum('unlock_cost');
+        // Metrik pemakaian sesi dihitung via subquery (tanpa memuat ribuan ID ke memori PHP)
+        $creatorFrameIds = (clone $baseQuery)->select('id');
 
-        $paidSessionsCount = (clone $sessionsQuery)
-            ->where('is_paid', true)
-            ->count();
+        $sessionStats = PhotoSession::query()->toBase()
+            ->whereIn('frame_id', $creatorFrameIds)
+            ->selectRaw(
+                'COUNT(*) AS total, COUNT(CASE WHEN created_at >= ? THEN 1 END) AS weekly, COALESCE(SUM(CASE WHEN is_paid THEN unlock_cost END), 0) AS royalty, COUNT(CASE WHEN is_paid THEN 1 END) AS paid_total',
+                [now()->subDays(7)]
+            )
+            ->first();
+
+        $totalUsage = (int) $sessionStats->total;
+        $weeklyGain = (int) $sessionStats->weekly;
+        $totalRoyaltyTokens = (int) $sessionStats->royalty;
+        $paidSessionsCount = (int) $sessionStats->paid_total;
 
         // Total foto HD yang dihasilkan pengguna pada frame kreator ini
-        $sessionIds = (clone $sessionsQuery)->pluck('id');
-        $totalPhotosGenerated = SessionPhoto::whereIn('photo_session_id', $sessionIds)->count();
+        $totalPhotosGenerated = SessionPhoto::whereIn(
+            'photo_session_id',
+            PhotoSession::query()->select('id')->whereIn('frame_id', $creatorFrameIds)
+        )->count();
 
         $frames = (clone $baseQuery)
             ->withCount('sessions')
@@ -61,7 +71,8 @@ class DashboardController extends Controller
             'totalRoyaltyTokens',
             'paidSessionsCount',
             'totalPhotosGenerated',
-            'frames'
+            'frames',
+            'balance',
         ));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\Payment;
 use App\Models\TokenRate;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -14,7 +15,27 @@ class RateService
 
     public function activeRate(?CarbonInterface $at = null): ?TokenRate
     {
-        return TokenRate::activeAt($at ?? now())
+        if ($at !== null) {
+            return $this->queryActiveRate($at);
+        }
+
+        // Cache atribut mentah (array) agar aman dengan config cache.serializable_classes = false
+        $attributes = Cache::remember(
+            TokenRate::ACTIVE_CACHE_KEY,
+            now()->addMinute(),
+            fn () => $this->queryActiveRate(now())?->getAttributes() ?? []
+        );
+
+        if (! is_array($attributes) || $attributes === []) {
+            return null;
+        }
+
+        return (new TokenRate)->newFromBuilder($attributes);
+    }
+
+    private function queryActiveRate(CarbonInterface $at): ?TokenRate
+    {
+        return TokenRate::activeAt($at)
             ->where('currency', 'IDR')
             ->orderByDesc('effective_from')
             ->first();

@@ -21,6 +21,7 @@ class TopupService
         private MidtransClient $midtrans,
         private MidtransConfig $config,
         private TopupCreditService $crediting,
+        private AuditLogger $audit,
     ) {}
 
     /**
@@ -165,9 +166,19 @@ class TopupService
         try {
             $snap = $this->midtrans->createSnapTransaction($topup, $user);
             $topup->update(['snap_token' => $snap['token'], 'status' => TopupStatus::Pending->value]);
+
+            $this->audit->log($user, 'topup.order_created', $topup, null, [
+                'order_id' => $topup->order_id,
+                'amount_idr' => $topup->amount,
+                'total_tokens' => $topup->total_tokens,
+            ]);
         } catch (Throwable $e) {
             report($e);
             $this->crediting->release($topup, TopupStatus::Failed);
+            $this->audit->log($user, 'topup.snap_failed', $topup, null, [
+                'order_id' => $topup->order_id,
+                'amount_idr' => $topup->amount,
+            ]);
 
             throw new HttpException(502, 'Gagal membuat transaksi pembayaran. Coba lagi beberapa saat.');
         }

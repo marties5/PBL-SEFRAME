@@ -5,10 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class TokenRate extends Model
 {
     use HasFactory;
+
+    public const ACTIVE_CACHE_KEY = 'token_rate:active_idr';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+    }
 
     protected $fillable = [
         'currency', 'token_units', 'idr_units', 'min_topup_idr', 'max_topup_idr', 'step_idr',

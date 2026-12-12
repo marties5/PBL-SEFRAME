@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Services\Auth\PasswordResetService;
+use App\Services\Payment\AuditLogger;
 
 class ResetPasswordController extends Controller
 {
@@ -20,7 +21,7 @@ class ResetPasswordController extends Controller
         return view('auth.reset-password', ['email' => $user->email]);
     }
 
-    public function store(ResetPasswordRequest $request, PasswordResetService $service)
+    public function store(ResetPasswordRequest $request, PasswordResetService $service, AuditLogger $audit)
     {
         $user = $service->pendingUser();
 
@@ -30,6 +31,8 @@ class ResetPasswordController extends Controller
         }
 
         $service->reset($user, $request->validated('password'));
+
+        $audit->log($user, 'auth.password_reset_completed', $user);
 
         return redirect()->route('login')->with('status', 'Password berhasil diubah. Silakan login.');
     }

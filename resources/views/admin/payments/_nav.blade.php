@@ -4,6 +4,8 @@
         ['route' => 'admin.payments.rates', 'label' => 'Rate Token'],
         ['route' => 'admin.payments.promotions', 'label' => 'Promo Bonus'],
         ['route' => 'admin.payments.topups', 'label' => 'Transaksi Top-Up'],
+        ['route' => 'admin.payments.payouts', 'label' => 'Penukaran Creator'],
+        ['route' => 'admin.payments.ledger', 'label' => 'Log Token & Audit Fraud'],
     ];
 @endphp
 

@@ -105,7 +105,14 @@ class TopupCreditService
             $threshold = (int) config('payments.review_threshold_idr', 0);
 
             if (! $skipReview && $threshold > 0 && $locked->amount >= $threshold) {
+                $previousStatus = $locked->status->value;
                 $locked->update(['status' => TopupStatus::Review->value]);
+
+                $this->audit->log(null, 'topup.flagged_for_review', $locked, ['status' => $previousStatus], [
+                    'status' => TopupStatus::Review->value,
+                    'order_id' => $locked->order_id,
+                    'amount_idr' => $locked->amount,
+                ]);
 
                 return 'review';
             }
@@ -148,7 +155,14 @@ class TopupCreditService
 
             PromotionRedemption::where('topup_id', $locked->id)->where('status', 'RESERVED')->update(['status' => 'REDEEMED']);
 
+            $previousStatus = $locked->status->value;
             $locked->update(['status' => TopupStatus::Credited->value, 'credited_at' => now()]);
+
+            $this->audit->log(null, 'topup.credited', $locked, ['status' => $previousStatus], [
+                'status' => TopupStatus::Credited->value,
+                'order_id' => $locked->order_id,
+                'total_tokens' => $locked->total_tokens,
+            ]);
 
             return 'credited';
         });

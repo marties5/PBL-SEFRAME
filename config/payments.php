@@ -29,4 +29,13 @@ return [
 
     // Guardrail perubahan rate: maksimal perubahan token per rupiah (persen) antar versi
     'max_rate_change_percent' => 50,
+
+    // Konfigurasi penukaran token Creator & anti-fraud pencairan
+    'payout' => [
+        'min_tokens' => (int) env('MIN_PAYOUT_TOKENS', 5),
+        'max_tokens' => (int) env('MAX_PAYOUT_TOKENS', 100_000),
+        'max_pending_requests' => 3,
+        'max_requests_per_day' => 5,
+        'high_tokens_flag_threshold' => 250,
+    ],
 ];

@@ -232,7 +232,7 @@
                                     src="{{ $frame->overlay_url }}" 
                                     alt="Frame Preview" 
                                     class="absolute inset-0 w-full h-full object-contain pointer-events-none z-0"
-                                    onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/default-photo.jpg') }}'"
                                 />
 
                                 <!-- Layer 2: Slot Rectangles (Interactive Drag, Resize, & Rotate di atas gambar frame) -->
@@ -437,7 +437,7 @@
                             <div class="text-center">
                                 <span class="text-[11px] text-neutral-500 font-light inline-flex items-center gap-1">
                                     <span>Tersimpan di database &amp; dapat langsung diuji coba</span>
-                                    <x-info-popover title="Penyimpanan &amp; Publikasi">
+                                    <x-info-popover title="Penyimpanan & Publikasi">
                                         Perubahan koordinat slot dan berkas frame akan langsung diperbarui ke Database Server saat Anda menekan tombol di atas.
                                     </x-info-popover>
                                 </span>

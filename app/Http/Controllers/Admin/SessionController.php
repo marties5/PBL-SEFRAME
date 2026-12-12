@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Session;
+use App\Services\Payment\AuditLogger;
 use App\Services\Session\SessionQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class SessionController extends Controller
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * Tampilkan halaman Session Management & statistik sesi aktif.
      */
@@ -80,8 +83,19 @@ class SessionController extends Controller
             return back()->with('warning', 'Sesi ini adalah sesi Anda yang sedang aktif. Harap konfirmasi jika benar-benar ingin keluar.');
         }
 
+        $actor = $request->user();
+        $before = [
+            'session_id' => $sessionId,
+            'target_user_id' => $session->user_id,
+            'ip_address' => $session->ip_address,
+        ];
+
         // Hapus sesi dari database
         $sessionService->deleteSession($sessionId);
+
+        $this->audit->log($actor, 'admin_session.revoked', null, $before, [
+            'self_revoked' => $isCurrentSession,
+        ]);
 
         // Jika sesi yang dicabut adalah sesi sendiri yang sudah terkonfirmasi
         if ($isCurrentSession) {
@@ -146,7 +160,15 @@ class SessionController extends Controller
             return back()->with('warning', 'Sesi yang dipilih adalah sesi aktif Anda sendiri dan dilewati demi keamanan.');
         }
 
+        $actor = $request->user();
         $deletedCount = $sessionService->deleteMultipleSessions($idsToDelete);
+
+        $this->audit->log($actor, 'admin_session.batch_revoked', null, [
+            'requested_count' => count($idsToDelete),
+        ], [
+            'deleted_count' => $deletedCount,
+            'skipped_current' => $skippedCurrent,
+        ]);
 
         // Jika sesi sendiri ikut dicabut karena confirm_self
         if ($hasCurrentSession && ! $skippedCurrent) {

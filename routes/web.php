@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PaymentSettingController;
+use App\Http\Controllers\Admin\PayoutAdminController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\SessionController as AdminSessionController;
+use App\Http\Controllers\Admin\SystemLogController;
+use App\Http\Controllers\Admin\TokenLedgerController;
 use App\Http\Controllers\Admin\TokenRateController;
 use App\Http\Controllers\Admin\TopupAdminController;
 use App\Http\Controllers\Admin\UserController;
@@ -14,6 +17,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Creator\DashboardController as CreatorDashboardController;
 use App\Http\Controllers\Creator\FrameController;
+use App\Http\Controllers\Creator\PayoutController as CreatorPayoutController;
 use App\Http\Controllers\Creator\RegisterController as CreatorRegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FrameCatalogController;
@@ -28,9 +32,20 @@ use App\Models\PhotoSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Publik (guest + semua role) — menyertakan daftar frame publik real dari database
-Route::get('/', function () {
-    $publicFrames = Frame::active()->with('creator')->latest()->take(6)->get();
+// Publik (guest + semua role) — menyertakan daftar frame publik real dari database dengan scroll pagination
+Route::get('/', function (Request $request) {
+    $publicFrames = Frame::active()->with('creator')->latest()->paginate(6);
+
+    if ($request->ajax() || $request->boolean('scroll')) {
+        return response()->json([
+            'html' => view('partials.home-frame-cards', compact('publicFrames'))->render(),
+            'has_more' => $publicFrames->hasMorePages(),
+            'next_page_url' => $publicFrames->nextPageUrl(),
+            'current_page' => $publicFrames->currentPage(),
+            'last_page' => $publicFrames->lastPage(),
+            'total' => $publicFrames->total(),
+        ]);
+    }
 
     return view('welcome', compact('publicFrames'));
 })->name('home');
@@ -141,6 +156,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/topups/{topup}/approve-review', [TopupAdminController::class, 'approveReview'])->name('topups.approve-review');
             Route::post('/topups/{topup}/reject-review', [TopupAdminController::class, 'rejectReview'])->name('topups.reject-review');
             Route::post('/topups/{topup}/clawback', [TopupAdminController::class, 'clawback'])->name('topups.clawback');
+
+            Route::get('/payouts', [PayoutAdminController::class, 'index'])->name('payouts');
+            Route::post('/payouts/{payout}/approve', [PayoutAdminController::class, 'approve'])->name('payouts.approve');
+            Route::post('/payouts/{payout}/mark-transferred', [PayoutAdminController::class, 'markTransferred'])->name('payouts.mark-transferred');
+            Route::post('/payouts/{payout}/reject', [PayoutAdminController::class, 'reject'])->name('payouts.reject');
+
+            Route::get('/ledger', TokenLedgerController::class)->name('ledger');
         });
         // User Management [NEWREQ002]
         Route::resource('users', UserController::class);
@@ -150,12 +172,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/sessions/{session}', [AdminSessionController::class, 'show'])->name('sessions.show');
         Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy'])->name('sessions.destroy');
         Route::delete('/sessions', [AdminSessionController::class, 'destroyBatch'])->name('sessions.destroy-batch');
+
+        // Laravel System & Activity Log Viewer (Terkunci khusus Superadmin)
+        Route::prefix('logs')->name('logs.')->group(function () {
+            Route::get('/', [SystemLogController::class, 'index'])->name('index');
+            Route::get('/download', [SystemLogController::class, 'download'])->name('download');
+            Route::delete('/clear', [SystemLogController::class, 'clear'])->name('clear');
+        });
     });
 
     Route::middleware('role:creator,superadmin')->prefix('creator')->name('creator.')->group(function () {
         Route::get('/dashboard', CreatorDashboardController::class)->name('dashboard');
         Route::get('/frames/select-ratio', [FrameController::class, 'selectRatio'])->name('frames.select-ratio');
         Route::resource('frames', FrameController::class);
+
+        Route::get('/payouts', [CreatorPayoutController::class, 'index'])->name('payouts.index');
+        Route::post('/payouts', [CreatorPayoutController::class, 'store'])->middleware('throttle:10,1')->name('payouts.store');
+        Route::get('/payouts/{payout}/proof', [CreatorPayoutController::class, 'proof'])->name('payouts.proof');
     });
 
     // Tindakan Sesi yang Memerlukan Login (Buat & Hapus Sesi)

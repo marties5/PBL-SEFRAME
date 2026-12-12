@@ -28,4 +28,14 @@ class Wallet extends Model
     {
         return $this->hasMany(TokenLot::class);
     }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class);
+    }
+
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(CreatorPayout::class);
+    }
 }

@@ -8,6 +8,7 @@ use App\Http\Requests\Creator\UpdateFrameRequest;
 use App\Models\Frame;
 use App\Services\Creator\FrameFilterService;
 use App\Services\Creator\FrameService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,21 +21,29 @@ class FrameController extends Controller
     /**
      * Tampilkan daftar frame milik creator.
      */
-    public function index(Request $request, FrameFilterService $frameFilters): View
+    public function index(Request $request, FrameFilterService $frameFilters): View|JsonResponse
     {
         $managed = Frame::managedBy($request->user());
-        $filterType = $request->query('type', 'all');
+        $filters = $frameFilters->filtersFromRequest($request);
 
-        $filteredQuery = clone $managed;
-        if ($filterType === 'free') {
-            $filteredQuery->where('price_points', 0);
-        } elseif ($filterType === 'premium') {
-            $filteredQuery->where('price_points', '>', 0);
-        } else {
-            $filterType = 'all';
+        $frames = $frameFilters
+            ->apply(clone $managed, $filters)
+            ->with(['creator', 'updater'])
+            ->withCount('sessions')
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        if ($request->ajax() || $request->boolean('scroll')) {
+            return response()->json([
+                'html' => view('creator.frames.partials.cards', compact('frames'))->render(),
+                'has_more' => $frames->hasMorePages(),
+                'next_page_url' => $frames->nextPageUrl(),
+                'current_page' => $frames->currentPage(),
+                'last_page' => $frames->lastPage(),
+            ]);
         }
 
-        $frames = $filteredQuery->with('creator')->withCount('sessions')->latest()->paginate(12)->withQueryString();
         $totalFrames = (clone $managed)->count();
         $freeFramesCount = (clone $managed)->where('price_points', 0)->count();
         $premiumFramesCount = (clone $managed)->where('price_points', '>', 0)->count();
@@ -48,7 +57,9 @@ class FrameController extends Controller
             'freeFramesCount',
             'premiumFramesCount',
             'totalSlots',
-            'filterType'
+            'creators',
+            'filters',
+            'hasActiveFilters'
         ));
     }
 
@@ -60,9 +71,11 @@ class FrameController extends Controller
         return view('creator.frames.select-ratio');
     }
 
-    /**
-     * Tampilkan formulir unggah frame dan Visual Interactive Slot Editor.
-     */
+    public function pleasecheck()
+    {
+        return view('creator.frames.pleasecheck');
+    }
+
     public function create(Request $request): View
     {
         $selectedRatio = $request->query('ratio', '2:3');
@@ -122,11 +135,11 @@ class FrameController extends Controller
     /**
      * Hapus frame dari sistem.
      */
-    public function destroy(Frame $frame): RedirectResponse
+    public function destroy(Request $request, Frame $frame): RedirectResponse
     {
         Gate::authorize('delete', $frame);
 
-        $this->frames->delete($frame);
+        $this->frames->delete($frame, $request->user());
 
         return redirect()->route('creator.frames.index')
             ->with('success', 'Frame berhasil dihapus dari katalog studio.');

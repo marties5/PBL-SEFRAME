@@ -18,7 +18,24 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $with = ['role.permissions']; // Eager load role & permissions untuk hindari query N+1
+    /**
+     * Relasi role diisi dari cache role (Role::cachedMap) saat user dimuat, sehingga tidak ada
+     * query tambahan per request. Permission juga di-cache per role (lihat Role::permissionSlugs).
+     */
+    protected static function booted(): void
+    {
+        static::retrieved(function (User $user): void {
+            if ($user->role_id === null || $user->relationLoaded('role')) {
+                return;
+            }
+
+            $role = Role::cachedById((int) $user->role_id);
+
+            if ($role !== null) {
+                $user->setRelation('role', $role);
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -75,6 +92,14 @@ class User extends Authenticatable
         return $this->hasMany(PhotoSession::class, 'host_id');
     }
 
+    /**
+     * Permintaan penukaran token milik kreator ini.
+     */
+    public function creatorPayouts(): HasMany
+    {
+        return $this->hasMany(CreatorPayout::class);
+    }
+
     public function roleSlug(): RoleSlug
     {
         return RoleSlug::from($this->role->slug);
@@ -99,7 +124,7 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->role->permissions->contains('slug', $permission);
+        return in_array($permission, $this->role->permissionSlugs(), true);
     }
 
     /**
