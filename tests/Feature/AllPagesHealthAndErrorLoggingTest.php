@@ -8,6 +8,8 @@ use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Psr\Log\LoggerInterface;
@@ -196,6 +198,33 @@ class AllPagesHealthAndErrorLoggingTest extends TestCase
         $this->actingAs($user)
             ->get('/_audit/trigger-500')
             ->assertStatus(500);
+    }
+
+    public function test_cached_user_provider_works_with_database_cache_and_serializable_classes_disabled(): void
+    {
+        config([
+            'cache.default' => 'database',
+            'cache.serializable_classes' => false,
+        ]);
+        Cache::forgetDriver('database');
+
+        $user = User::factory()->create(['email' => 'prod-cache-check@gmail.com']);
+        $provider = Auth::guard('web')->getProvider();
+
+        // Request 1: tulis user ke database cache
+        $first = $provider->retrieveById($user->id);
+        $this->assertInstanceOf(User::class, $first);
+        $this->assertSame('user.dashboard', $first->dashboardRoute());
+
+        // Request 2: baca & unserialize dari database cache (tanpa mengizinkan unserialize class)
+        $second = $provider->retrieveById($user->id);
+        $this->assertInstanceOf(User::class, $second);
+        $this->assertSame($user->id, $second->id);
+        $this->assertSame('user.dashboard', $second->dashboardRoute());
+
+        $this->actingAs($second)
+            ->get('/dashboard')
+            ->assertRedirect(route('user.dashboard'));
     }
 
     private function createFrame(User $creator, string $title, string $slug): Frame
