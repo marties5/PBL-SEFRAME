@@ -8,11 +8,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Frame extends Model
 {
     use HasFactory;
+
+    public const ACTIVE_COUNT_CACHE_KEY = 'frames.active.count';
 
     protected $fillable = [
         'creator_id',
@@ -46,6 +49,21 @@ class Frame extends Model
                 $frame->updated_by = $frame->creator_id;
             }
         });
+
+        static::saved(fn () => Cache::forget(self::ACTIVE_COUNT_CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::ACTIVE_COUNT_CACHE_KEY));
+    }
+
+    /**
+     * Jumlah frame aktif yang di-cache (di-invalidasi otomatis saat frame berubah).
+     */
+    public static function cachedActiveCount(): int
+    {
+        return (int) Cache::remember(
+            self::ACTIVE_COUNT_CACHE_KEY,
+            now()->addMinutes(5),
+            fn (): int => static::query()->active()->count()
+        );
     }
 
     /**
@@ -54,6 +72,14 @@ class Frame extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /**
+     * Relasi ke Pengguna yang terakhir memperbarui desain.
+     */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     /**

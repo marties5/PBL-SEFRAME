@@ -104,7 +104,7 @@ class DashboardController extends Controller
         $totalUsersCount = (int) User::count();
         $activeSessions = PhotoSession::active()->with(['host', 'frame'])->latest()->limit(5)->get();
         $activeSessionsCount = (int) PhotoSession::active()->count();
-        $activeFramesCount = (int) Frame::active()->count();
+        $activeFramesCount = Frame::cachedActiveCount();
         $recentTopups = Topup::with('user')->latest('id')->limit(6)->get();
 
         return view('admin.dashboard', [

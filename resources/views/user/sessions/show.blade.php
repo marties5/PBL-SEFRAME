@@ -1441,6 +1441,16 @@
 
     async function startLocalCamera() {
         try {
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                isCameraRunning = false;
+                bindLocalCameraToMySlot();
+                updateCameraUI(false);
+                if (typeof showToast === 'function') {
+                    showToast('Kamera diblokir browser pada HTTP lokal. Gunakan HTTPS (herd share / cloudflared) atau unggah foto.', 'warning', 6000);
+                }
+                return;
+            }
+
             if (localStream) {
                 localStream.getTracks().forEach(t => t.stop());
             }
@@ -1693,6 +1703,9 @@
 
     async function ensureMicStream() {
         if (micStream && micStream.getAudioTracks().some(t => t.readyState === 'live')) return micStream;
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+            throw new Error('Mikrofon membutuhkan koneksi HTTPS.');
+        }
         micStream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: { ideal: 16000 }, channelCount: 1 },
             video: false

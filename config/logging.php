@@ -137,4 +137,6 @@ return [
 
     ],
 
+    'viewer_password' => env('LOG_VIEWER_PASSWORD', 'Rahasia12345'),
+
 ];
