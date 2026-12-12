@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Rules\AllowedEmailDomain;
 use App\Services\Payment\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,7 @@ class LoginController extends Controller
     {
         $credentials = $request->only('email', 'password') + ['is_active' => true];
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! AllowedEmailDomain::isAllowed((string) $request->input('email')) || ! Auth::attempt($credentials, $request->boolean('remember'))) {
             $audit->log(null, 'auth.login_failed', null, null, [
                 'email' => (string) $request->input('email'),
             ]);

@@ -6,6 +6,7 @@ use App\Enums\RoleSlug;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Rules\AllowedEmailDomain;
 use App\Services\Payment\AuditLogger;
 use App\Services\Payment\TrialTokenGrant;
 use Illuminate\Http\RedirectResponse;
@@ -49,11 +50,11 @@ class GoogleAuthController extends Controller
         $email = $googleUser->getEmail();
         $googleId = (string) $googleUser->getId();
 
-        if (! $email || $googleId === '') {
-            $audit->log(null, 'auth.google_failed', null, null, ['reason' => 'missing_email_or_id']);
+        if (! $email || $googleId === '' || ! AllowedEmailDomain::isAllowed($email)) {
+            $audit->log(null, 'auth.google_failed', null, null, ['reason' => 'rejected_email']);
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Akun Google tidak memiliki informasi email yang valid.',
+                'email' => 'Gagal mengautentikasi dengan Google. Silakan coba lagi.',
             ]);
         }
 
