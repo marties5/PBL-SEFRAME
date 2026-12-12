@@ -37,12 +37,12 @@ class DashboardController extends Controller
         // Hasil sesi foto disimpan pada Host pemilik selama 7 hari sebelum terhapus otomatis
         $userSessionsQuery = PhotoSession::where('host_id', $user->id);
 
-        $totalSessionsCount = (clone $userSessionsQuery)->count();
-        $completedSessionsCount = (clone $userSessionsQuery)
-            ->whereIn('status', ['completed', 'payment_pending'])
-            ->count();
+        $sessionTotals = (clone $userSessionsQuery)->toBase()->selectRaw(
+            "COUNT(*) AS total, COUNT(CASE WHEN status IN ('completed', 'payment_pending') THEN 1 END) AS completed_total"
+        )->first();
 
-        $latestSession = (clone $userSessionsQuery)->latest()->first();
+        $totalSessionsCount = (int) $sessionTotals->total;
+        $completedSessionsCount = (int) $sessionTotals->completed_total;
 
         // Seluruh sesi Host yang ditampilkan pada galeri strip (tersimpan selama 7 hari)
         $recentSessions = (clone $userSessionsQuery)
@@ -52,10 +52,14 @@ class DashboardController extends Controller
             ->take(8)
             ->get();
 
-        // Total foto HD tersimpan di database dari sesi milik Host
-        $userSessionIds = (clone $userSessionsQuery)->pluck('id');
-        $savedPhotosCount = SessionPhoto::whereIn('photo_session_id', $userSessionIds)
-            ->orWhere('user_id', $user->id)
+        $latestSession = $recentSessions->first();
+
+        // Total foto HD tersimpan di database dari sesi milik Host (subquery, tanpa pluck ID ke memori)
+        $savedPhotosCount = SessionPhoto::query()
+            ->where(function ($q) use ($user) {
+                $q->whereIn('photo_session_id', PhotoSession::query()->select('id')->where('host_id', $user->id))
+                    ->orWhere('user_id', $user->id);
+            })
             ->count();
 
         // Templat bingkai aktif dari database untuk dipilih langsung di dashboard

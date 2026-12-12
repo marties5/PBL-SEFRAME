@@ -8,6 +8,7 @@ use App\Http\Requests\Creator\UpdateFrameRequest;
 use App\Models\Frame;
 use App\Services\Creator\FrameFilterService;
 use App\Services\Creator\FrameService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,7 +21,7 @@ class FrameController extends Controller
     /**
      * Tampilkan daftar frame milik creator.
      */
-    public function index(Request $request, FrameFilterService $frameFilters): View
+    public function index(Request $request, FrameFilterService $frameFilters): View|JsonResponse
     {
         $managed = Frame::managedBy($request->user());
         $filters = $frameFilters->filtersFromRequest($request);
@@ -32,6 +33,16 @@ class FrameController extends Controller
             ->latest()
             ->paginate(12)
             ->withQueryString();
+
+        if ($request->ajax() || $request->boolean('scroll')) {
+            return response()->json([
+                'html' => view('creator.frames.partials.cards', compact('frames'))->render(),
+                'has_more' => $frames->hasMorePages(),
+                'next_page_url' => $frames->nextPageUrl(),
+                'current_page' => $frames->currentPage(),
+                'last_page' => $frames->lastPage(),
+            ]);
+        }
 
         $totalFrames = (clone $managed)->count();
         $freeFramesCount = (clone $managed)->where('price_points', 0)->count();

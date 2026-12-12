@@ -20,7 +20,7 @@
         <div class="flex items-center gap-2">
             <a href="{{ route('user.sessions.index') }}" class="px-3 py-2 text-xs font-mono font-bold border border-black bg-white hover:bg-neutral-100 transition">&#8635; Muat Ulang</a>
             @auth
-                <a href="{{ route('frames.index') }}" class="px-3 py-2 text-xs font-mono font-bold border border-black bg-black text-white hover:bg-neutral-800 transition">+ Buat Sesi Baru</a>
+                <a href="{{ route('frames.index') }}" class="px-3 py-2 text-xs font-mono font-bold border border-black bg-black text-white hover:bg-neutral-800 transition">Buat Sesi Baru</a>
             @endauth
         </div>
     </div>

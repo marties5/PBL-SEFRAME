@@ -37,17 +37,20 @@ class PayoutController extends Controller
             ->paginate(10, ['*'], 'payouts_page')
             ->withQueryString();
 
-        $totalTransferredIdr = (int) CreatorPayout::where('user_id', $user->id)
-            ->where('status', PayoutStatus::Transferred->value)
-            ->sum('amount_idr');
-
-        $totalRedeemedTokens = (int) CreatorPayout::where('user_id', $user->id)
+        $statusTotals = CreatorPayout::query()->toBase()
+            ->selectRaw('status, COUNT(*) AS total, COALESCE(SUM(tokens_requested), 0) AS tokens, COALESCE(SUM(amount_idr), 0) AS amount_idr')
+            ->where('user_id', $user->id)
             ->whereIn('status', [PayoutStatus::Approved->value, PayoutStatus::Transferred->value])
-            ->sum('tokens_requested');
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
 
-        $approvedAwaitingTransferCount = (int) CreatorPayout::where('user_id', $user->id)
-            ->where('status', PayoutStatus::Approved->value)
-            ->count();
+        $approvedTotals = $statusTotals[PayoutStatus::Approved->value] ?? null;
+        $transferredTotals = $statusTotals[PayoutStatus::Transferred->value] ?? null;
+
+        $totalTransferredIdr = (int) ($transferredTotals->amount_idr ?? 0);
+        $totalRedeemedTokens = (int) (($approvedTotals->tokens ?? 0) + ($transferredTotals->tokens ?? 0));
+        $approvedAwaitingTransferCount = (int) ($approvedTotals->total ?? 0);
 
         $lastPayout = CreatorPayout::where('user_id', $user->id)
             ->orderByDesc('id')

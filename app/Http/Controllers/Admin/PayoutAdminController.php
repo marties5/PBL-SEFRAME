@@ -42,24 +42,32 @@ class PayoutAdminController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $pendingQuery = CreatorPayout::where('status', PayoutStatus::Pending->value);
-        $approvedQuery = CreatorPayout::where('status', PayoutStatus::Approved->value);
-        $transferredQuery = CreatorPayout::where('status', PayoutStatus::Transferred->value);
+        // Ringkasan per status dalam satu query agregat (menggantikan 7 query count/sum terpisah)
+        $summary = CreatorPayout::query()->toBase()
+            ->selectRaw(
+                'status, COUNT(*) AS total, COALESCE(SUM(tokens_requested), 0) AS tokens, COALESCE(SUM(amount_idr), 0) AS amount_idr, COUNT(CASE WHEN risk_score > 0 THEN 1 END) AS flagged'
+            )
+            ->whereIn('status', [PayoutStatus::Pending->value, PayoutStatus::Approved->value, PayoutStatus::Transferred->value])
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
+
+        $pending = $summary[PayoutStatus::Pending->value] ?? null;
+        $approved = $summary[PayoutStatus::Approved->value] ?? null;
+        $transferred = $summary[PayoutStatus::Transferred->value] ?? null;
 
         return view('admin.payments.payouts', [
             'payouts' => $payouts,
             'statusFilter' => $statusFilter,
             'riskOnly' => $riskOnly,
             'search' => $search,
-            'pendingCount' => (int) (clone $pendingQuery)->count(),
-            'pendingTokens' => (int) (clone $pendingQuery)->sum('tokens_requested'),
-            'approvedCount' => (int) (clone $approvedQuery)->count(),
-            'approvedAmountIdr' => (int) (clone $approvedQuery)->sum('amount_idr'),
-            'transferredCount' => (int) (clone $transferredQuery)->count(),
-            'transferredAmountIdr' => (int) (clone $transferredQuery)->sum('amount_idr'),
-            'flaggedActiveCount' => (int) CreatorPayout::whereIn('status', [PayoutStatus::Pending->value, PayoutStatus::Approved->value])
-                ->where('risk_score', '>', 0)
-                ->count(),
+            'pendingCount' => (int) ($pending->total ?? 0),
+            'pendingTokens' => (int) ($pending->tokens ?? 0),
+            'approvedCount' => (int) ($approved->total ?? 0),
+            'approvedAmountIdr' => (int) ($approved->amount_idr ?? 0),
+            'transferredCount' => (int) ($transferred->total ?? 0),
+            'transferredAmountIdr' => (int) ($transferred->amount_idr ?? 0),
+            'flaggedActiveCount' => (int) (($pending->flagged ?? 0) + ($approved->flagged ?? 0)),
         ]);
     }
 

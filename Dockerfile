@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         exif \
         opcache \
     && a2dismod mpm_event mpm_worker || true \
-    && a2enmod mpm_prefork rewrite headers \
+    && a2enmod mpm_prefork rewrite headers deflate expires \
     && sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
     && apt-get clean \
@@ -45,7 +45,12 @@ RUN { \
         echo "opcache.interned_strings_buffer=16"; \
         echo "opcache.max_accelerated_files=10000"; \
         echo "opcache.validate_timestamps=0"; \
+        echo "realpath_cache_size=4096K"; \
+        echo "realpath_cache_ttl=600"; \
     } > /usr/local/etc/php/conf.d/seframe.ini
+
+COPY docker/apache-performance.conf /etc/apache2/conf-available/seframe-performance.conf
+RUN a2enconf seframe-performance
 
 WORKDIR /var/www/html
 

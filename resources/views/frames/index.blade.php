@@ -196,213 +196,93 @@
 
     <!-- Grid Daftar Frame Publik -->
     @if ($frames->count() > 0)
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach ($frames as $frame)
-                @php
-                    $canvasWidth = max(1, (int) ($frame->layout_config['canvas']['width'] ?? 800));
-                    $canvasHeight = max(1, (int) ($frame->layout_config['canvas']['height'] ?? 1200));
-                    $isLandscapeCanvas = $canvasWidth > $canvasHeight;
-                    $rawSlots = $frame->layout_config['slots'] ?? [];
-                    $slotTotal = max(1, (int) ($frame->slot_count ?: count($rawSlots) ?: 2));
+        <div id="framesCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @include('frames.partials.catalog-cards', ['frames' => $frames, 'isAppended' => false])
+        </div>
 
-                    $displaySlots = [];
-                    if (! empty($rawSlots)) {
-                        foreach ($rawSlots as $idx => $sItem) {
-                            $displaySlots[] = [
-                                'order' => (int) ($sItem['order'] ?? ($idx + 1)),
-                                'label' => $sItem['label'] ?? ('Kotak #' . ($idx + 1)),
-                                'x' => (float) ($sItem['x'] ?? 50),
-                                'y' => (float) ($sItem['y'] ?? 80),
-                                'width' => (float) ($sItem['width'] ?? ($canvasWidth - 100)),
-                                'height' => (float) ($sItem['height'] ?? (($canvasHeight - 200) / $slotTotal)),
-                                'rotation' => (float) ($sItem['rotation'] ?? 0),
-                            ];
-                        }
-                    } else {
-                        $padX = round($canvasWidth * 0.08);
-                        $padY = round($canvasHeight * 0.08);
-                        $gapY = round($canvasHeight * 0.04);
-                        $usableH = $canvasHeight - ($padY * 2) - ($gapY * max(0, $slotTotal - 1));
-                        $boxH = max(80, round($usableH / $slotTotal));
-                        $boxW = max(100, $canvasWidth - ($padX * 2));
-                        for ($s = 1; $s <= $slotTotal; $s++) {
-                            $displaySlots[] = [
-                                'order' => $s,
-                                'label' => 'Kotak #' . $s,
-                                'x' => $padX,
-                                'y' => $padY + (($s - 1) * ($boxH + $gapY)),
-                                'width' => $boxW,
-                                'height' => $boxH,
-                                'rotation' => 0,
-                            ];
-                        }
-                    }
-
-                    $modalFramePayload = [
-                        'id' => $frame->id,
-                        'title' => $frame->title,
-                        'overlay_url' => $frame->overlay_url,
-                        'slot_text' => $slotTotal . ' Kotak Foto (' . $frame->aspect_ratio . ')',
-                        'creator_name' => $frame->creator->name ?? 'Studio Creator',
-                        'price_text' => $frame->isFree() ? 'Gratis' : ($frame->price_points . ' Poin'),
-                        'unlock_cost' => max(1, (int) $frame->price_points),
-                        'canvas_width' => $canvasWidth,
-                        'canvas_height' => $canvasHeight,
-                        'slots' => $displaySlots,
-                    ];
-                @endphp
-                <div class="group border border-black bg-white flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]">
-                    <div>
-                        <!-- Frame Preview Box with Floating Badges & Visual Photo Slot Boxes -->
-                        <div 
-                            class="p-4 bg-neutral-100 border-b border-black flex items-center justify-center h-64 sm:h-72 overflow-hidden relative cursor-pointer" 
-                            style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;"
-                            onclick='selectFrameForSession(@json($modalFramePayload))'
-                            title="Klik untuk memilih frame ini"
-                        >
-                            <!-- Floating Top-Left: Creator Pill -->
-                            <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2 py-1 bg-white/95 backdrop-blur-xs border border-black shadow-[1px_1px_0px_#000] text-[11px] font-medium text-black max-w-[170px]">
-                                <div class="w-4 h-4 rounded-full border border-black bg-neutral-100 flex items-center justify-center font-bold text-[9px] shrink-0">
-                                    {{ strtoupper(substr($frame->creator->name ?? 'K', 0, 1)) }}
-                                </div>
-                                <span class="truncate">{{ $frame->creator->name ?? 'Studio Creator' }}</span>
-                            </div>
-
-                            <!-- Floating Top-Right: Price & Aspect Ratio -->
-                            <div class="absolute top-3 right-3 z-20 flex items-center gap-1">
-                                <span class="px-1.5 py-0.5 text-[9px] font-mono border border-black bg-white text-black font-semibold shadow-[1px_1px_0px_#000]">
-                                    {{ $frame->aspect_ratio }}
-                                </span>
-                                @if ($frame->isFree())
-                                    <x-badge variant="mint" class="text-[9px]">GRATIS</x-badge>
-                                @else
-                                    <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-mono border border-black bg-amber-200 text-amber-950 font-bold shadow-[1px_1px_0px_#000]">
-                                        {{ $frame->price_points }} P
-                                    </span>
-                                @endif
-                            </div>
-
-                            <!-- Proportional Frame Canvas + Kotak Foto User Overlay -->
-                            <div 
-                                class="relative border border-black shadow-md bg-white overflow-hidden group-hover:scale-[1.03] transition-transform duration-300 {{ $isLandscapeCanvas ? 'w-[84%] h-auto max-h-[82%]' : 'h-[84%] w-auto max-w-[82%]' }}"
-                                style="aspect-ratio: {{ $canvasWidth }} / {{ $canvasHeight }};"
-                            >
-                                <!-- Layer 1: Gambar Overlay Frame -->
-                                <img 
-                                    src="{{ $frame->overlay_url }}" 
-                                    alt="{{ $frame->title }}" 
-                                    class="w-full h-full object-fill block pointer-events-none"
-                                    onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
-                                />
-
-                                <!-- Layer 2: Visual Kotak Foto / Lokasi Foto User pada Frame -->
-                                <div class="absolute inset-0 pointer-events-none z-10">
-                                    @foreach ($displaySlots as $slotBox)
-                                        @php
-                                            $leftPct = round(($slotBox['x'] / $canvasWidth) * 100, 2);
-                                            $topPct = round(($slotBox['y'] / $canvasHeight) * 100, 2);
-                                            $widthPct = round(($slotBox['width'] / $canvasWidth) * 100, 2);
-                                            $heightPct = round(($slotBox['height'] / $canvasHeight) * 100, 2);
-                                        @endphp
-                                        <div 
-                                            class="absolute border-2 border-dashed border-emerald-600 bg-emerald-500/20 flex flex-col items-center justify-center p-1 text-center overflow-hidden"
-                                            style="left: {{ $leftPct }}%; top: {{ $topPct }}%; width: {{ $widthPct }}%; height: {{ $heightPct }}%; transform: rotate({{ $slotBox['rotation'] }}deg); transform-origin: center center;"
-                                        >
-                                            <span class="px-1.5 py-0.5 bg-black/90 text-[#3cd9b3] font-mono font-bold text-[9px] leading-none border border-black shadow-[1px_1px_0px_#fff]">
-                                                Kotak #{{ $slotBox['order'] }}
-                                            </span>
-                                            <span class="text-[8px] font-mono text-black font-semibold bg-white/90 px-1 mt-0.5 truncate max-w-full border border-black/20">
-                                                Tempat Foto #{{ $slotBox['order'] }}
-                                            </span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <!-- Floating Bottom-Right: Slot Count Badge -->
-                            <div class="absolute bottom-3 right-3 z-20">
-                                <span class="bg-black text-white text-[10px] font-mono font-bold px-2 py-1 flex items-center gap-1 shadow-[2px_2px_0px_#ffffff]">
-                                    <svg class="w-3 h-3 text-[#3cd9b3]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                                        <circle cx="12" cy="13" r="4"></circle>
-                                    </svg>
-                                    <span>{{ $slotTotal }} KOTAK FOTO</span>
-                                </span>
+        <!-- Infinite Scroll Loading Animation (Skeleton + Camera Shutter Loader) -->
+        <div id="infiniteScrollLoader" class="hidden pt-6 space-y-6" aria-live="polite" aria-busy="true">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @for ($sk = 0; $sk < 3; $sk++)
+                    <div class="border border-black bg-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+                        <div class="h-64 sm:h-72 border-b border-black bg-neutral-100 p-4 flex items-center justify-center relative overflow-hidden">
+                            <div class="catalog-shimmer absolute inset-0"></div>
+                            <div class="w-36 h-48 border-2 border-dashed border-neutral-300 bg-white/80 flex flex-col items-center justify-center gap-2 relative z-10">
+                                <div class="w-8 h-8 rounded-full border-2 border-black/20 border-t-[#3cd9b3] animate-spin"></div>
+                                <div class="w-16 h-2 bg-neutral-200 rounded-full"></div>
                             </div>
                         </div>
-
-                        <!-- Info Deskripsi Frame & Daftar Kotak Foto User -->
-                        <div class="p-4 space-y-2.5">
-                            <div>
-                                <h3 class="font-sans font-medium text-base text-black tracking-tight group-hover:underline truncate" title="{{ $frame->title }}">
-                                    {{ $frame->title }}
-                                </h3>
-                                <p class="text-xs text-neutral-500 font-light line-clamp-1 leading-relaxed mt-0.5">
-                                    {{ $frame->description ?: 'Template desain bingkai photobooth dengan tata letak slot foto presisi.' }}
-                                </p>
-                            </div>
-
-                            <!-- Daftar Kotak / Tempat Foto User pada Frame -->
-                            <div class="pt-2 border-t border-neutral-100 space-y-1.5">
-                                <div class="flex items-center justify-between text-[10px] font-mono text-neutral-500">
-                                    <span class="uppercase font-semibold text-black">Tempat / Lokasi Foto User:</span>
-                                    <span>{{ $slotTotal }} Posisi</span>
-                                </div>
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    @foreach ($displaySlots as $slotBox)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-semibold border border-black bg-[#cdffea]/60 text-black" title="{{ $slotBox['label'] }}">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                            <span>Kotak #{{ $slotBox['order'] }}</span>
-                                        </span>
-                                    @endforeach
-                                </div>
+                        <div class="p-4 space-y-3">
+                            <div class="h-4 w-3/4 bg-neutral-200 rounded-xs animate-pulse"></div>
+                            <div class="h-3 w-1/2 bg-neutral-100 rounded-xs animate-pulse"></div>
+                            <div class="pt-3 border-t border-neutral-100 flex gap-2">
+                                <div class="h-9 w-20 bg-neutral-100 border border-neutral-200"></div>
+                                <div class="h-9 flex-1 bg-neutral-200 border border-neutral-300"></div>
                             </div>
                         </div>
                     </div>
+                @endfor
+            </div>
 
-                    <!-- Action Bar -->
-                    <div class="p-4 pt-0">
-                        <div class="pt-3 border-t border-neutral-100 flex items-center gap-2">
-                            <button 
-                                class="btn-secondary btn-sm h-10 px-3.5 text-xs gap-1.5 font-medium border-black cursor-pointer inline-flex items-center" 
-                                type="button" 
-                                data-frame-json="{{ json_encode($frame) }}"
-                                onclick="handleDetailButtonClick(this)"
-                                title="Lihat detail lengkap spesifikasi dan slot frame"
-                            >
-                                <svg class="w-3.5 h-3.5 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                                <span>Detail</span>
-                            </button>
-
-                            <x-button 
-                                class="flex-1 text-xs justify-center h-10 gap-1.5 font-medium" 
-                                type="button" 
-                                onclick='selectFrameForSession(@json($modalFramePayload))'
-                            >
-                                <span>Gunakan Frame Ini</span>
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polyline points="9 18 15 12 9 6"></polyline>
-                                </svg>
-                            </x-button>
-
-                            @if (auth()->check() && (auth()->user()->id === $frame->creator_id || auth()->user()->hasRole('superadmin')))
-                                <x-button variant="secondary" size="sm" class="h-10 px-3 text-xs" href="{{ route('creator.frames.show', $frame) }}" title="Buka Bilik Pengujian Live Canvas">
-                                    Uji
-                                </x-button>
-                            @endif
-                        </div>
-                    </div>
+            <div class="flex justify-center">
+                <div class="inline-flex items-center gap-3 px-5 py-2.5 border border-black bg-black text-white shadow-[3px_3px_0px_#3cd9b3] font-mono text-xs tracking-wide">
+                    <span class="relative flex h-4 w-4 items-center justify-center">
+                        <span class="absolute inline-flex h-full w-full rounded-full bg-[#3cd9b3] opacity-75 animate-ping"></span>
+                        <svg class="relative w-3.5 h-3.5 text-[#3cd9b3] catalog-shutter-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path>
+                        </svg>
+                    </span>
+                    <span class="font-bold uppercase">Memuat Frame Berikutnya</span>
+                    <span class="inline-flex items-end gap-0.5 h-3.5" aria-hidden="true">
+                        <span class="w-1 bg-[#3cd9b3] catalog-bar-wave" style="animation-delay: 0ms;"></span>
+                        <span class="w-1 bg-[#3cd9b3] catalog-bar-wave" style="animation-delay: 140ms;"></span>
+                        <span class="w-1 bg-[#3cd9b3] catalog-bar-wave" style="animation-delay: 280ms;"></span>
+                    </span>
                 </div>
-            @endforeach
+            </div>
         </div>
 
-        <!-- Pagination -->
-        <div class="pt-4">
-            {{ $frames->links() }}
+        <!-- Error / Retry State -->
+        <div id="infiniteScrollError" class="hidden pt-6 text-center">
+            <div class="inline-flex items-center gap-3 px-4 py-2.5 border border-black bg-rose-50 text-rose-900 font-mono text-xs shadow-[2px_2px_0px_#000]">
+                <span>Gagal memuat frame tambahan.</span>
+                <button type="button" onclick="loadMoreFrames()" class="px-2.5 py-1 border border-black bg-white text-black font-bold hover:bg-black hover:text-white transition cursor-pointer">
+                    Coba Lagi
+                </button>
+            </div>
         </div>
+
+        <!-- Sentinel untuk IntersectionObserver -->
+        <div
+            id="infiniteScrollSentinel"
+            class="h-4"
+            data-next-url="{{ $frames->nextPageUrl() }}"
+            data-has-more="{{ $frames->hasMorePages() ? '1' : '0' }}"
+        ></div>
+
+        <!-- End of Catalog Indicator -->
+        <div id="infiniteScrollEnd" class="{{ $frames->hasMorePages() ? 'hidden' : '' }} pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <span class="inline-flex items-center gap-2 px-4 py-2 border border-black bg-[#cdffea] text-black font-mono text-xs font-bold shadow-[2px_2px_0px_#000]">
+                <svg class="w-3.5 h-3.5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Semua {{ $frames->total() }} desain frame telah ditampilkan</span>
+            </span>
+            <button
+                type="button"
+                onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+                class="px-3.5 py-2 border border-black bg-white text-black font-mono text-xs font-semibold hover:bg-black hover:text-white transition cursor-pointer"
+            >
+                Kembali ke Atas &uarr;
+            </button>
+        </div>
+
+        <noscript>
+            <div class="pt-4">
+                {{ $frames->links() }}
+            </div>
+        </noscript>
     @else
         <!-- Empty State -->
         <div class="border border-black bg-white p-12 text-center space-y-4 shadow-[3px_3px_0px_#000]">
@@ -904,5 +784,151 @@
             closeStartSessionModal();
         }
     });
+
+    // Infinite Scroll Pagination untuk Katalog Frame
+    let isLoadingMore = false;
+    const infiniteSentinel = document.getElementById('infiniteScrollSentinel');
+    const infiniteGrid = document.getElementById('framesCatalogGrid');
+    const infiniteLoader = document.getElementById('infiniteScrollLoader');
+    const infiniteEnd = document.getElementById('infiniteScrollEnd');
+    const infiniteError = document.getElementById('infiniteScrollError');
+
+    async function loadMoreFrames() {
+        if (!infiniteSentinel || !infiniteGrid || isLoadingMore) return;
+
+        const hasMore = infiniteSentinel.getAttribute('data-has-more') === '1';
+        const nextUrl = infiniteSentinel.getAttribute('data-next-url');
+        if (!hasMore || !nextUrl) return;
+
+        isLoadingMore = true;
+        if (infiniteError) infiniteError.classList.add('hidden');
+        if (infiniteLoader) infiniteLoader.classList.remove('hidden');
+
+        try {
+            const url = new URL(nextUrl, window.location.origin);
+            url.searchParams.set('scroll', '1');
+
+            const response = await fetch(url.toString(), {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+
+            const data = await response.json();
+            if (data.html) {
+                infiniteGrid.insertAdjacentHTML('beforeend', data.html);
+            }
+
+            infiniteSentinel.setAttribute('data-has-more', data.has_more ? '1' : '0');
+            infiniteSentinel.setAttribute('data-next-url', data.next_page_url || '');
+
+            if (!data.has_more && infiniteEnd) {
+                infiniteEnd.classList.remove('hidden');
+            }
+        } catch (err) {
+            if (infiniteError) infiniteError.classList.remove('hidden');
+        } finally {
+            if (infiniteLoader) infiniteLoader.classList.add('hidden');
+            isLoadingMore = false;
+            requestAnimationFrame(checkCatalogScrollNearSentinel);
+        }
+    }
+
+    function checkCatalogScrollNearSentinel() {
+        if (!infiniteSentinel || isLoadingMore) return;
+        if (infiniteSentinel.getAttribute('data-has-more') !== '1') return;
+        const rect = infiniteSentinel.getBoundingClientRect();
+        if (rect.top <= window.innerHeight + 360) {
+            loadMoreFrames();
+        }
+    }
+
+    if (infiniteSentinel) {
+        if ('IntersectionObserver' in window) {
+            const catalogObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        loadMoreFrames();
+                    }
+                });
+            }, {
+                rootMargin: '360px 0px'
+            });
+
+            catalogObserver.observe(infiniteSentinel);
+        }
+
+        let catalogScrollTicking = false;
+        window.addEventListener('scroll', () => {
+            if (!catalogScrollTicking) {
+                catalogScrollTicking = true;
+                requestAnimationFrame(() => {
+                    catalogScrollTicking = false;
+                    checkCatalogScrollNearSentinel();
+                });
+            }
+        }, { passive: true });
+    }
 </script>
+
+<style>
+    @keyframes catalogCardIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px) scale(0.985);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .catalog-card-reveal {
+        animation: catalogCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes catalogShutterSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .catalog-shutter-spin {
+        animation: catalogShutterSpin 1.4s linear infinite;
+    }
+
+    @keyframes catalogBarWave {
+        0%, 100% {
+            height: 4px;
+            opacity: 0.45;
+        }
+        50% {
+            height: 14px;
+            opacity: 1;
+        }
+    }
+
+    .catalog-bar-wave {
+        animation: catalogBarWave 0.75s ease-in-out infinite;
+    }
+
+    @keyframes catalogShimmerSweep {
+        0% {
+            transform: translateX(-100%);
+        }
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    .catalog-shimmer {
+        background: linear-gradient(110deg, transparent 25%, rgba(60, 217, 179, 0.16) 50%, transparent 75%);
+        animation: catalogShimmerSweep 1.35s ease-in-out infinite;
+    }
+</style>
 @endsection

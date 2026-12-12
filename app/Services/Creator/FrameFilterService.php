@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 
 class FrameFilterService
 {
@@ -75,23 +74,14 @@ class FrameFilterService
      */
     public function creatorOptions(Builder $query): Collection
     {
-        $creatorIds = (clone $query)->whereNotNull('creator_id')->distinct()->pluck('creator_id');
-        $updaterIds = Schema::hasColumn('frames', 'updated_by')
-            ? (clone $query)->whereNotNull('updated_by')->distinct()->pluck('updated_by')
-            : collect();
-
-        $userIds = $creatorIds
-            ->merge($updaterIds)
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($userIds->isEmpty()) {
-            return collect();
-        }
+        // Satu query dengan subquery (menggantikan 2 pluck + Schema::hasColumn yang memicu query information_schema)
+        $creatorIds = (clone $query)->reorder()->select('creator_id')->whereNotNull('creator_id');
+        $updaterIds = (clone $query)->reorder()->select('updated_by')->whereNotNull('updated_by');
 
         return User::query()
-            ->whereIn('id', $userIds)
+            ->where(function (Builder $q) use ($creatorIds, $updaterIds) {
+                $q->whereIn('id', $creatorIds)->orWhereIn('id', $updaterIds);
+            })
             ->orderBy('name')
             ->get(['id', 'name', 'is_active']);
     }

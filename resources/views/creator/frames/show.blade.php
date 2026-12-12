@@ -333,8 +333,8 @@
     const ctx = canvas.getContext('2d');
 
     let currentFilter = 'normal';
-    // Default mode: 'photo_on_top' agar foto selalu terlihat di atas gambar PNG (tanpa perlu lubang transparan)
-    let layerMode = layoutConfig?.layer_mode || 'photo_on_top';
+    // Default mode: 'frame_on_top' agar bingkai PNG berlubang transparan membungkus foto secara presisi
+    let layerMode = layoutConfig?.layer_mode || 'frame_on_top';
     let samplePhotos = [];
 
     // Preload & Cache Objek Gambar Frame
@@ -444,13 +444,17 @@
                     ctx.filter = 'none';
                 }
 
-                // Rotasi slot foto jika ada konfigurasi rotasi
+                // Rotasi slot foto jika ada konfigurasi rotasi, lalu clip mengikuti kotak terotasi
                 const centerX = slot.x + (slot.width / 2);
                 const centerY = slot.y + (slot.height / 2);
                 ctx.translate(centerX, centerY);
                 if (slot.rotation) {
                     ctx.rotate((slot.rotation * Math.PI) / 180);
                 }
+
+                ctx.beginPath();
+                ctx.rect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                ctx.clip();
 
                 // Render foto dengan algoritma object-fit: cover (anti-distorsi) terpusat
                 drawImageCover(ctx, photo, -slot.width / 2, -slot.height / 2, slot.width, slot.height);
@@ -696,7 +700,7 @@
 
     // Inisialisasi awal saat halaman dibuka
     document.addEventListener('DOMContentLoaded', () => {
-        renderComposite();
+        setLayerMode(layerMode);
         @if (session('success'))
             try {
                 localStorage.removeItem('seframe_local_frame_create_draft');

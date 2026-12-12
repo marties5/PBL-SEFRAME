@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +25,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Prefetch aset Vite setelah halaman utama termuat agar perpindahan halaman berikutnya lebih cepat
+        Vite::prefetch(concurrency: 3);
+
+        // Catat query lambat (> 500 ms) untuk memudahkan audit performa; tidak aktif saat testing
+        if (! $this->app->runningUnitTests()) {
+            DB::listen(function (QueryExecuted $query): void {
+                if ($query->time >= (float) config('database.slow_query_ms', 500)) {
+                    Log::warning('[SLOW QUERY] '.round($query->time).' ms', [
+                        'sql' => $query->sql,
+                        'connection' => $query->connectionName,
+                    ]);
+                }
+            });
+        }
+
         // 1. Superadmin otomatis memiliki akses ke semua gate/ability
         Gate::before(function (User $user, string $ability) {
             if ($user->hasRole('superadmin')) {

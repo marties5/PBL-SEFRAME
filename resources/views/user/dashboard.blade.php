@@ -49,7 +49,7 @@
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    <span>+ Buat Sesi Baru</span>
+                    <span>Buat Sesi Baru</span>
                 </x-button>
 
                 <x-button variant="secondary" class="w-full sm:w-auto h-11 px-5 text-sm gap-2" type="button" onclick="openJoinSessionModal()">
@@ -193,69 +193,23 @@
                 </div>
             </div>
         </div>
-    @else
-        <!-- Empty State ketika sesi sudah dihapus dari Database -->
-        <div class="border border-black bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full border border-black bg-neutral-100 flex items-center justify-center flex-shrink-0 text-black">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                        <circle cx="12" cy="13" r="4"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-base font-medium text-black font-sans">Belum Ada Bilik Foto Aktif</h2>
-                        <x-badge variant="mono">TIDAK ADA SESI</x-badge>
-                    </div>
-                    <p class="text-xs text-neutral-500 font-light mt-1">
-                        Sesi bilik foto Anda saat ini kosong atau telah dihapus. Pilih bingkai dari koleksi kreator untuk membuka bilik baru.
-                    </p>
-                </div>
-            </div>
-
-            <x-button class="h-10 px-5 text-xs whitespace-nowrap gap-1.5 flex-shrink-0" href="{{ route('frames.index') }}">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                <span>Buka Sesi Baru</span>
-            </x-button>
-        </div>
     @endif
 
-    <!-- Section: Galeri Strip Kenangan (Terhubung ke Database PhotoSession & SessionPhoto) -->
-    <div id="galeri-strip" class="space-y-6">
-        <div class="flex flex-wrap justify-between items-end gap-4 pb-4 border-b border-black">
-            <div>
-                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KOLEKSI KENANGAN (TERSIMPAN 7 HARI PADA HOST)</span>
-                <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Galeri Strip &amp; Sesi Foto Terakhir</h2>
-                <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Seluruh hasil jepretan sesi disimpan pada akun Host pemilik selama 7 hari sebelum terhapus otomatis.</p>
-            </div>
-
-            <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}">
-                Total Foto Tersimpan ({{ $savedPhotosCount }}) &bull; Buka Katalog &rarr;
-            </x-button>
-        </div>
-
-        @if ($recentSessions->isEmpty())
-            <div class="border border-black bg-white p-8 sm:p-10 text-center flex flex-col items-center justify-center">
-                <div class="w-12 h-12 rounded-full border border-black bg-neutral-100 flex items-center justify-center mb-3 text-black">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <polyline points="21 15 16 10 5 21"></polyline>
-                    </svg>
+    @if ($recentSessions->isNotEmpty())
+        <!-- Section: Galeri Strip Kenangan (Terhubung ke Database PhotoSession & SessionPhoto) -->
+        <div id="galeri-strip" class="space-y-6">
+            <div class="flex flex-wrap justify-between items-end gap-4 pb-4 border-b border-black">
+                <div>
+                    <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KOLEKSI KENANGAN (TERSIMPAN 7 HARI PADA HOST)</span>
+                    <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Galeri Strip &amp; Sesi Foto Terakhir</h2>
+                    <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Seluruh hasil jepretan sesi disimpan pada akun Host pemilik selama 7 hari sebelum terhapus otomatis.</p>
                 </div>
-                <h3 class="text-base font-medium text-black mb-1">Belum Ada Riwayat Strip Foto</h3>
-                <p class="text-xs text-neutral-500 font-light max-w-md mb-5 leading-relaxed">
-                    Kamu belum memiliki sesi atau strip foto yang tersimpan di database. Pilih bingkai favoritmu dan mulai sesi foto live bersama pasangan atau sahabat!
-                </p>
-                <x-button size="sm" href="{{ route('frames.index') }}">
-                    + Buat Sesi Pertama &rarr;
+
+                <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}">
+                    Total Foto Tersimpan ({{ $savedPhotosCount }}) &bull; Buka Katalog &rarr;
                 </x-button>
             </div>
-        @else
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach ($recentSessions as $sessionItem)
                     @php
@@ -376,28 +330,27 @@
                     </div>
                 @endforeach
             </div>
-        @endif
-    </div>
+        </div>
+    @endif
 
-    <!-- Section: Templat Bingkai Tersedia (Real Catalog dari Tabel Frames) -->
-    <div id="templat-tersedia" class="border border-black bg-white p-6 sm:p-8 lg:p-10">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-black">
-            <div>
-                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">DESAIN SIAP PAKAI DARI DATABASE</span>
-                <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Pilih Frame untuk Sesi Berikutnya</h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
+    <!-- Section: Templat Bingkai Tersedia (Simple & Clean) -->
+    <div id="templat-tersedia" class="border border-black bg-white p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-neutral-200">
+            <h2 class="font-sans font-medium text-xl text-black tracking-tight">Pilih Frame</h2>
+
+            <div class="flex flex-wrap items-center gap-2.5">
                 <form method="GET" action="{{ url()->current() }}#templat-tersedia" class="flex items-center gap-2">
-                    <label class="text-xs font-mono uppercase tracking-wider text-neutral-600" for="slot_filter">Filter Slot:</label>
-                    <select name="slot_filter" id="slot_filter" onchange="this.form.submit()" class="px-3 py-1.5 text-xs font-mono border border-black bg-white text-black focus:outline-none">
-                        <option value="all" {{ request('slot_filter') == 'all' ? 'selected' : '' }}>Semua</option>
+                    <select name="slot_filter" id="slot_filter" onchange="this.form.submit()" aria-label="Filter jumlah slot" class="px-3 py-1.5 text-xs font-mono border border-black bg-white text-black focus:outline-none">
+                        <option value="all" {{ request('slot_filter') == 'all' ? 'selected' : '' }}>Semua Slot</option>
                         <option value="1" {{ request('slot_filter') == '1' ? 'selected' : '' }}>1 Orang</option>
                         <option value="2" {{ request('slot_filter') == '2' ? 'selected' : '' }}>2 Orang</option>
                         <option value="3" {{ request('slot_filter') == '3' ? 'selected' : '' }}>3 Orang</option>
                         <option value="4" {{ request('slot_filter') == '4' ? 'selected' : '' }}>4 Orang</option>
+                        <option value="5" {{ request('slot_filter') == '5' ? 'selected' : '' }}>5 Orang</option>
+                        <option value="6" {{ request('slot_filter') == '6' ? 'selected' : '' }}>6 Orang</option>
                     </select>
                 </form>
-                <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline whitespace-nowrap">Lihat Semua Frame &rarr;</a>
+                <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline whitespace-nowrap">Lihat Semua &rarr;</a>
             </div>
         </div>
 
@@ -406,7 +359,7 @@
                 Belum ada bingkai publik yang sesuai filter. <a href="{{ route('frames.index') }}" class="underline font-medium text-black">Buka Katalog Frame</a>.
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div id="dashboardFramesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($availableFrames as $frameItem)
                     @php
                         $layoutConfig = is_array($frameItem->layout_config) ? $frameItem->layout_config : [];
@@ -444,7 +397,7 @@
                         }
                     @endphp
 
-                    <div class="border border-black bg-white flex flex-col justify-between group hover:bg-neutral-50/40 transition-colors">
+                    <div class="border border-black bg-white flex flex-col justify-between group hover:bg-neutral-50/40 transition-colors {{ $loop->index >= 6 ? 'hidden dashboard-extra-frame' : '' }}">
                         <!-- Visual Canvas Preview Area -->
                         <div
                             onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
@@ -546,6 +499,27 @@
                         </div>
                     </div>
                 @endforeach
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-neutral-200 flex flex-wrap items-center justify-center gap-3">
+                @if ($availableFrames->count() > 6)
+                    <x-button
+                        type="button"
+                        variant="secondary"
+                        id="dashboardShowMoreBtn"
+                        onclick="revealMoreDashboardFrames()"
+                        class="px-6"
+                    >
+                        Show More ({{ $availableFrames->count() - 6 }} Frame Lainnya)
+                    </x-button>
+                @endif
+                <x-button
+                    href="{{ route('frames.index') }}"
+                    id="dashboardAllFramesLink"
+                    class="{{ $availableFrames->count() > 6 ? 'hidden' : '' }} px-6"
+                >
+                    Lihat Semua di Katalog Frame &rarr;
+                </x-button>
             </div>
         @endif
     </div>
@@ -700,6 +674,16 @@
             if (confirmed) {
                 document.getElementById('delete-session-form').submit();
             }
+        }
+
+        function revealMoreDashboardFrames() {
+            document.querySelectorAll('.dashboard-extra-frame').forEach((card) => {
+                card.classList.remove('hidden');
+            });
+            const showMoreBtn = document.getElementById('dashboardShowMoreBtn');
+            const allLink = document.getElementById('dashboardAllFramesLink');
+            if (showMoreBtn) showMoreBtn.classList.add('hidden');
+            if (allLink) allLink.classList.remove('hidden');
         }
     </script>
 </div>

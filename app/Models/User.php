@@ -18,7 +18,24 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $with = ['role']; // Permission dimuat via cache per-role (lihat Role::permissionSlugs) agar tidak 2 query tambahan tiap request
+    /**
+     * Relasi role diisi dari cache role (Role::cachedMap) saat user dimuat, sehingga tidak ada
+     * query tambahan per request. Permission juga di-cache per role (lihat Role::permissionSlugs).
+     */
+    protected static function booted(): void
+    {
+        static::retrieved(function (User $user): void {
+            if ($user->role_id === null || $user->relationLoaded('role')) {
+                return;
+            }
+
+            $role = Role::cachedById((int) $user->role_id);
+
+            if ($role !== null) {
+                $user->setRelation('role', $role);
+            }
+        });
+    }
 
     protected function casts(): array
     {

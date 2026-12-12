@@ -31,9 +31,20 @@ use App\Models\PhotoSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Publik (guest + semua role) — menyertakan daftar frame publik real dari database
-Route::get('/', function () {
-    $publicFrames = Frame::active()->with('creator')->latest()->take(6)->get();
+// Publik (guest + semua role) — menyertakan daftar frame publik real dari database dengan scroll pagination
+Route::get('/', function (Request $request) {
+    $publicFrames = Frame::active()->with('creator')->latest()->paginate(6);
+
+    if ($request->ajax() || $request->boolean('scroll')) {
+        return response()->json([
+            'html' => view('partials.home-frame-cards', compact('publicFrames'))->render(),
+            'has_more' => $publicFrames->hasMorePages(),
+            'next_page_url' => $publicFrames->nextPageUrl(),
+            'current_page' => $publicFrames->currentPage(),
+            'last_page' => $publicFrames->lastPage(),
+            'total' => $publicFrames->total(),
+        ]);
+    }
 
     return view('welcome', compact('publicFrames'));
 })->name('home');
