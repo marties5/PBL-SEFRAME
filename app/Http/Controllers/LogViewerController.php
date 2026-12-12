@@ -139,7 +139,7 @@ class LogViewerController extends Controller
     /**
      * Parse maksimal 1.5MB bagian akhir file log agar tetap hemat RAM.
      *
-     * @return list<array{date: string, env: string, level: string, message: string, trace: string}>
+     * @return list<array{date: string, env: string, level: string, message: string, ip: string, trace: string}>
      */
     private function parseLogFile(string $path): array
     {
@@ -182,12 +182,19 @@ class LogViewerController extends Controller
             $nextStart = ($i + 1 < $count) ? $matches[0][$i + 1][1] : strlen($content);
 
             $trace = trim(substr($content, $matchStart + $matchLen, $nextStart - ($matchStart + $matchLen)));
+            $message = trim($matches[4][$i][0]);
+
+            $ip = '-';
+            if (preg_match('/"ip":"([^"]+)"/', $message.' '.$trace, $ipMatch)) {
+                $ip = $ipMatch[1];
+            }
 
             $entries[] = [
                 'date' => $matches[1][$i][0],
                 'env' => $matches[2][$i][0],
                 'level' => strtoupper($matches[3][$i][0]),
-                'message' => trim($matches[4][$i][0]),
+                'message' => $message,
+                'ip' => $ip,
                 'trace' => $trace,
             ];
         }

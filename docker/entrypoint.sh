@@ -34,4 +34,9 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force || echo "Peringatan: migrasi dilewati atau gagal terkoneksi sementara."
 fi
 
+# Pastikan file laravel.log ada & seluruh folder storage/cache dimiliki www-data SETELAH artisan selesai berjalan sebagai root
+touch storage/logs/laravel.log
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R ug+rwX storage bootstrap/cache
+
 exec apache2-foreground

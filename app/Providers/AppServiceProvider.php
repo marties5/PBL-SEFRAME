@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Auth\CachedEloquentUserProvider;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -17,7 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        Auth::provider('cached-eloquent', fn ($app, array $config) => new CachedEloquentUserProvider(
+            $app['hash'],
+            $config['model']
+        ));
     }
 
     /**
@@ -25,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Invalidasi cache user sesi setiap kali data user berubah (role, status aktif, password, dll.)
+        User::saved(fn (User $user) => Cache::forget(CachedEloquentUserProvider::cacheKey($user->getKey())));
+        User::deleted(fn (User $user) => Cache::forget(CachedEloquentUserProvider::cacheKey($user->getKey())));
+
         // Prefetch aset Vite setelah halaman utama termuat agar perpindahan halaman berikutnya lebih cepat
         Vite::prefetch(concurrency: 3);
 

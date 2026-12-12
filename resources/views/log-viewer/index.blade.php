@@ -145,7 +145,10 @@
                                     </span>
                                     <span class="text-xs font-mono truncate font-medium">{{ $entry['message'] }}</span>
                                 </div>
-                                <span class="text-[10px] font-mono text-neutral-500 shrink-0">{{ $entry['date'] }}</span>
+                                <span class="flex items-center gap-2 shrink-0 text-[10px] font-mono text-neutral-500">
+                                    <span class="px-1.5 py-0.5 border border-neutral-400 bg-neutral-100 text-neutral-800 font-bold" title="IP pembuat log">IP {{ $entry['ip'] }}</span>
+                                    <span>{{ $entry['date'] }}</span>
+                                </span>
                             </summary>
                             @if ($entry['trace'] !== '')
                                 <pre class="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 text-[11px] font-mono text-neutral-700 dark:text-neutral-300 overflow-x-auto whitespace-pre-wrap break-words max-h-96">{{ $entry['trace'] }}</pre>
