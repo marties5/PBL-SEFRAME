@@ -34,7 +34,8 @@ use Illuminate\Support\Facades\Route;
 
 // Publik (guest + semua role) — menyertakan daftar frame publik real dari database dengan scroll pagination
 Route::get('/', function (Request $request) {
-    $publicFrames = Frame::active()->with('creator')->latest()->paginate(6);
+    $publicFrames = Frame::active()->with('creator')->latest()
+        ->paginate(6, ['*'], 'page', null, Frame::cachedActiveCount());
 
     if ($request->ajax() || $request->boolean('scroll')) {
         return response()->json([

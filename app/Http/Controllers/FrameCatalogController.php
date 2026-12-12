@@ -17,11 +17,13 @@ class FrameCatalogController extends Controller
     {
         $filters = $frameFilters->filtersFromRequest($request);
 
+        $hasFilters = $frameFilters->hasActiveFilters($filters);
+
         $frames = $frameFilters
             ->apply(Frame::query()->active(), $filters)
             ->with(['creator', 'updater'])
             ->latest()
-            ->paginate(9)
+            ->paginate(9, ['*'], 'page', null, $hasFilters ? null : Frame::cachedActiveCount())
             ->withQueryString();
 
         if ($request->ajax() || $request->boolean('scroll')) {
