@@ -19,8 +19,18 @@ class RateService
             return $this->queryActiveRate($at);
         }
 
-        // Rate aktif sering dibaca (halaman top-up, quote, order, payout): cache singkat, di-flush saat rate berubah.
-        return Cache::remember(TokenRate::ACTIVE_CACHE_KEY, now()->addMinute(), fn () => $this->queryActiveRate(now()));
+        // Cache atribut mentah (array) agar aman dengan config cache.serializable_classes = false
+        $attributes = Cache::remember(
+            TokenRate::ACTIVE_CACHE_KEY,
+            now()->addMinute(),
+            fn () => $this->queryActiveRate(now())?->getAttributes() ?? []
+        );
+
+        if (! is_array($attributes) || $attributes === []) {
+            return null;
+        }
+
+        return (new TokenRate)->newFromBuilder($attributes);
     }
 
     private function queryActiveRate(CarbonInterface $at): ?TokenRate

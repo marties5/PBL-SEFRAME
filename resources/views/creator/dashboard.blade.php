@@ -349,9 +349,6 @@
             activeSlots.forEach((slot, idx) => {
                 const sample = samplePhotos[idx % samplePhotos.length];
                 ctx.save();
-                ctx.beginPath();
-                ctx.rect(slot.x, slot.y, slot.width, slot.height);
-                ctx.clip();
 
                 const centerX = slot.x + (slot.width / 2);
                 const centerY = slot.y + (slot.height / 2);
@@ -359,6 +356,11 @@
                 if (slot.rotation) {
                     ctx.rotate((slot.rotation * Math.PI) / 180);
                 }
+
+                ctx.beginPath();
+                ctx.rect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                ctx.clip();
+
                 drawImageCover(ctx, sample, -slot.width / 2, -slot.height / 2, slot.width, slot.height);
                 ctx.restore();
             });

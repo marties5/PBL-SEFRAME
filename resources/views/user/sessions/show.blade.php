@@ -900,7 +900,7 @@
     let localStream = null;
     let isCameraRunning = false;
     let isMirrored = true;
-    let layerZIndex = 'photo_on_top';
+    let layerZIndex = layoutConfig?.layer_mode || 'frame_on_top';
     let currentFilter = 'normal';
     let currentStreamRes = 'low'; // 'low' = 480x360 @ 15fps
     let slotPhotos = {};      // Image objects untuk render kanvas
@@ -1278,7 +1278,7 @@
         updateVoiceUI(false);
         initIndexedDbVault();
         loadFrameOverlay();
-        renderComposite();
+        setLayerZIndex(layerZIndex);
         initTimerLoop();
         initRoomSyncPolling();
         setupSpacebarPushToTalk();
@@ -2862,35 +2862,45 @@
             const slotNum = slot.order || (index + 1);
             const photo = slotPhotos[slotNum];
 
+            const centerX = slot.x + (slot.width / 2);
+            const centerY = slot.y + (slot.height / 2);
+
             if (photo && photo.complete && photo.naturalWidth > 0) {
                 ctx.save();
-                ctx.beginPath();
-                ctx.rect(slot.x, slot.y, slot.width, slot.height);
-                ctx.clip();
-
-                applyFilterToCtx(ctx, currentFilter);
-
-                const centerX = slot.x + (slot.width / 2);
-                const centerY = slot.y + (slot.height / 2);
                 ctx.translate(centerX, centerY);
                 if (slot.rotation) {
                     ctx.rotate((slot.rotation * Math.PI) / 180);
                 }
 
+                ctx.beginPath();
+                ctx.rect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                ctx.clip();
+
+                applyFilterToCtx(ctx, currentFilter);
                 drawImageCover(ctx, photo, -slot.width / 2, -slot.height / 2, slot.width, slot.height);
                 ctx.restore();
             } else {
                 ctx.save();
+                ctx.translate(centerX, centerY);
+                if (slot.rotation) {
+                    ctx.rotate((slot.rotation * Math.PI) / 180);
+                }
+
+                ctx.beginPath();
+                ctx.rect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                ctx.clip();
+
                 ctx.fillStyle = '#f3f4f6';
-                ctx.fillRect(slot.x, slot.y, slot.width, slot.height);
+                ctx.fillRect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
                 ctx.strokeStyle = '#d1d5db';
                 ctx.lineWidth = 1;
-                ctx.strokeRect(slot.x, slot.y, slot.width, slot.height);
+                ctx.strokeRect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
 
                 ctx.fillStyle = '#9ca3af';
                 ctx.font = '14px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(`[ KOTAK #${slotNum} ]`, slot.x + (slot.width / 2), slot.y + (slot.height / 2));
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`[ KOTAK #${slotNum} ]`, 0, 0);
                 ctx.restore();
             }
         });
@@ -2951,12 +2961,12 @@
         const label = document.getElementById('activeLayerText');
 
         if (mode === 'photo_on_top') {
-            if (btnPhoto) btnPhoto.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium border border-neutral-900 dark:border-neutral-100 bg-neutral-900 dark:bg-white text-white dark:text-black transition';
-            if (btnFrame) btnFrame.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black transition';
+            if (btnPhoto) btnPhoto.className = 'flex-1 py-1.5 rounded-full text-xs font-medium border border-black bg-neutral-900 dark:bg-white text-white dark:text-black transition';
+            if (btnFrame) btnFrame.className = 'flex-1 py-1.5 rounded-full text-xs font-medium border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black transition';
             if (label) label.textContent = 'Foto di atas Frame';
         } else {
-            if (btnPhoto) btnPhoto.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black transition';
-            if (btnFrame) btnFrame.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium border border-neutral-900 dark:border-neutral-100 bg-neutral-900 dark:bg-white text-white dark:text-black transition';
+            if (btnPhoto) btnPhoto.className = 'flex-1 py-1.5 rounded-full text-xs font-medium border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black transition';
+            if (btnFrame) btnFrame.className = 'flex-1 py-1.5 rounded-full text-xs font-medium border border-black bg-neutral-900 dark:bg-white text-white dark:text-black transition';
             if (label) label.textContent = 'Frame di atas Foto';
         }
         renderComposite();

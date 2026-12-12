@@ -5,10 +5,10 @@
 
 @section('content')
 
-<section class="relative min-h-[calc(100vh)] flex flex-col justify-between bg-white overflow-hidden border-b border-black">
+<section class="relative min-h-[calc(100vh-3rem)] flex flex-col justify-center bg-white overflow-hidden border-b border-black">
     <div class="absolute right-0 bottom-0 left-0 h-[52%] pointer-events-none z-0 opacity-80 blur-3xl bg-[radial-gradient(circle_at_75%_90%,#e7d4ff_0%,#b9eeff_20%,#cdffea_40%,#ffedbe_65%,rgba(255,255,255,0)_95%)]"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-6 py-8 sm:py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div class="lg:col-span-7 flex flex-col">
             <h1 class="mb-5 leading-[0.96] tracking-tight">
                 <span class="block font-serif italic font-light text-black text-4xl sm:text-6xl lg:text-[76px] tracking-[-0.04em]">Jauh di peta,</span>
@@ -77,8 +77,7 @@
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-mint-teal inline-block animate-pulse"></span>
-                        
-                    </div>ks
+                    </div>
                 </div>
 
                 <div class="flex flex-col gap-2.5">
@@ -259,46 +258,43 @@
         @if (!empty($publicFrames) && $publicFrames->isNotEmpty())
             <div class="mb-8 col-span-full">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b border-black/20">
-                    
-                    <span class="font-mono text-xs text-neutral-500">{{ $publicFrames->count() }} Frame's</span>
+                    <span class="font-mono text-xs text-neutral-500">{{ $publicFrames->total() }} Frame's Tersedia</span>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach ($publicFrames as $dbFrame)
-                        <div class="bg-white border border-black p-6 flex flex-col justify-between hover:bg-neutral-50/50 transition duration-150">
-                            <div>
-                                <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center p-3 overflow-hidden relative">
-                                    <img
-                                        src="{{ $dbFrame->overlay_url }}"
-                                        alt="{{ $dbFrame->title }}"
-                                        class="max-h-36 w-auto object-contain border border-black bg-white"
-                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
-                                    />
-                                    <span class="absolute top-2 left-2 bg-white border border-black px-2 py-0.5 font-mono text-[10px]">
-                                        {{ $dbFrame->slot_count }} SLOT &bull; {{ $dbFrame->aspect_ratio }}
-                                    </span>
-                                </div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-sans font-medium text-lg text-black line-clamp-1">{{ $dbFrame->title }}</h3>
-                                    @if ($dbFrame->isFree())
-                                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Gratis</span>
-                                    @else
-                                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-400 text-amber-800 font-mono font-medium">{{ $dbFrame->price_points }} Token</span>
-                                    @endif
-                                </div>
-                                <p class="text-xs font-light text-neutral-600 leading-relaxed line-clamp-2">
-                                    {{ $dbFrame->description ?: 'Bingkai photobooth karya ' . ($dbFrame->creator?->name ?? 'Kreator SEFRAME') . ' dengan ' . $dbFrame->slot_count . ' slot foto sinkron.' }}
-                                </p>
-                            </div>
-                            <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                                <span class="font-mono text-[10px] uppercase text-neutral-500">KARYA: {{ strtoupper($dbFrame->creator?->name ?? 'CREATOR') }}</span>
-                                @auth
-                                    <a href="{{ route('frames.index') }}" class="font-medium text-black hover:underline">Pakai Bingkai &rarr;</a>
-                                @else
-                                    <a href="{{ route('login') }}" class="font-medium text-black hover:underline">Login &amp; Pakai &rarr;</a>
-                                @endauth
-                            </div>
-                        </div>
-                    @endforeach
+                <div id="homeFramesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @include('partials.home-frame-cards', ['publicFrames' => $publicFrames])
+                </div>
+
+                <!-- Infinite Scroll Loader -->
+                <div id="homeScrollLoader" class="hidden pt-6 flex justify-center" aria-live="polite" aria-busy="true">
+                    <div class="inline-flex items-center gap-3 px-5 py-2.5 border border-black bg-black text-white shadow-[3px_3px_0px_#3cd9b3] font-mono text-xs tracking-wide">
+                        <span class="w-4 h-4 rounded-full border-2 border-[#3cd9b3] border-t-transparent animate-spin"></span>
+                        <span class="font-bold uppercase">Memuat Frame Berikutnya...</span>
+                    </div>
+                </div>
+
+                <!-- Sentinel + Show More Button -->
+                <div
+                    id="homeScrollSentinel"
+                    class="pt-6 flex flex-col items-center gap-3"
+                    data-next-url="{{ $publicFrames->nextPageUrl() }}"
+                    data-has-more="{{ $publicFrames->hasMorePages() ? '1' : '0' }}"
+                >
+                    @if ($publicFrames->hasMorePages())
+                        <button
+                            type="button"
+                            id="homeShowMoreBtn"
+                            onclick="loadMoreHomeFrames()"
+                            class="px-6 py-2.5 border border-black bg-white text-black font-mono text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#000] hover:bg-black hover:text-white transition cursor-pointer"
+                        >
+                            Show More Frame &darr;
+                        </button>
+                    @endif
+
+                    <div id="homeScrollEnd" class="{{ $publicFrames->hasMorePages() ? 'hidden' : '' }}">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 border border-black bg-[#cdffea] text-black font-mono text-xs font-bold">
+                            Semua {{ $publicFrames->total() }} frame telah ditampilkan
+                        </span>
+                    </div>
                 </div>
             </div>
         @endif
@@ -1396,6 +1392,85 @@
         link.download = `SEFRAME-photobooth-${Date.now()}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
+    }
+
+    // Infinite Scroll Pagination pada Home Frame Grid
+    let isHomeLoadingMore = false;
+    const homeSentinel = document.getElementById('homeScrollSentinel');
+    const homeGrid = document.getElementById('homeFramesGrid');
+    const homeLoader = document.getElementById('homeScrollLoader');
+    const homeShowMoreBtn = document.getElementById('homeShowMoreBtn');
+    const homeEnd = document.getElementById('homeScrollEnd');
+
+    async function loadMoreHomeFrames() {
+        if (!homeSentinel || !homeGrid || isHomeLoadingMore) return;
+        const hasMore = homeSentinel.getAttribute('data-has-more') === '1';
+        const nextUrl = homeSentinel.getAttribute('data-next-url');
+        if (!hasMore || !nextUrl) return;
+
+        isHomeLoadingMore = true;
+        if (homeShowMoreBtn) homeShowMoreBtn.classList.add('hidden');
+        if (homeLoader) homeLoader.classList.remove('hidden');
+
+        try {
+            const url = new URL(nextUrl, window.location.origin);
+            url.searchParams.set('scroll', '1');
+            const res = await fetch(url.toString(), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+
+            const data = await res.json();
+            if (data.html) homeGrid.insertAdjacentHTML('beforeend', data.html);
+
+            homeSentinel.setAttribute('data-has-more', data.has_more ? '1' : '0');
+            homeSentinel.setAttribute('data-next-url', data.next_page_url || '');
+
+            if (data.has_more) {
+                if (homeShowMoreBtn) homeShowMoreBtn.classList.remove('hidden');
+            } else {
+                if (homeShowMoreBtn) homeShowMoreBtn.classList.add('hidden');
+                if (homeEnd) homeEnd.classList.remove('hidden');
+            }
+        } catch (e) {
+            if (homeShowMoreBtn) homeShowMoreBtn.classList.remove('hidden');
+        } finally {
+            if (homeLoader) homeLoader.classList.add('hidden');
+            isHomeLoadingMore = false;
+            requestAnimationFrame(checkHomeScrollNearSentinel);
+        }
+    }
+
+    function checkHomeScrollNearSentinel() {
+        if (!homeSentinel || isHomeLoadingMore) return;
+        if (homeSentinel.getAttribute('data-has-more') !== '1') return;
+        const rect = homeSentinel.getBoundingClientRect();
+        if (rect.top <= window.innerHeight + 360) {
+            loadMoreHomeFrames();
+        }
+    }
+
+    if (homeSentinel) {
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        loadMoreHomeFrames();
+                    }
+                });
+            }, { rootMargin: '360px 0px' }).observe(homeSentinel);
+        }
+
+        let homeScrollTicking = false;
+        window.addEventListener('scroll', () => {
+            if (!homeScrollTicking) {
+                homeScrollTicking = true;
+                requestAnimationFrame(() => {
+                    homeScrollTicking = false;
+                    checkHomeScrollNearSentinel();
+                });
+            }
+        }, { passive: true });
     }
 </script>
 @endsection

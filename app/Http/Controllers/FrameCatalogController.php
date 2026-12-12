@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Frame;
 use App\Services\Creator\FrameFilterService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,7 +13,7 @@ class FrameCatalogController extends Controller
     /**
      * Tampilkan daftar semua frame yang sudah dipublikasikan oleh kreator.
      */
-    public function index(Request $request, FrameFilterService $frameFilters): View
+    public function index(Request $request, FrameFilterService $frameFilters): View|JsonResponse
     {
         $filters = $frameFilters->filtersFromRequest($request);
 
@@ -22,6 +23,19 @@ class FrameCatalogController extends Controller
             ->latest()
             ->paginate(9)
             ->withQueryString();
+
+        if ($request->ajax() || $request->boolean('scroll')) {
+            return response()->json([
+                'html' => view('frames.partials.catalog-cards', [
+                    'frames' => $frames,
+                    'isAppended' => true,
+                ])->render(),
+                'has_more' => $frames->hasMorePages(),
+                'next_page_url' => $frames->nextPageUrl(),
+                'current_page' => $frames->currentPage(),
+                'last_page' => $frames->lastPage(),
+            ]);
+        }
 
         $creators = $frameFilters->creatorOptions(Frame::query()->active());
         $hasActiveFilters = $frameFilters->hasActiveFilters($filters);

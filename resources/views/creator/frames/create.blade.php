@@ -224,9 +224,15 @@
                                 <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 16px 16px;"></div>
 
                                 <!-- Layer 1: Frame Image Preview (Z-Index dasar di bawah slot) -->
+                                @php
+                                    $defaultFramePreviewUrl = config('filesystems.frames_disk', 'public') !== 'public'
+                                        ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.frames_disk'))->url('frames/seframe-duo-strip.png')
+                                        : asset('images/default-photo.jpg');
+                                @endphp
                                 <img 
                                     id="previewFrameImg" 
-                                    src="{{ asset('storage/frames/seframe-duo-strip.png') }}" 
+                                    src="{{ $defaultFramePreviewUrl }}" 
+                                    onerror="this.onerror=null;this.src='{{ asset('images/default-photo.jpg') }}'"
                                     alt="Frame Preview" 
                                     class="absolute inset-0 w-full h-full object-contain pointer-events-none z-0"
                                 />

@@ -35,15 +35,21 @@ class Role extends Model
             return app(self::MAP_INSTANCE_KEY);
         }
 
-        $map = Cache::get(self::MAP_CACHE_KEY);
+        $cachedRows = Cache::get(self::MAP_CACHE_KEY);
 
-        if (! $map instanceof Collection || $map->isEmpty()) {
-            $map = static::query()->get()->keyBy('id');
+        if (! is_array($cachedRows) || $cachedRows === []) {
+            $models = static::query()->get();
+            $cachedRows = $models->map(fn (self $role) => $role->getAttributes())->all();
 
-            if ($map->isNotEmpty()) {
-                Cache::put(self::MAP_CACHE_KEY, $map, now()->addHour());
+            if ($cachedRows !== []) {
+                Cache::put(self::MAP_CACHE_KEY, $cachedRows, now()->addHour());
             }
         }
+
+        $map = collect($cachedRows)
+            ->filter(static fn (mixed $attrs): bool => is_array($attrs))
+            ->map(static fn (array $attrs): self => (new static)->newFromBuilder($attrs))
+            ->keyBy('id');
 
         if ($map->isNotEmpty()) {
             app()->instance(self::MAP_INSTANCE_KEY, $map);

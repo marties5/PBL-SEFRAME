@@ -31,6 +31,9 @@ class DashboardController extends Controller
     {
         $stats = Cache::remember('admin_dashboard:stats', now()->addSeconds(self::STATS_TTL_SECONDS), fn () => $this->buildStats());
 
+        $stats['topFramesByToken'] = collect($stats['topFramesByToken'] ?? [])
+            ->map(static fn (mixed $row): object => (object) (is_array($row) ? $row : (array) $row));
+
         $activeSessions = PhotoSession::active()->with(['host', 'frame'])->latest()->limit(5)->get();
         $recentTopups = Topup::with('user')->latest('id')->limit(6)->get();
 
@@ -132,7 +135,9 @@ class DashboardController extends Controller
             ->groupBy('frames.id', 'frames.title', 'frames.price_points')
             ->orderByDesc('tokens_spent')
             ->limit(5)
-            ->get();
+            ->get()
+            ->map(static fn (object $row): array => (array) $row)
+            ->all();
 
         return [
             'totalRevenueIdr' => (int) $topup->revenue_total,

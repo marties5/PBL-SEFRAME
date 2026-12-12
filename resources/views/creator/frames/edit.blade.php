@@ -232,7 +232,7 @@
                                     src="{{ $frame->overlay_url }}" 
                                     alt="Frame Preview" 
                                     class="absolute inset-0 w-full h-full object-contain pointer-events-none z-0"
-                                    onerror="this.src='{{ asset('storage/frames/seframe-duo-strip.png') }}'"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/default-photo.jpg') }}'"
                                 />
 
                                 <!-- Layer 2: Slot Rectangles (Interactive Drag, Resize, & Rotate di atas gambar frame) -->

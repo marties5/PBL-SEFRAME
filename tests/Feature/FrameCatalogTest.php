@@ -110,7 +110,7 @@ class FrameCatalogTest extends TestCase
 
         $response->assertOk();
         $response->assertSee(route('frames.index'));
-        $response->assertSee('+ Buat Sesi Baru');
+        $response->assertSee('Buat Sesi Baru');
     }
 
     public function test_frame_catalog_renders_detail_button_and_modal(): void
@@ -140,5 +140,32 @@ class FrameCatalogTest extends TestCase
         $response->assertSee('Detail');
         $response->assertSee('modal-frame-detail');
         $response->assertSee('openFrameDetailModal');
+    }
+
+    public function test_catalog_infinite_scroll_returns_next_page_cards_json(): void
+    {
+        for ($i = 1; $i <= 11; $i++) {
+            Frame::create([
+                'creator_id' => $this->creator->id,
+                'title' => "Scroll Frame #{$i}",
+                'slug' => "scroll-frame-{$i}",
+                'aspect_ratio' => '2:3',
+                'overlay_path' => "frames/scroll-{$i}.png",
+                'layout_config' => ['slots' => [['order' => 1, 'x' => 10, 'y' => 10, 'width' => 100, 'height' => 100]]],
+                'slot_count' => 1,
+                'price_points' => 0,
+                'is_active' => true,
+            ]);
+        }
+
+        $response = $this->actingAs($this->user)
+            ->getJson(route('frames.index', ['page' => 2, 'scroll' => 1]));
+
+        $response->assertOk()
+            ->assertJsonStructure(['html', 'has_more', 'next_page_url', 'current_page', 'last_page'])
+            ->assertJsonPath('current_page', 2)
+            ->assertJsonPath('has_more', false);
+
+        $this->assertStringContainsString('Scroll Frame #', (string) $response->json('html'));
     }
 }
