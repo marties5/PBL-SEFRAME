@@ -10,7 +10,7 @@
                 Reset Password
             </h1>
             <p class="text-xs sm:text-sm font-light text-neutral-600">
-                Masukkan alamat email akun Anda untuk menerima tautan pemulihan kata sandi.
+                Masukkan alamat email akun Anda, lalu atur password baru pada langkah berikutnya.
             </p>
         </div>
 
@@ -26,12 +26,12 @@
 
             <div class="form-group">
                 <label for="email" class="form-label">Alamat Email Terdaftar</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com" class="form-input" required autofocus>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="nama@gmail.com" class="form-input" required autofocus autocomplete="email">
                 @error('email') <div class="form-error">{{ $message }}</div> @enderror
             </div>
 
             <x-button class="w-full h-11 text-sm" type="submit">
-                Kirim Tautan Reset Password
+                Lanjutkan
             </x-button>
         </form>
 

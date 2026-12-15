@@ -100,17 +100,61 @@ class AuthFlowTest extends TestCase
 
     public function test_forgot_password_flow(): void
     {
-        $user = User::factory()->create(['email' => 'lupa@example.com']);
+        $user = User::factory()->create(['email' => 'lupa@gmail.com']);
 
-        $this->post('/forgot-password', ['email' => 'lupa@example.com'])
+        $this->post('/forgot-password', ['email' => 'lupa@gmail.com'])
             ->assertRedirect('/reset-password');
+
+        $this->get('/reset-password')
+            ->assertOk()
+            ->assertSee('lupa@gmail.com')
+            ->assertSee('Ulangi Password Baru');
 
         $this->post('/reset-password', [
             'password' => 'passwordbaru1', 'password_confirmation' => 'passwordbaru1',
         ])->assertRedirect('/login');
 
-        $this->post('/login', ['email' => 'lupa@example.com', 'password' => 'passwordbaru1'])
+        $this->post('/login', ['email' => 'lupa@gmail.com', 'password' => 'passwordbaru1'])
             ->assertRedirect('/dashboard');
+    }
+
+    public function test_reset_password_requires_matching_confirmation(): void
+    {
+        $user = User::factory()->create(['email' => 'beda@gmail.com']);
+        $oldHash = $user->password;
+
+        $this->post('/forgot-password', ['email' => 'beda@gmail.com']);
+
+        $this->from('/reset-password')
+            ->post('/reset-password', [
+                'password' => 'passwordbaru1', 'password_confirmation' => 'passwordlain1',
+            ])
+            ->assertRedirect('/reset-password')
+            ->assertSessionHasErrors('password');
+
+        $this->assertSame($oldHash, $user->fresh()->password);
+    }
+
+    public function test_reset_page_without_email_step_redirects_back_to_forgot_password(): void
+    {
+        $this->get('/reset-password')->assertRedirect('/forgot-password');
+
+        $this->post('/reset-password', [
+            'password' => 'passwordbaru1', 'password_confirmation' => 'passwordbaru1',
+        ])->assertRedirect('/forgot-password');
+    }
+
+    public function test_forgot_password_rejects_unknown_disallowed_domain_and_superadmin_emails_without_detail(): void
+    {
+        User::factory()->create(['email' => 'luar@example.com']);
+        User::factory()->superadmin()->create(['email' => 'root@gmail.com']);
+
+        foreach (['tidakada@gmail.com', 'luar@example.com', 'root@gmail.com'] as $email) {
+            $this->post('/forgot-password', ['email' => $email])
+                ->assertSessionHasErrors(['email' => 'Permintaan tidak dapat diproses.']);
+        }
+
+        $this->get('/reset-password')->assertRedirect('/forgot-password');
     }
 
     public function test_google_login_redirects_and_creates_new_user_and_logs_out(): void

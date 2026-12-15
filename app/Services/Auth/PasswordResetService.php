@@ -14,14 +14,9 @@ class PasswordResetService
     {
         $user = User::where('email', $email)->where('is_active', true)->first();
 
-        if (! $user) {
-            throw ValidationException::withMessages(['email' => 'Email tidak terdaftar.']);
-        }
-
-        if (in_array($user->role->slug, config('auth_flow.reset_blocked_roles'), true)) {
-            throw ValidationException::withMessages([
-                'email' => 'Akun ini tidak dapat direset dari halaman ini. Hubungi administrator.',
-            ]);
+        // Pesan error generik agar daftar email terdaftar tidak bisa ditebak.
+        if (! $user || in_array($user->role->slug, config('auth_flow.reset_blocked_roles'), true)) {
+            throw ValidationException::withMessages(['email' => 'Permintaan tidak dapat diproses.']);
         }
 
         session()->put(self::SESSION_KEY, [

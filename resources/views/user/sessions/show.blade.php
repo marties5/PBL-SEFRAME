@@ -417,9 +417,7 @@
                         </div>
                         <div class="flex items-center gap-2 font-mono text-[11px] text-neutral-500">
                             <span id="canvasStatusText">Live 2-Layer Render</span>
-                            <span id="paymentStatusBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono {{ $session->is_paid ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' }}">
-                                {{ $session->is_paid ? '✓ HD Terbuka' : 'Preview Lokal' }}
-                            </span>
+                            
                         </div>
                     </div>
                 </div>
@@ -2859,7 +2857,7 @@
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 14px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText('PREVIEW LOKAL • BAYAR TOKEN UNTUK HD', cWidth / 2, cHeight / 2 + 5);
+            ctx.fillText('', cWidth / 2, cHeight / 2 + 5);
             ctx.restore();
         }
     }
