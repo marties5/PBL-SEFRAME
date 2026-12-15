@@ -200,4 +200,52 @@ class SessionSignalTest extends TestCase
             ->assertJsonPath('room_state.shutter_trigger.fire_at_ms', $trigger['fire_at_ms'])
             ->assertJsonStructure(['server_time_ms']);
     }
+
+    public function test_signal_sent_after_empty_poll_is_immediately_delivered(): void
+    {
+        // Peer B polling terlebih dahulu saat belum ada sinyal (mengisi cache rtc_signal_max = 0)
+        $this->getJson($this->pollUrl(self::PEER_B))
+            ->assertOk()
+            ->assertJsonCount(0, 'signals');
+
+        // Peer A mengirim WebRTC offer setelahnya
+        $this->postJson(route('user.sessions.signals.send', $this->session->uuid), [
+            'from' => self::PEER_A,
+            'to' => self::PEER_B,
+            'type' => 'offer',
+            'payload' => ['type' => 'offer', 'sdp' => 'v=0 realtime-fix'],
+        ])->assertOk();
+
+        // Poll berikutnya oleh Peer B HARUS langsung menerima offer (tidak tertahan cache 10 menit)
+        $this->getJson($this->pollUrl(self::PEER_B))
+            ->assertOk()
+            ->assertJsonCount(1, 'signals')
+            ->assertJsonPath('signals.0.type', 'offer')
+            ->assertJsonPath('signals.0.payload.sdp', 'v=0 realtime-fix');
+    }
+
+    public function test_transient_shutter_hd_exchange_uses_cache_without_db_writes(): void
+    {
+        $syncUrl = route('user.sessions.sync-preview', $this->session->uuid);
+
+        $this->postJson($syncUrl, [
+            'peer_id' => self::PEER_A,
+            'shutter_take' => 1,
+            'shutter_slot' => 1,
+            'shutter_frame' => 'data:image/jpeg;base64,/9j/peerA',
+        ])->assertOk()
+            ->assertJsonPath('stored_in_db_photos', false)
+            ->assertJsonPath('shutter_frames.1.frame', 'data:image/jpeg;base64,/9j/peerA');
+
+        $this->postJson($syncUrl, [
+            'peer_id' => self::PEER_B,
+            'shutter_take' => 1,
+            'shutter_slot' => 2,
+            'shutter_frame' => 'data:image/jpeg;base64,/9j/peerB',
+        ])->assertOk()
+            ->assertJsonPath('shutter_frames.1.frame', 'data:image/jpeg;base64,/9j/peerA')
+            ->assertJsonPath('shutter_frames.2.frame', 'data:image/jpeg;base64,/9j/peerB');
+
+        $this->assertDatabaseCount('session_photos', 0);
+    }
 }

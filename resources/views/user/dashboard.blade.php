@@ -279,18 +279,30 @@
                             @endif
 
                             @if ($sessionItem->photos->count() > 1)
+                                @php
+                                    $previewPhotosPayload = $sessionItem->photos->values()->map(fn ($p) => [
+                                        'url' => $p->url,
+                                        'label' => str_contains($p->file_path, 'hd_strip')
+                                            ? 'Strip #' . ($p->take_number ?: 1)
+                                            : 'Take #' . $p->take_number . ' • Kotak #' . $p->slot_number,
+                                        'filename' => 'SEFRAME-' . $sessionItem->session_code . '-TAKE-' . ($p->take_number ?: 1) . '-SLOT-' . ($p->slot_number ?: 1) . '.png',
+                                    ])->all();
+                                @endphp
                                 <div class="mt-2 pt-2 border-t border-neutral-200">
                                     <span class="text-[10px] font-mono text-neutral-500 block mb-1">Semua Jepretan Sesi ({{ $sessionItem->photos->count() }}):</span>
                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                        @foreach ($sessionItem->photos->take(6) as $idx => $takePhoto)
-                                            <a
-                                                href="{{ $takePhoto->url }}"
-                                                download="SEFRAME-{{ $sessionItem->session_code }}-TAKE-{{ $takePhoto->take_number }}-SLOT-{{ $takePhoto->slot_number }}.png"
-                                                class="px-1.5 py-0.5 text-[9px] font-mono border border-black bg-neutral-50 hover:bg-[#cdffea] text-black transition"
-                                                title="Unduh Jepretan #{{ $takePhoto->take_number }} (Kotak #{{ $takePhoto->slot_number }})"
+                                        @foreach ($sessionItem->photos->values()->take(6) as $idx => $takePhoto)
+                                            <button
+                                                type="button"
+                                                data-session-title="{{ $sessionItem->title }}"
+                                                data-session-code="{{ $sessionItem->session_code }}"
+                                                data-photos='@json($previewPhotosPayload)'
+                                                onclick="openSessionPhotoPreview(this, {{ $idx }})"
+                                                class="px-2 py-0.5 text-[9px] font-mono border border-black bg-neutral-50 hover:bg-[#cdffea] text-black transition cursor-pointer"
+                                                title="Preview Jepretan #{{ $takePhoto->take_number }} (Kotak #{{ $takePhoto->slot_number }})"
                                             >
-                                                {{ str_contains($takePhoto->file_path, 'hd_strip') ? 'Strip' : 'Take #' . $takePhoto->take_number . '•K' . $takePhoto->slot_number }} &darr;
-                                            </a>
+                                                {{ str_contains($takePhoto->file_path, 'hd_strip') ? 'Strip #' . ($takePhoto->take_number ?: $idx + 1) : 'Take #' . $takePhoto->take_number . '•K' . $takePhoto->slot_number }}
+                                            </button>
                                         @endforeach
                                     </div>
                                 </div>
@@ -401,31 +413,32 @@
                         <!-- Visual Canvas Preview Area -->
                         <div
                             onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
-                            class="relative bg-neutral-100 border-b border-black h-64 flex items-center justify-center p-4 overflow-hidden cursor-pointer"
+                            class="relative bg-neutral-100 border-b border-black h-72 flex items-center justify-center p-2.5 sm:p-3 overflow-hidden cursor-pointer"
+                            style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;"
                         >
                             <!-- Top-Left: Aspect Ratio -->
-                            <div class="absolute top-3 left-3 z-20">
-                                <span class="bg-white border border-black text-black font-mono text-[10px] font-bold px-2 py-0.5 uppercase">
+                            <div class="absolute top-2 left-2 z-20">
+                                <span class="bg-white/95 border border-black text-black font-mono text-[9px] font-bold px-1.5 py-0.5 uppercase">
                                     {{ $frameItem->aspect_ratio }}
                                 </span>
                             </div>
 
                             <!-- Top-Right: Price -->
-                            <div class="absolute top-3 right-3 z-20">
+                            <div class="absolute top-2 right-2 z-20">
                                 @if ($frameItem->isFree())
-                                    <span class="bg-[#cdffea] border border-black text-teal-900 font-mono text-[10px] font-bold px-2 py-0.5">
+                                    <span class="bg-[#cdffea] border border-black text-teal-900 font-mono text-[9px] font-bold px-1.5 py-0.5">
                                         GRATIS
                                     </span>
                                 @else
-                                    <span class="bg-amber-100 border border-black text-amber-900 font-mono text-[10px] font-bold px-2 py-0.5">
+                                    <span class="bg-amber-100 border border-black text-amber-900 font-mono text-[9px] font-bold px-1.5 py-0.5">
                                         {{ $frameItem->price_points }} TOKEN
                                     </span>
                                 @endif
                             </div>
 
-                            <!-- Proportional Frame Canvas + Slot Overlay -->
+                            <!-- Proportional Frame Canvas + Slot Overlay Minimal -->
                             <div
-                                class="relative border border-black shadow-sm bg-white overflow-hidden group-hover:scale-[1.03] transition-transform duration-300 {{ $isLandscapeCanvas ? 'w-[82%] h-auto max-h-[82%]' : 'h-[84%] w-auto max-w-[80%]' }}"
+                                class="relative border border-black shadow-sm bg-white overflow-hidden group-hover:scale-[1.03] transition-transform duration-300 {{ $isLandscapeCanvas ? 'w-[94%] h-auto max-h-[88%]' : 'h-[92%] w-auto max-w-[92%]' }}"
                                 style="aspect-ratio: {{ $canvasWidth }} / {{ $canvasHeight }};"
                             >
                                 <img
@@ -444,10 +457,10 @@
                                             $heightPct = round(($slotBox['height'] / $canvasHeight) * 100, 2);
                                         @endphp
                                         <div
-                                            class="absolute border-2 border-dashed border-emerald-600 bg-emerald-500/20 flex items-center justify-center p-0.5 text-center overflow-hidden"
+                                            class="absolute border border-dashed border-black/20 group-hover:border-emerald-600/80 group-hover:bg-emerald-500/10 flex items-center justify-center transition-colors duration-200"
                                             style="left: {{ $leftPct }}%; top: {{ $topPct }}%; width: {{ $widthPct }}%; height: {{ $heightPct }}%; transform: rotate({{ $slotBox['rotation'] }}deg); transform-origin: center center;"
                                         >
-                                            <span class="px-1 py-0.5 bg-black/90 text-[#3cd9b3] font-mono font-bold text-[8px] leading-none border border-black">
+                                            <span class="px-1 py-0.5 rounded bg-black/45 group-hover:bg-black/85 text-white group-hover:text-[#3cd9b3] font-mono font-bold text-[8px] leading-none transition-colors duration-200">
                                                 #{{ $slotBox['order'] }}
                                             </span>
                                         </div>
@@ -456,9 +469,9 @@
                             </div>
 
                             <!-- Bottom-Right: Slot Count -->
-                            <div class="absolute bottom-3 right-3 z-20">
-                                <span class="bg-black text-white text-[10px] font-mono font-bold px-2 py-1 flex items-center gap-1 shadow-[2px_2px_0px_#ffffff]">
-                                    <span>{{ $slotTotal }} KOTAK FOTO</span>
+                            <div class="absolute bottom-2 right-2 z-20">
+                                <span class="bg-black/90 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 flex items-center gap-1 shadow-[1px_1px_0px_#ffffff]">
+                                    <span>{{ $slotTotal }} KOTAK</span>
                                 </span>
                             </div>
                         </div>
@@ -592,7 +605,115 @@
         </div>
     </div>
 
+    <!-- Modal: Preview Foto Jepretan Sesi + Download -->
+    <div id="modal-session-photo-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs" onclick="if (event.target === this) closeSessionPhotoPreview();">
+        <div class="bg-white dark:bg-[#141416] border border-black dark:border-neutral-700 max-w-2xl w-full p-5 sm:p-6 flex flex-col max-h-[92vh] overflow-y-auto shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-black dark:border-neutral-700 mb-4">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <x-badge variant="mint">PREVIEW FOTO HD</x-badge>
+                        <span id="preview-photo-counter" class="font-mono text-[11px] text-neutral-500">1 / 1</span>
+                    </div>
+                    <h3 id="preview-photo-title" class="font-sans font-medium text-base text-black dark:text-white truncate"></h3>
+                    <p id="preview-photo-subtitle" class="font-mono text-[11px] text-neutral-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeSessionPhotoPreview()" class="w-8 h-8 rounded-full border border-black dark:border-neutral-600 flex items-center justify-center text-base hover:bg-black hover:text-white transition cursor-pointer shrink-0" aria-label="Tutup preview">&times;</button>
+            </div>
+
+            <div class="border border-black dark:border-neutral-700 bg-neutral-100 dark:bg-black p-3 flex items-center justify-center min-h-[260px] mb-4">
+                <img id="preview-photo-img" src="" alt="Preview Foto Sesi" class="max-h-[56vh] w-auto max-w-full object-contain" />
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                <div id="preview-photo-nav" class="flex items-center gap-2">
+                    <button type="button" onclick="stepSessionPhotoPreview(-1)" class="px-3 py-2 text-xs font-mono border border-black bg-white hover:bg-neutral-100 text-black transition cursor-pointer">&larr; Prev</button>
+                    <button type="button" onclick="stepSessionPhotoPreview(1)" class="px-3 py-2 text-xs font-mono border border-black bg-white hover:bg-neutral-100 text-black transition cursor-pointer">Next &rarr;</button>
+                </div>
+                <div class="flex items-center gap-2 sm:ml-auto">
+                    <x-button variant="secondary" type="button" onclick="closeSessionPhotoPreview()">Tutup</x-button>
+                    <a id="preview-photo-download" href="#" download class="btn btn-primary btn-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        <span>Download Foto</span>
+                        <span>&darr;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        let previewPhotosList = [];
+        let previewPhotoIdx = 0;
+        let previewSessionTitle = '';
+        let previewSessionCode = '';
+
+        function openSessionPhotoPreview(triggerEl, startIdx = 0) {
+            try {
+                previewPhotosList = JSON.parse(triggerEl.dataset.photos || '[]');
+            } catch (e) {
+                previewPhotosList = [];
+            }
+            if (!previewPhotosList.length) return;
+
+            previewSessionTitle = triggerEl.dataset.sessionTitle || 'Sesi Foto';
+            previewSessionCode = triggerEl.dataset.sessionCode || '';
+            previewPhotoIdx = Math.max(0, Math.min(previewPhotosList.length - 1, startIdx));
+            renderSessionPhotoPreview();
+
+            const modal = document.getElementById('modal-session-photo-preview');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function renderSessionPhotoPreview() {
+            const item = previewPhotosList[previewPhotoIdx];
+            if (!item) return;
+
+            const img = document.getElementById('preview-photo-img');
+            const title = document.getElementById('preview-photo-title');
+            const subtitle = document.getElementById('preview-photo-subtitle');
+            const counter = document.getElementById('preview-photo-counter');
+            const dl = document.getElementById('preview-photo-download');
+            const nav = document.getElementById('preview-photo-nav');
+
+            if (img) img.src = item.url;
+            if (title) title.textContent = previewSessionTitle;
+            if (subtitle) subtitle.textContent = `${item.label}${previewSessionCode ? ' • #' + previewSessionCode : ''}`;
+            if (counter) counter.textContent = `${previewPhotoIdx + 1} / ${previewPhotosList.length}`;
+            if (dl) {
+                dl.href = item.url;
+                dl.setAttribute('download', item.filename || 'SEFRAME-PHOTO.png');
+            }
+            if (nav) {
+                nav.classList.toggle('hidden', previewPhotosList.length <= 1);
+            }
+        }
+
+        function stepSessionPhotoPreview(dir) {
+            if (previewPhotosList.length <= 1) return;
+            previewPhotoIdx = (previewPhotoIdx + dir + previewPhotosList.length) % previewPhotosList.length;
+            renderSessionPhotoPreview();
+        }
+
+        function closeSessionPhotoPreview() {
+            const modal = document.getElementById('modal-session-photo-preview');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            const img = document.getElementById('preview-photo-img');
+            if (img) img.src = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('modal-session-photo-preview');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeSessionPhotoPreview();
+            if (e.key === 'ArrowLeft') stepSessionPhotoPreview(-1);
+            if (e.key === 'ArrowRight') stepSessionPhotoPreview(1);
+        });
+
         function openCreateSessionModal(frameId = null, frameTitle = null) {
             const modal = document.getElementById('modal-create-session');
             const selectEl = document.getElementById('dashboard-modal-frame-id');

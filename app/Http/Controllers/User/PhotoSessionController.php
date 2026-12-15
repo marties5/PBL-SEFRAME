@@ -101,7 +101,7 @@ class PhotoSessionController extends Controller
                 'partner_name' => ($validated['partner_name'] ?? null) ?: 'Partner (Undangan)',
                 'take_limit' => max(10, $slotCount * 4),
                 'current_take' => 0,
-                'duration_seconds' => 240, // 4 menit / sesi
+                'duration_seconds' => PhotoSession::shootDurationSeconds(),
                 'is_paid' => false,
                 'unlock_cost' => max(1, (int) $frame->price_points),
                 'slot_assignments' => $defaultSlots,
@@ -116,7 +116,7 @@ class PhotoSessionController extends Controller
                     'hd_composite_url' => null,
                 ],
                 'expires_at' => now()->addHours(3),
-                'waiting_expires_at' => now()->addMinutes((int) config('photobooth.waiting_minutes', 5)),
+                'waiting_expires_at' => now()->addMinutes(PhotoSession::waitingMinutes()),
             ]);
         });
 
@@ -259,6 +259,24 @@ class PhotoSessionController extends Controller
         $downloadRemaining = $downloadDeadline ? max(0, (int) now()->diffInSeconds($downloadDeadline, false)) : null;
         $online = $this->roster->onlinePeers($session);
 
+        $skipLiveFrames = $request->boolean('has_rtc_video');
+        $liveFrames = [];
+        if (! $skipLiveFrames) {
+            $now = now()->timestamp;
+            $legacy = Cache::get("rtc_live_frames:{$session->uuid}", []);
+            foreach ($legacy as $pid => $frameItem) {
+                if (($frameItem['seen'] ?? 0) >= $now - 15) {
+                    $liveFrames[$pid] = $frameItem;
+                }
+            }
+            foreach (array_keys($online) as $pid) {
+                $perPeer = Cache::get("rtc_live_frame:{$session->uuid}:{$pid}");
+                if (is_array($perPeer) && ($perPeer['seen'] ?? 0) >= $now - 15) {
+                    $liveFrames[$pid] = $perPeer;
+                }
+            }
+        }
+
         return response()->json([
             'success' => true,
             'server_time_ms' => (int) round(microtime(true) * 1000),
@@ -285,9 +303,7 @@ class PhotoSessionController extends Controller
             'current_take' => (int) $session->current_take,
             'slot_assignments' => $session->slot_assignments ?? [],
             'room_state' => $session->room_state ?? [],
-            'live_frames' => collect(Cache::get("rtc_live_frames:{$session->uuid}", []))
-                ->filter(fn (array $f) => ($f['seen'] ?? 0) >= now()->timestamp - 15)
-                ->all(),
+            'live_frames' => $liveFrames,
             'db_photos_count' => (int) ($session->photos_count ?? $session->photos->count()),
             'photos' => $session->is_paid
                 ? $session->photos->map(fn (SessionPhoto $p) => [
@@ -710,6 +726,10 @@ class PhotoSessionController extends Controller
             'live_slot' => ['nullable', 'integer', 'min:1', 'max:12'],
             'preview_data' => ['nullable', 'string'],
             'live_frame' => ['nullable', 'string'],
+            'shutter_take' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'shutter_slot' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'shutter_frame' => ['nullable', 'string', 'max:3500000'],
+            'fetch_shutter_take' => ['nullable', 'integer', 'min:1', 'max:200'],
             'peer_id' => ['nullable', 'string', 'max:32'],
             'peer_name' => ['nullable', 'string', 'max:60'],
             'peer_role' => ['nullable', 'string', 'in:host,partner'],
@@ -717,21 +737,59 @@ class PhotoSessionController extends Controller
             'rtc_signal' => ['nullable', 'array'],
         ]);
 
+        // Jalur cepat pertukaran foto HD sementara saat jepretan (disimpan hanya 45 detik di cache, 0 query DB)
+        if (! empty($validated['shutter_take']) || ! empty($validated['fetch_shutter_take'])) {
+            $take = (int) ($validated['shutter_take'] ?? $validated['fetch_shutter_take']);
+            $slotsKey = "rtc_shutter_slots:{$uuid}:{$take}";
+            $slotNums = Cache::get($slotsKey, []);
+
+            if (! empty($validated['shutter_frame']) && ! empty($validated['shutter_slot'])) {
+                $slotNum = (int) $validated['shutter_slot'];
+                Cache::put("rtc_shutter_frame:{$uuid}:{$take}:{$slotNum}", [
+                    'slot_number' => $slotNum,
+                    'peer_id' => $validated['peer_id'] ?? null,
+                    'frame' => $validated['shutter_frame'],
+                    'at' => now()->timestamp,
+                ], now()->addSeconds(45));
+
+                if (! in_array($slotNum, $slotNums, true)) {
+                    $slotNums[] = $slotNum;
+                    Cache::put($slotsKey, $slotNums, now()->addSeconds(45));
+                }
+            }
+
+            $shutterFrames = [];
+            foreach ($slotNums as $sNum) {
+                $item = Cache::get("rtc_shutter_frame:{$uuid}:{$take}:{$sNum}");
+                if (is_array($item) && ! empty($item['frame'])) {
+                    $shutterFrames[(string) $sNum] = $item;
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'stored_in_db_photos' => false,
+                'shutter_take' => $take,
+                'shutter_frames' => $shutterFrames,
+            ]);
+        }
+
         $needsDbUpdate = (! empty($validated['slot_number']) && ! empty($validated['preview_data']))
             || array_key_exists('voice_active', $validated)
             || ! empty($validated['rtc_signal']);
 
-        // Jalur cepat untuk live_frame webcam: hanya pakai cache lokal (0 query database)
+        // Jalur cepat untuk live_frame webcam: kunci per-peer di cache (0 query database & tanpa saling menimpa)
         if (! $needsDbUpdate && ! empty($validated['live_frame']) && ! empty($validated['peer_id'])) {
             $now = now()->timestamp;
-            $liveFramesKey = "rtc_live_frames:{$uuid}";
-            $liveFrames = collect(Cache::get($liveFramesKey, []))
-                ->filter(fn (array $f) => ($f['seen'] ?? 0) >= $now - 15)
+            $peerId = $validated['peer_id'];
+            $peersIndexKey = "rtc_live_peers:{$uuid}";
+            $livePeerIds = collect(Cache::get($peersIndexKey, []))
+                ->filter(fn (int $seen) => $seen >= $now - 15)
                 ->all();
 
-            $peerId = $validated['peer_id'];
-            $liveSlot = (int) ($validated['live_slot'] ?? $validated['slot_number'] ?? ($liveFrames[$peerId]['slot_number'] ?? 1));
-            $liveFrames[$peerId] = [
+            $existingSelf = Cache::get("rtc_live_frame:{$uuid}:{$peerId}");
+            $liveSlot = (int) ($validated['live_slot'] ?? $validated['slot_number'] ?? ($existingSelf['slot_number'] ?? 1));
+            $selfFrame = [
                 'peer_id' => $peerId,
                 'name' => $validated['peer_name'] ?? 'Peserta',
                 'role' => $validated['peer_role'] ?? 'partner',
@@ -739,12 +797,27 @@ class PhotoSessionController extends Controller
                 'frame' => $validated['live_frame'],
                 'seen' => $now,
             ];
-            Cache::put($liveFramesKey, $liveFrames, now()->addMinutes(5));
+
+            Cache::put("rtc_live_frame:{$uuid}:{$peerId}", $selfFrame, now()->addSeconds(30));
+            $livePeerIds[$peerId] = $now;
+            Cache::put($peersIndexKey, $livePeerIds, now()->addMinutes(5));
+
+            // Kembalikan hanya frame milik peserta lain agar ukuran respons hemat 50%
+            $otherFrames = [];
+            foreach (array_keys($livePeerIds) as $otherId) {
+                if ($otherId === $peerId) {
+                    continue;
+                }
+                $frameItem = Cache::get("rtc_live_frame:{$uuid}:{$otherId}");
+                if (is_array($frameItem) && ($frameItem['seen'] ?? 0) >= $now - 15) {
+                    $otherFrames[$otherId] = $frameItem;
+                }
+            }
 
             return response()->json([
                 'success' => true,
                 'stored_in_db_photos' => false,
-                'live_frames' => $liveFrames,
+                'live_frames' => $otherFrames,
             ]);
         }
 
@@ -1128,16 +1201,36 @@ class PhotoSessionController extends Controller
         $sessionsDisk = (string) config('filesystems.sessions_disk', 'public');
         $filePath = null;
 
+        $maxBytes = 2 * 1024 * 1024; // Maks 2 MB per foto HD (kompres otomatis jika melebihi)
+
         if ($request->hasFile('photo')) {
-            $filePath = $request->file('photo')->store("sessions/{$session->uuid}", $sessionsDisk);
+            $uploaded = $request->file('photo');
+            $rawBinary = @file_get_contents($uploaded->getRealPath());
+            $ext = strtolower($uploaded->getClientOriginalExtension() ?: 'jpg');
+
+            if ($rawBinary !== false && strlen($rawBinary) > $maxBytes) {
+                [$compressed, $finalExt] = $this->compressImageBinaryToMaxBytes($rawBinary, $ext, $maxBytes);
+                $prefix = $isComposite ? "hd_strip_take{$takeNumber}" : "hd_slot{$slotNumber}_take{$takeNumber}";
+                $fileName = "sessions/{$session->uuid}/{$prefix}_".Str::random(8).".{$finalExt}";
+                Storage::disk($sessionsDisk)->put($fileName, $compressed);
+                $filePath = $fileName;
+            } else {
+                $filePath = $uploaded->store("sessions/{$session->uuid}", $sessionsDisk);
+            }
         } elseif ($request->filled('image_data')) {
             $dataUrl = $request->input('image_data');
             if (preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $type)) {
                 $data = substr($dataUrl, strpos($dataUrl, ',') + 1);
                 $type = strtolower($type[1]);
+                if ($type === 'jpeg') {
+                    $type = 'jpg';
+                }
                 $data = base64_decode($data);
 
                 if ($data !== false) {
+                    if (strlen($data) > $maxBytes) {
+                        [$data, $type] = $this->compressImageBinaryToMaxBytes($data, $type, $maxBytes);
+                    }
                     $prefix = $isComposite ? "hd_strip_take{$takeNumber}" : "hd_slot{$slotNumber}_take{$takeNumber}";
                     $fileName = "sessions/{$session->uuid}/{$prefix}_".Str::random(8).".{$type}";
                     Storage::disk($sessionsDisk)->put($fileName, $data);
@@ -1269,5 +1362,75 @@ class PhotoSessionController extends Controller
 
         return redirect()->route('user.dashboard')
             ->with('success', "Bilik foto \"{$sessionTitle}\" dan seluruh data fotonya berhasil dihapus secara permanen dari sistem.");
+    }
+
+    /**
+     * Kompres otomatis gambar HD agar ukurannya tidak melebihi batas (default 2 MB).
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function compressImageBinaryToMaxBytes(string $binary, string $extension, int $maxBytes = 2097152): array
+    {
+        if (strlen($binary) <= $maxBytes || ! function_exists('imagecreatefromstring')) {
+            return [$binary, $extension];
+        }
+
+        $src = @imagecreatefromstring($binary);
+        if (! $src instanceof \GdImage) {
+            return [$binary, $extension];
+        }
+
+        $origW = imagesx($src);
+        $origH = imagesy($src);
+        $best = $binary;
+
+        $encodeJpeg = static function (\GdImage $img, int $quality): string {
+            ob_start();
+            imagejpeg($img, null, $quality);
+
+            return (string) ob_get_clean();
+        };
+
+        // 1. Pertahankan resolusi HD penuh terlebih dahulu sambil menurunkan kualitas JPEG bertahap
+        foreach ([92, 86, 80, 72, 64] as $quality) {
+            $encoded = $encodeJpeg($src, $quality);
+            if ($encoded !== '') {
+                $best = $encoded;
+                if (strlen($encoded) <= $maxBytes) {
+                    imagedestroy($src);
+
+                    return [$encoded, 'jpg'];
+                }
+            }
+        }
+
+        // 2. Jika masih > 2 MB (mis. foto ultra-high-res), turunkan dimensi bertahap
+        foreach ([0.85, 0.72, 0.60, 0.48] as $scale) {
+            $tw = max(320, (int) round($origW * $scale));
+            $th = max(320, (int) round($origH * $scale));
+            $resized = imagecreatetruecolor($tw, $th);
+            $white = imagecolorallocate($resized, 255, 255, 255);
+            imagefill($resized, 0, 0, $white);
+            imagecopyresampled($resized, $src, 0, 0, 0, 0, $tw, $th, $origW, $origH);
+
+            foreach ([84, 76, 68] as $quality) {
+                $encoded = $encodeJpeg($resized, $quality);
+                if ($encoded !== '') {
+                    $best = $encoded;
+                    if (strlen($encoded) <= $maxBytes) {
+                        imagedestroy($resized);
+                        imagedestroy($src);
+
+                        return [$encoded, 'jpg'];
+                    }
+                }
+            }
+
+            imagedestroy($resized);
+        }
+
+        imagedestroy($src);
+
+        return [$best, 'jpg'];
     }
 }

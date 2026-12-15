@@ -57,51 +57,41 @@
         @if ($isAppended ?? false) style="animation-delay: {{ min($loopIndex * 45, 320) }}ms;" @endif
     >
         <div>
-            <!-- Frame Preview Box with Floating Badges & Visual Photo Slot Boxes -->
+            <!-- Frame Preview Box: Prioritaskan tampilan desain frame agar besar & jelas -->
             <div
-                class="p-4 bg-neutral-100 border-b border-black flex items-center justify-center h-64 sm:h-72 overflow-hidden relative cursor-pointer"
+                class="p-2.5 sm:p-3 bg-neutral-100 border-b border-black flex items-center justify-center h-72 sm:h-80 overflow-hidden relative cursor-pointer"
                 style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;"
                 onclick='selectFrameForSession(@json($modalFramePayload))'
                 title="Klik untuk memilih frame ini"
             >
                 <!-- Floating Top-Left: Creator Pill -->
-                <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2 py-1 bg-white/95 backdrop-blur-xs border border-black shadow-[1px_1px_0px_#000] text-[11px] font-medium text-black max-w-[170px]">
-                    <div class="w-4 h-4 rounded-full border border-black bg-neutral-100 flex items-center justify-center font-bold text-[9px] shrink-0">
+                <div class="absolute top-2 left-2 z-20 flex items-center gap-1 px-1.5 py-0.5 bg-white/95 backdrop-blur-xs border border-black shadow-[1px_1px_0px_#000] text-[10px] font-medium text-black max-w-[140px]">
+                    <div class="w-3.5 h-3.5 rounded-full border border-black bg-neutral-100 flex items-center justify-center font-bold text-[8px] shrink-0">
                         {{ strtoupper(substr($frame->creator->name ?? 'K', 0, 1)) }}
                     </div>
                     <span class="truncate">{{ $frame->creator->name ?? 'Studio Creator' }}</span>
                 </div>
 
                 <!-- Floating Top-Right: Price & Aspect Ratio -->
-                <div class="absolute top-3 right-3 z-20 flex items-center gap-1">
-                    <span class="px-1.5 py-0.5 text-[9px] font-mono border border-black bg-white text-black font-semibold shadow-[1px_1px_0px_#000]">
+                <div class="absolute top-2 right-2 z-20 flex items-center gap-1">
+                    <span class="px-1.5 py-0.5 text-[9px] font-mono border border-black bg-white/95 text-black font-semibold shadow-[1px_1px_0px_#000]">
                         {{ $frame->aspect_ratio }}
                     </span>
                     @if ($frame->isFree())
                         <x-badge variant="mint" class="text-[9px]">GRATIS</x-badge>
                     @else
-                        <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-mono border border-black bg-amber-200 text-amber-950 font-bold shadow-[1px_1px_0px_#000]">
+                        <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-mono border border-black bg-amber-200 text-amber-950 font-bold shadow-[1px_1px_0px_#000]">
                             {{ $frame->price_points }} P
                         </span>
                     @endif
                 </div>
 
-                <!-- Cute Animated Floating Sparkles on Card Hover -->
-                <span class="pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
-                    <svg class="w-4 h-4 text-amber-400 drop-shadow-[1px_1px_0px_#000] group-hover:animate-bounce" viewBox="0 0 24 24" fill="currentColor" stroke="#000" stroke-width="1.4">
-                        <polygon points="12 2 14.8 9.2 22 12 14.8 14.8 12 22 9.2 14.8 2 12 9.2 9.2 12 2"/>
-                    </svg>
-                    <svg class="w-3 h-3 text-pink-400 drop-shadow-[1px_1px_0px_#000] group-hover:animate-pulse" viewBox="0 0 24 24" fill="currentColor" stroke="#000" stroke-width="1.4">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                </span>
-
-                <!-- Proportional Frame Canvas + Kotak Foto User Overlay -->
+                <!-- Proportional Frame Canvas + Slot Overlay Minimal -->
                 <div
-                    class="relative border border-black shadow-md bg-white overflow-hidden group-hover:scale-[1.04] group-hover:-rotate-1 transition-all duration-300 {{ $isLandscapeCanvas ? 'w-[84%] h-auto max-h-[82%]' : 'h-[84%] w-auto max-w-[82%]' }}"
+                    class="relative border border-black shadow-md bg-white overflow-hidden group-hover:scale-[1.03] transition-all duration-300 {{ $isLandscapeCanvas ? 'w-[94%] h-auto max-h-[88%]' : 'h-[92%] w-auto max-w-[92%]' }}"
                     style="aspect-ratio: {{ $canvasWidth }} / {{ $canvasHeight }};"
                 >
-                    <!-- Layer 1: Gambar Overlay Frame -->
+                    <!-- Layer 1: Gambar Overlay Frame (Tampil Penuh & Jelas) -->
                     <img
                         src="{{ $frame->overlay_url }}"
                         alt="{{ $frame->title }}"
@@ -110,7 +100,7 @@
                         onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                     />
 
-                    <!-- Layer 2: Visual Kotak Foto / Lokasi Foto User pada Frame -->
+                    <!-- Layer 2: Penanda Slot Tipis (Tidak Menutupi Desain Frame; Menguat saat Hover) -->
                     <div class="absolute inset-0 pointer-events-none z-10">
                         @foreach ($displaySlots as $slotBox)
                             @php
@@ -120,14 +110,11 @@
                                 $heightPct = round(($slotBox['height'] / $canvasHeight) * 100, 2);
                             @endphp
                             <div
-                                class="absolute border-2 border-dashed border-emerald-600 bg-emerald-500/20 flex flex-col items-center justify-center p-1 text-center overflow-hidden"
+                                class="absolute border border-dashed border-black/20 group-hover:border-emerald-600/80 group-hover:bg-emerald-500/10 flex items-center justify-center transition-colors duration-200"
                                 style="left: {{ $leftPct }}%; top: {{ $topPct }}%; width: {{ $widthPct }}%; height: {{ $heightPct }}%; transform: rotate({{ $slotBox['rotation'] }}deg); transform-origin: center center;"
                             >
-                                <span class="px-1.5 py-0.5 bg-black/90 text-[#3cd9b3] font-mono font-bold text-[9px] leading-none border border-black shadow-[1px_1px_0px_#fff]">
-                                    Kotak #{{ $slotBox['order'] }}
-                                </span>
-                                <span class="text-[8px] font-mono text-black font-semibold bg-white/90 px-1 mt-0.5 truncate max-w-full border border-black/20">
-                                    Tempat Foto #{{ $slotBox['order'] }}
+                                <span class="px-1 py-0.5 rounded bg-black/45 group-hover:bg-black/85 text-white group-hover:text-[#3cd9b3] font-mono font-bold text-[8px] leading-none transition-colors duration-200">
+                                    #{{ $slotBox['order'] }}
                                 </span>
                             </div>
                         @endforeach
@@ -135,13 +122,13 @@
                 </div>
 
                 <!-- Floating Bottom-Right: Slot Count Badge -->
-                <div class="absolute bottom-3 right-3 z-20">
-                    <span class="bg-black text-white text-[10px] font-mono font-bold px-2 py-1 flex items-center gap-1 shadow-[2px_2px_0px_#ffffff]">
-                        <svg class="w-3 h-3 text-[#3cd9b3]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="absolute bottom-2 right-2 z-20">
+                    <span class="bg-black/90 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 flex items-center gap-1 shadow-[1px_1px_0px_#ffffff]">
+                        <svg class="w-2.5 h-2.5 text-[#3cd9b3]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                             <circle cx="12" cy="13" r="4"></circle>
                         </svg>
-                        <span>{{ $slotTotal }} KOTAK FOTO</span>
+                        <span>{{ $slotTotal }} KOTAK</span>
                     </span>
                 </div>
             </div>

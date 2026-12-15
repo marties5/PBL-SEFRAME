@@ -16,6 +16,7 @@ class AllowedEmailDomain implements ValidationRule
     public const ALLOWED_DOMAINS = [
         'gmail.com',
         'mail.com',
+        'seframe.id',
     ];
 
     /**

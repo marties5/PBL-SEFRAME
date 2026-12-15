@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PaymentSetting;
+use App\Models\PhotoSession;
 use App\Models\Session;
 use App\Services\Payment\AuditLogger;
 use App\Services\Session\SessionQueryService;
@@ -36,16 +38,57 @@ class SessionController extends Controller
         $metrics = $sessionService->getMetrics();
         $sessions = $sessionService->getPaginatedSessions($filters, 10);
         $currentSessionId = $request->session()->getId();
+        $timerSettings = PhotoSession::timerSettings();
 
         if ($request->wantsJson()) {
             return response()->json([
                 'metrics' => $metrics,
                 'sessions' => $sessions,
                 'current_session_id' => $currentSessionId,
+                'timer_settings' => $timerSettings,
             ]);
         }
 
-        return view('admin.sessions.index', compact('metrics', 'sessions', 'filters', 'currentSessionId'));
+        return view('admin.sessions.index', compact('metrics', 'sessions', 'filters', 'currentSessionId', 'timerSettings'));
+    }
+
+    /**
+     * Perbarui pengaturan durasi waktu sesi photobooth (ruang tunggu, sesi foto, batas bayar, waktu unduh).
+     */
+    public function updateTimerSettings(Request $request): RedirectResponse|JsonResponse
+    {
+        Gate::authorize('viewAny', Session::class);
+
+        $validated = $request->validate([
+            'waiting_minutes' => ['required', 'integer', 'min:1', 'max:120'],
+            'shoot_minutes' => ['required', 'integer', 'min:1', 'max:120'],
+            'payment_minutes' => ['required', 'integer', 'min:1', 'max:120'],
+            'download_minutes' => ['nullable', 'integer', 'min:1', 'max:120'],
+        ]);
+
+        $before = PhotoSession::timerSettings();
+
+        PaymentSetting::write(PhotoSession::SETTING_WAITING_MINUTES, (string) $validated['waiting_minutes']);
+        PaymentSetting::write(PhotoSession::SETTING_SHOOT_MINUTES, (string) $validated['shoot_minutes']);
+        PaymentSetting::write(PhotoSession::SETTING_PAYMENT_MINUTES, (string) $validated['payment_minutes']);
+
+        if (isset($validated['download_minutes'])) {
+            PaymentSetting::write(PhotoSession::SETTING_DOWNLOAD_MINUTES, (string) $validated['download_minutes']);
+        }
+
+        $after = PhotoSession::timerSettings();
+
+        $this->audit->log($request->user(), 'admin_session.timer_settings_updated', null, $before, $after);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pengaturan waktu sesi berhasil diperbarui.',
+                'timer_settings' => $after,
+            ]);
+        }
+
+        return back()->with('success', 'Pengaturan waktu sesi photobooth berhasil diperbarui (Tunggu: '.$after['waiting_minutes'].' mnt, Foto: '.$after['shoot_minutes'].' mnt, Bayar: '.$after['payment_minutes'].' mnt).');
     }
 
     /**

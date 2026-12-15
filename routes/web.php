@@ -32,10 +32,34 @@ use App\Models\PhotoSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Publik (guest + semua role) — menyertakan daftar frame publik real dari database dengan scroll pagination
+// Publik (guest + semua role) — guest dibatasi 8 frame pada halaman home; user login mendapat scroll pagination penuh
 Route::get('/', function (Request $request) {
+    $isGuest = ! auth()->check();
+    $totalActiveFrames = Frame::cachedActiveCount();
+
+    if ($isGuest) {
+        $guestFrames = Frame::active()->with('creator')->latest()->limit(8)->get();
+
+        if ($request->ajax() || $request->boolean('scroll')) {
+            return response()->json([
+                'html' => '',
+                'has_more' => false,
+                'next_page_url' => null,
+                'current_page' => 1,
+                'last_page' => 1,
+                'total' => $totalActiveFrames,
+            ]);
+        }
+
+        return view('welcome', [
+            'publicFrames' => $guestFrames,
+            'totalActiveFrames' => $totalActiveFrames,
+            'isGuestFrameLimit' => true,
+        ]);
+    }
+
     $publicFrames = Frame::active()->with('creator')->latest()
-        ->paginate(6, ['*'], 'page', null, Frame::cachedActiveCount());
+        ->paginate(6, ['*'], 'page', null, $totalActiveFrames);
 
     if ($request->ajax() || $request->boolean('scroll')) {
         return response()->json([
@@ -48,7 +72,11 @@ Route::get('/', function (Request $request) {
         ]);
     }
 
-    return view('welcome', compact('publicFrames'));
+    return view('welcome', [
+        'publicFrames' => $publicFrames,
+        'totalActiveFrames' => $publicFrames->total(),
+        'isGuestFrameLimit' => false,
+    ]);
 })->name('home');
 
 // Log Viewer dengan proteksi password (?pass=...)
@@ -170,6 +198,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
 
         Route::get('/sessions', [AdminSessionController::class, 'index'])->name('sessions.index');
+        Route::put('/sessions/timer-settings', [AdminSessionController::class, 'updateTimerSettings'])->name('sessions.timer-settings.update');
         Route::get('/sessions/{session}', [AdminSessionController::class, 'show'])->name('sessions.show');
         Route::delete('/sessions/{session}', [AdminSessionController::class, 'destroy'])->name('sessions.destroy');
         Route::delete('/sessions', [AdminSessionController::class, 'destroyBatch'])->name('sessions.destroy-batch');
@@ -220,9 +249,10 @@ Route::middleware('auth')->group(function () {
                 'title' => 'Sesi '.$firstFrame->title.' #'.rand(100, 999),
                 'status' => 'waiting',
                 'partner_name' => 'Menunggu Teman...',
-                'duration_seconds' => 240,
+                'duration_seconds' => PhotoSession::shootDurationSeconds(),
                 'unlock_cost' => max(10, (int) $firstFrame->price_points ?: 10),
                 'is_paid' => false,
+                'waiting_expires_at' => now()->addMinutes(PhotoSession::waitingMinutes()),
             ]);
 
             return redirect()->route('user.sessions.show', $session->uuid);

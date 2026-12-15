@@ -26,6 +26,7 @@ class SessionSignalController extends Controller
             'prev_peer' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{8,32}$/'],
             'slot' => ['nullable', 'integer', 'min:1', 'max:12'],
             'after' => ['nullable', 'integer', 'min:0'],
+            'has_rtc_video' => ['nullable', 'boolean'],
         ]);
 
         $session = PhotoSession::cachedForLive($uuid);
@@ -99,7 +100,8 @@ class SessionSignalController extends Controller
             Cache::put($sigMaxKey, max((int) ($cachedMaxId ?? 0), $maxFound), now()->addMinutes(10));
         }
 
-        $liveFrames = Cache::get("rtc_live_frames:{$session->uuid}", []);
+        $skipLiveFrames = (bool) ($validated['has_rtc_video'] ?? false);
+        $legacyLiveFrames = $skipLiveFrames ? [] : Cache::get("rtc_live_frames:{$session->uuid}", []);
 
         return response()->json([
             'success' => true,
@@ -107,12 +109,18 @@ class SessionSignalController extends Controller
             'server_time_ms' => (int) round(microtime(true) * 1000),
             'peers' => collect($peers)
                 ->except($peerId)
-                ->map(fn (array $peer, string $id) => [
-                    'id' => $id,
-                    'name' => $peer['name'],
-                    'slot' => $peer['slot'] ?? ($liveFrames[$id]['slot_number'] ?? null),
-                    'live_frame' => $liveFrames[$id]['frame'] ?? null,
-                ])
+                ->map(function (array $peer, string $id) use ($skipLiveFrames, $session, $legacyLiveFrames) {
+                    $peerFrame = $skipLiveFrames
+                        ? null
+                        : (Cache::get("rtc_live_frame:{$session->uuid}:{$id}") ?? ($legacyLiveFrames[$id] ?? null));
+
+                    return [
+                        'id' => $id,
+                        'name' => $peer['name'],
+                        'slot' => $peer['slot'] ?? ($peerFrame['slot_number'] ?? null),
+                        'live_frame' => $skipLiveFrames ? null : ($peerFrame['frame'] ?? null),
+                    ];
+                })
                 ->values(),
             'signals' => $signals,
         ]);
@@ -133,9 +141,12 @@ class SessionSignalController extends Controller
         $session = PhotoSession::cachedForLive($uuid);
         abort_unless($session !== null, 404);
 
-        SessionSignal::where('photo_session_id', $session->id)
-            ->where('created_at', '<', now()->subMinutes(5))
-            ->delete();
+        // Throttle pembersihan sinyal lama (maks 1x/menit) agar tidak memblokir pengiriman ICE candidate
+        if (Cache::add("rtc_signal_cleanup:{$session->id}", true, 60)) {
+            SessionSignal::where('photo_session_id', $session->id)
+                ->where('created_at', '<', now()->subMinutes(5))
+                ->delete();
+        }
 
         $signal = SessionSignal::create([
             'photo_session_id' => $session->id,
@@ -144,6 +155,10 @@ class SessionSignalController extends Controller
             'type' => $validated['type'],
             'payload' => $validated['payload'],
         ]);
+
+        // Segera perbarui cache max signal ID untuk peer tujuan agar poll berikutnya langsung menerima offer/answer/ICE
+        $toMaxKey = "rtc_signal_max:{$session->id}:{$validated['to']}";
+        Cache::put($toMaxKey, max((int) Cache::get($toMaxKey, 0), (int) $signal->id), now()->addMinutes(10));
 
         return response()->json(['success' => true, 'id' => $signal->id]);
     }

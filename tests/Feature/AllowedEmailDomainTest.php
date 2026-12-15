@@ -39,11 +39,24 @@ class AllowedEmailDomainTest extends TestCase
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
         ])->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('users', ['email' => 'user2@MAIL.COM']);
+
+        auth()->logout();
+
+        $this->post(route('register'), [
+            'name' => 'Creator Seframe',
+            'email' => 'creator@seframe.id',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('users', ['email' => 'creator@seframe.id']);
     }
 
     public function test_register_rejects_disallowed_domains_without_leaking_rule(): void
     {
-        foreach (['hacker@yahoo.com', 'fake@evil-gmail.com', 'test@gmail.com.evil.com', 'creator@seframe.id'] as $email) {
+        foreach (['hacker@yahoo.com', 'fake@evil-gmail.com', 'test@gmail.com.evil.com', 'test@seframe.id.evil.com'] as $email) {
             $response = $this->from(route('register'))->post(route('register'), [
                 'name' => 'Blocked User',
                 'email' => $email,
@@ -72,6 +85,13 @@ class AllowedEmailDomainTest extends TestCase
             'is_active' => true,
         ]);
 
+        $seframeUser = User::factory()->create([
+            'role_id' => $userRoleId,
+            'email' => 'creator@seframe.id',
+            'password' => 'Password123!',
+            'is_active' => true,
+        ]);
+
         $blockedUser = User::factory()->create([
             'role_id' => $userRoleId,
             'email' => 'blocked@company.id',
@@ -95,5 +115,13 @@ class AllowedEmailDomainTest extends TestCase
 
         $allowedResponse->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($allowedUser);
+
+        auth()->logout();
+
+        $this->post(route('login'), [
+            'email' => $seframeUser->email,
+            'password' => 'Password123!',
+        ])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($seframeUser);
     }
 }

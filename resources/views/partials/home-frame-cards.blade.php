@@ -13,13 +13,8 @@
                     {{ $dbFrame->slot_count }} SLOT &bull; {{ $dbFrame->aspect_ratio }}
                 </span>
             </div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="mb-2">
                 <h3 class="font-sans font-medium text-lg text-black line-clamp-1">{{ $dbFrame->title }}</h3>
-                @if ($dbFrame->isFree())
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Gratis</span>
-                @else
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-400 text-amber-800 font-mono font-medium">{{ $dbFrame->price_points }} Token</span>
-                @endif
             </div>
             <p class="text-xs font-light text-neutral-600 leading-relaxed line-clamp-2">
                 {{ $dbFrame->description ?: 'Bingkai photobooth karya '.($dbFrame->creator?->name ?? 'Kreator SEFRAME').' dengan '.$dbFrame->slot_count.' slot foto sinkron.' }}

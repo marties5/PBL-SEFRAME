@@ -29,6 +29,106 @@
         </div>
     </div>
 
+    <!-- Pengaturan Durasi Waktu Sesi Photobooth (CRUD Superadmin) -->
+    <div class="border border-black bg-white p-6 sm:p-8 shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-neutral-200">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="badge-mint text-[10px] font-semibold uppercase tracking-wider py-0.5 px-2.5">KONFIGURASI</span>
+                    <span class="font-mono text-[11px] text-neutral-500 uppercase tracking-wider">DURASI BILIK PHOTOBOOTH</span>
+                </div>
+                <h2 class="text-lg font-medium text-black tracking-tight">Pengaturan Waktu Sesi</h2>
+                <p class="text-xs text-neutral-500 mt-0.5">Default: Ruang Tunggu 10 menit, Sesi Foto 5 menit, dan Batas Pembayaran 5 menit. Perubahan berlaku untuk sesi baru.</p>
+            </div>
+        </div>
+
+        @if (session('success'))
+            <div class="mb-4 p-3 border border-black bg-[#e6fbf5] text-xs font-mono text-black">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mb-4 p-3 border border-rose-500 bg-rose-50 text-xs font-mono text-rose-800">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('admin.sessions.timer-settings.update') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label for="waiting_minutes" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-600 mb-1.5">
+                    Waktu Tunggu (Menit)
+                </label>
+                <input
+                    id="waiting_minutes"
+                    name="waiting_minutes"
+                    type="number"
+                    min="1"
+                    max="120"
+                    required
+                    value="{{ old('waiting_minutes', $timerSettings['waiting_minutes'] ?? 10) }}"
+                    class="w-full h-10 px-3 border border-black bg-white text-sm font-mono text-black focus:outline-none focus:ring-1 focus:ring-black"
+                >
+            </div>
+
+            <div>
+                <label for="shoot_minutes" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-600 mb-1.5">
+                    Sesi Foto (Menit)
+                </label>
+                <input
+                    id="shoot_minutes"
+                    name="shoot_minutes"
+                    type="number"
+                    min="1"
+                    max="120"
+                    required
+                    value="{{ old('shoot_minutes', $timerSettings['shoot_minutes'] ?? 5) }}"
+                    class="w-full h-10 px-3 border border-black bg-white text-sm font-mono text-black focus:outline-none focus:ring-1 focus:ring-black"
+                >
+            </div>
+
+            <div>
+                <label for="payment_minutes" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-600 mb-1.5">
+                    Batas Bayar (Menit)
+                </label>
+                <input
+                    id="payment_minutes"
+                    name="payment_minutes"
+                    type="number"
+                    min="1"
+                    max="120"
+                    required
+                    value="{{ old('payment_minutes', $timerSettings['payment_minutes'] ?? 5) }}"
+                    class="w-full h-10 px-3 border border-black bg-white text-sm font-mono text-black focus:outline-none focus:ring-1 focus:ring-black"
+                >
+            </div>
+
+            <div>
+                <label for="download_minutes" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-600 mb-1.5">
+                    Waktu Unduh (Menit)
+                </label>
+                <input
+                    id="download_minutes"
+                    name="download_minutes"
+                    type="number"
+                    min="1"
+                    max="120"
+                    value="{{ old('download_minutes', $timerSettings['download_minutes'] ?? 2) }}"
+                    class="w-full h-10 px-3 border border-black bg-white text-sm font-mono text-black focus:outline-none focus:ring-1 focus:ring-black"
+                >
+            </div>
+
+            <div>
+                <button type="submit" class="w-full h-10 px-5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-medium tracking-wide transition cursor-pointer">
+                    Simpan Waktu Sesi
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- 4 Key Session Metrics Cards (Flat Hairline Cards per DESIGN.md & Screenshot Mockup) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <!-- 1. Total Sesi Aktif -->

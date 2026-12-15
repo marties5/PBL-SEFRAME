@@ -166,14 +166,16 @@
                     </a>
                 @endauth
 
-                <a href="{{ route('frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                    </svg>
-                    <span>Koleksi Frame</span>
-                </a>
+                @if (!auth()->check() || !auth()->user()->hasRole('creator'))
+                    <a href="{{ route('frames.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span>Koleksi Frame</span>
+                    </a>
+                @endif
 
-                @auth
+                @if (auth()->check() && !auth()->user()->hasRole('creator'))
                     <a href="{{ route('topup.index') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('topup.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="9"></circle>
@@ -182,7 +184,7 @@
                         <span>Top Up Token</span>
                         <span class="font-mono text-[10px] opacity-80">{{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}</span>
                     </a>
-                @endauth
+                @endif
 
                 @if (auth()->check() && auth()->user()->hasRole('superadmin'))
                     <a href="{{ route('admin.payments.settings') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ request()->routeIs('admin.payments.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
@@ -284,14 +286,17 @@
                         </a>
                     @endif
 
-                    <a href="{{ route('frames.index') }}" class="app-mobile-link flex items-center gap-3 py-3.5 px-3.5 rounded-xl transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-semibold' : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
-                        <span>Koleksi Frame</span>
-                    </a>
-
-                    <a href="{{ route('topup.index') }}" class="app-mobile-link flex items-center justify-between py-3.5 px-3.5 rounded-xl transition {{ request()->routeIs('topup.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-semibold' : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
-                        <span>Top Up Token</span>
-                        <span class="font-mono text-xs opacity-80">{{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}</span>
-                    </a>
+                    @if (!auth()->user()->hasRole('creator', 'superadmin'))
+                        <a href="{{ route('topup.index') }}" class="app-mobile-link flex items-center justify-between py-3.5 px-3.5 rounded-xl transition {{ request()->routeIs('topup.*') ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-semibold' : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
+                            <span>Top Up Token</span>
+                            <span class="font-mono text-xs opacity-80">{{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}</span>
+                        </a>
+                    @endif
+                    @if (!auth()->user()->hasRole('creator'))
+                        <a href="{{ route('frames.index') }}" class="app-mobile-link flex items-center gap-3 py-3.5 px-3.5 rounded-xl transition {{ $isPublicCatalog ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-semibold' : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
+                            <span>Koleksi Frame</span>
+                        </a>
+                    @endif
 
                     @if (auth()->user()->hasRole('creator', 'superadmin'))
                         <a href="{{ route('creator.frames.index') }}" class="app-mobile-link flex items-center gap-3 py-3.5 px-3.5 rounded-xl transition {{ $isFramesIndex ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-semibold' : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
@@ -398,34 +403,21 @@
                 <div class="flex flex-col gap-1">
                     <span class="px-3.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold">Keuangan &amp; Token</span>
 
-                    <a href="{{ route('admin.payments.settings') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.payments.*')) }}">
+                    <a href="{{ route('admin.payments.settings') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.payments.*') && !request()->routeIs('admin.payments.payouts*')) }}">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                             <line x1="2" y1="10" x2="22" y2="10"></line>
                         </svg>
-                        <span>Pembayaran</span>
+                        <span>Config Payment</span>
                     </a>
 
-                    <a href="{{ route('topup.index') }}" class="{{ $sidebarLinkClass(request()->routeIs('topup.*')) }} justify-between">
-                        <span class="flex items-center gap-2.5">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="9"></circle>
-                                <path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"></path>
-                            </svg>
-                            <span>Top Up Token</span>
-                        </span>
-                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 {{ request()->routeIs('topup.*') ? 'bg-white/20 text-white dark:bg-black/15 dark:text-black' : '' }}">
-                            {{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}
-                        </span>
-                    </a>
-
-                    <a href="{{ route('creator.payouts.index') }}" class="{{ $sidebarLinkClass($isCreatorPayouts) }}">
+                    <a href="{{ route('admin.payments.payouts') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.payments.payouts*')) }}">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="6" width="20" height="12" rx="2"></rect>
                             <circle cx="12" cy="12" r="2"></circle>
                             <path d="M6 12h.01M18 12h.01"></path>
                         </svg>
-                        <span>Penukaran Token</span>
+                        <span>Penukaran Creator</span>
                     </a>
                 </div>
 

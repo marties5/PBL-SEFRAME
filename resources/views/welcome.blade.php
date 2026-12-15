@@ -256,46 +256,67 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @if (!empty($publicFrames) && $publicFrames->isNotEmpty())
+            @php
+                $isGuestLimited = (bool) ($isGuestFrameLimit ?? false);
+                $frameTotalCount = (int) ($totalActiveFrames ?? (method_exists($publicFrames, 'total') ? $publicFrames->total() : $publicFrames->count()));
+                $hasMoreFrames = ! $isGuestLimited && method_exists($publicFrames, 'hasMorePages') && $publicFrames->hasMorePages();
+                $nextFramesUrl = (! $isGuestLimited && method_exists($publicFrames, 'nextPageUrl')) ? $publicFrames->nextPageUrl() : null;
+            @endphp
             <div class="mb-8 col-span-full">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b border-black/20">
-                    <span class="font-mono text-xs text-neutral-500">{{ $publicFrames->total() }} Frame's Tersedia</span>
+                    <span class="font-mono text-xs text-neutral-500">
+                             Frame's Tersedia
+                    </span>
                 </div>
                 <div id="homeFramesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @include('partials.home-frame-cards', ['publicFrames' => $publicFrames])
                 </div>
 
-                <!-- Infinite Scroll Loader -->
-                <div id="homeScrollLoader" class="hidden pt-6 flex justify-center" aria-live="polite" aria-busy="true">
-                    <div class="inline-flex items-center gap-3 px-5 py-2.5 border border-black bg-black text-white shadow-[3px_3px_0px_#3cd9b3] font-mono text-xs tracking-wide">
-                        <span class="w-4 h-4 rounded-full border-2 border-[#3cd9b3] border-t-transparent animate-spin"></span>
-                        <span class="font-bold uppercase">Memuat Frame Berikutnya...</span>
-                    </div>
-                </div>
-
-                <!-- Sentinel + Show More Button -->
-                <div
-                    id="homeScrollSentinel"
-                    class="pt-6 flex flex-col items-center gap-3"
-                    data-next-url="{{ $publicFrames->nextPageUrl() }}"
-                    data-has-more="{{ $publicFrames->hasMorePages() ? '1' : '0' }}"
-                >
-                    @if ($publicFrames->hasMorePages())
-                        <button
-                            type="button"
-                            id="homeShowMoreBtn"
-                            onclick="loadMoreHomeFrames()"
-                            class="px-6 py-2.5 border border-black bg-white text-black font-mono text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#000] hover:bg-black hover:text-white transition cursor-pointer"
-                        >
-                            Show More Frame &darr;
-                        </button>
+                @if ($isGuestLimited)
+                    @if ($frameTotalCount > $publicFrames->count())
+                        <div class="pt-6 flex justify-center">
+                            <a
+                                href="{{ route('login') }}"
+                                class="inline-flex items-center gap-2 px-6 py-2.5 border border-black bg-black text-white font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#3cd9b3] hover:bg-neutral-800 transition"
+                            >
+                                Masuk untuk Lihat Semua Frame &rarr;
+                            </a>
+                        </div>
                     @endif
-
-                    <div id="homeScrollEnd" class="{{ $publicFrames->hasMorePages() ? 'hidden' : '' }}">
-                        <span class="inline-flex items-center gap-2 px-4 py-1.5 border border-black bg-[#cdffea] text-black font-mono text-xs font-bold">
-                            Semua {{ $publicFrames->total() }} frame telah ditampilkan
-                        </span>
+                @else
+                    <!-- Infinite Scroll Loader -->
+                    <div id="homeScrollLoader" class="hidden pt-6 flex justify-center" aria-live="polite" aria-busy="true">
+                        <div class="inline-flex items-center gap-3 px-5 py-2.5 border border-black bg-black text-white shadow-[3px_3px_0px_#3cd9b3] font-mono text-xs tracking-wide">
+                            <span class="w-4 h-4 rounded-full border-2 border-[#3cd9b3] border-t-transparent animate-spin"></span>
+                            <span class="font-bold uppercase">Memuat Frame Berikutnya...</span>
+                        </div>
                     </div>
-                </div>
+
+                    <!-- Sentinel + Show More Button -->
+                    <div
+                        id="homeScrollSentinel"
+                        class="pt-6 flex flex-col items-center gap-3"
+                        data-next-url="{{ $nextFramesUrl }}"
+                        data-has-more="{{ $hasMoreFrames ? '1' : '0' }}"
+                    >
+                        @if ($hasMoreFrames)
+                            <button
+                                type="button"
+                                id="homeShowMoreBtn"
+                                onclick="loadMoreHomeFrames()"
+                                class="px-6 py-2.5 border border-black bg-white text-black font-mono text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#000] hover:bg-black hover:text-white transition cursor-pointer"
+                            >
+                                Show More Frame &darr;
+                            </button>
+                        @endif
+
+                        <div id="homeScrollEnd" class="{{ $hasMoreFrames ? 'hidden' : '' }}">
+                            <span class="inline-flex items-center gap-2 px-4 py-1.5 border border-black bg-[#cdffea] text-black font-mono text-xs font-bold">
+                                Semua {{ $frameTotalCount }} frame telah ditampilkan
+                            </span>
+                        </div>
+                    </div>
+                @endif
             </div>
         @endif
 

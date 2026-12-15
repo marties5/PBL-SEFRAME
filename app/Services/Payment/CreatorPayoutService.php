@@ -230,11 +230,14 @@ class CreatorPayoutService
                 // Anti-Fraud Invariant Check: pastikan saldo dompet sesuai mutasi buku besar (tidak dimanipulasi)
                 $this->assertWalletLedgerIntegrity($wallet, $blockedAudit);
 
-                $pendingQuery = CreatorPayout::where('user_id', $creator->id)
+                // PostgreSQL melarang FOR UPDATE pada fungsi agregat (count/sum),
+                // jadi kunci baris pending lalu hitung count & sum di memori (1 query).
+                $pendingRows = CreatorPayout::where('user_id', $creator->id)
                     ->where('status', PayoutStatus::Pending->value)
-                    ->lockForUpdate();
+                    ->lockForUpdate()
+                    ->get(['id', 'tokens_requested']);
 
-                $pendingCount = (clone $pendingQuery)->count();
+                $pendingCount = $pendingRows->count();
                 $maxPending = (int) config('payments.payout.max_pending_requests', 3);
                 if ($pendingCount >= $maxPending) {
                     throw ValidationException::withMessages([
@@ -252,7 +255,7 @@ class CreatorPayoutService
                     ]);
                 }
 
-                $reservedPending = (int) (clone $pendingQuery)->sum('tokens_requested');
+                $reservedPending = (int) $pendingRows->sum('tokens_requested');
                 $availableTokens = (int) $wallet->token_balance - $reservedPending;
 
                 if ($tokens > $availableTokens) {

@@ -3,11 +3,19 @@
 @section('hide_header', '1')
 
 @section('content')
+@php
+    $shootMinutesLabel = max(1, (int) round(($session->duration_seconds ?: \App\Models\PhotoSession::shootDurationSeconds()) / 60));
+    $shootFormatted = gmdate('i:s', (int) ($session->duration_seconds ?: \App\Models\PhotoSession::shootDurationSeconds()));
+    $waitingFormatted = gmdate('i:s', \App\Models\PhotoSession::waitingMinutes() * 60);
+    $paymentFormatted = gmdate('i:s', \App\Models\PhotoSession::paymentGraceSeconds());
+    $downloadFormatted = gmdate('i:s', \App\Models\PhotoSession::downloadGraceSeconds());
+@endphp
 <div class="space-y-6 pb-28">
     <!-- ======================================================================
          1. SESSION HEADER: Breadcrumb, Title, Live Status, Duration & Room Code
+         (Ditampilkan khusus pemilik room / Host; disembunyikan bagi guest/undangan)
          ====================================================================== -->
-    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white dark:bg-[#141416] p-4 sm:p-5 rounded-none border border-black dark:border-[#2e2e33] shadow-sm transition">
+    <div id="sessionHeaderBar" class="{{ $isHost ? 'flex' : 'hidden' }} flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white dark:bg-[#141416] p-4 sm:p-5 rounded-none border border-black dark:border-[#2e2e33] shadow-sm transition">
         <div class="flex items-center gap-3 flex-wrap">
             <a href="{{ auth()->check() ? route('user.dashboard') : route('home') }}" class="inline-flex items-center gap-1.5 text-xs text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white transition font-medium">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -44,20 +52,32 @@
             <div id="sessionTimerBox" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900 dark:bg-neutral-950 text-white text-xs font-mono font-medium shadow-sm border border-black dark:border-neutral-800">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping" id="timerDot"></span>
                 <span class="text-neutral-400 text-[11px] font-sans">Durasi Sesi</span>
-                <span id="sessionTimerDisplay" class="font-bold text-emerald-400 tracking-wider">04:00</span>
+                <span id="sessionTimerDisplay" class="font-bold text-emerald-400 tracking-wider">{{ $shootFormatted }}</span>
             </div>
 
             <!-- Kode Ruangan & Tombol Salin -->
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-black dark:border-neutral-700 text-xs font-mono">
                 <span class="text-neutral-500 dark:text-neutral-400 text-[11px] font-sans">Kode Sesi</span>
                 <span class="font-bold tracking-wider text-black dark:text-white select-all" id="roomCodeText">{{ $session->session_code }}</span>
-                <button type="button" onclick="copyRoomCode()" class="text-neutral-500 hover:text-black dark:hover:text-white transition p-0.5" title="Salin Kode Bilik">
+                <button type="button" id="roomCodeCopyBtn" onclick="copyRoomCode()" class="text-neutral-500 hover:text-black dark:hover:text-white transition p-0.5 cursor-pointer" title="Salin Kode Bilik" aria-label="Salin Kode Bilik">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                     </svg>
                 </button>
             </div>
+
+            <!-- Tombol Utama Salin Link Undangan (Selalu Terlihat untuk Host) -->
+            <button type="button" id="headerCopyLinkBtn" onclick="copyInviteLink()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 border border-black dark:border-white text-xs font-semibold transition shadow-xs cursor-pointer active:scale-95" title="Salin link undangan untuk dibagikan ke teman">
+                <svg id="headerCopyLinkIcon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <svg id="headerCopyLinkCheckIcon" class="w-3.5 h-3.5 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span id="headerCopyLinkBtnText">Salin Link</span>
+            </button>
 
             <!-- Options Menu Popup / Dropdown -->
             <div class="relative" id="sessionOptionsMenuContainer">
@@ -91,8 +111,9 @@
 
     <!-- ======================================================================
          2. SESSION PROGRESS NAVIGATION STEPPER (7 STEPS)
+         (Khusus pemilik room / Host; disembunyikan bagi guest/undangan)
          ====================================================================== -->
-    <div class="bg-white dark:bg-[#141416] border border-black dark:border-[#2e2e33] rounded-none p-2.5 shadow-sm overflow-x-auto">
+    <div id="sessionStepperBar" class="{{ $isHost ? '' : 'hidden' }} bg-white dark:bg-[#141416] border border-black dark:border-[#2e2e33] rounded-none p-2.5 shadow-sm overflow-x-auto">
         <div class="flex items-center justify-between min-w-[700px] gap-2 text-xs font-medium" id="flowStepTracker">
             <!-- Step 1: Buat Sesi (Completed / Active) -->
             <div id="flowStep-1" class="flex-1 px-3 py-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-black dark:border-emerald-700/60 flex items-center gap-2 transition">
@@ -115,7 +136,7 @@
             <!-- Step 4: Foto & Suara -->
             <div id="flowStep-4" class="flex-1 px-3 py-2 rounded-full bg-neutral-50 dark:bg-neutral-800/60 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 flex items-center gap-2 transition">
                 <span class="w-5 h-5 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 flex items-center justify-center text-[10px] font-bold shrink-0">4</span>
-                <span class="truncate">Foto &amp; Suara</span>
+                <span class="truncate">Foto </span>
             </div>
 
             <!-- Step 5: Payment -->
@@ -192,9 +213,9 @@
          ====================================================================== -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- ==================================================================
-             LEFT COLUMN — LIVE STUDIO & STRIP PREVIEW (7 COLS)
+             LEFT COLUMN — LIVE STUDIO & STRIP PREVIEW (7 COLS HOST / FULL CENTERED GUEST)
              ================================================================== -->
-        <div class="lg:col-span-7 space-y-5">
+        <div id="studioMainColumn" class="{{ $isHost ? 'lg:col-span-7' : 'lg:col-span-12 max-w-4xl mx-auto w-full' }} space-y-5">
             <!-- Studio Stage Card -->
             <div class="bg-white dark:bg-[#141416] p-4 sm:p-5 rounded-none border border-black dark:border-[#2e2e33] shadow-sm space-y-4">
                 <!-- Studio Stage Top Header -->
@@ -211,15 +232,15 @@
                     <div class="flex items-center gap-2">
                         <span id="waitingTimerBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-black dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-mono font-bold">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                            Ruang Tunggu <span id="waitingTimerText">05:00</span>
+                            Ruang Tunggu <span id="waitingTimerText">{{ $waitingFormatted }}</span>
                         </span>
 
                         <span id="paymentTimerBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-100 dark:bg-rose-950/60 border border-black dark:border-rose-700 text-rose-900 dark:text-rose-200 text-xs font-mono font-bold">
-                            Batas Bayar <span id="paymentTimerText">02:00</span>
+                            Batas Bayar <span id="paymentTimerText">{{ $paymentFormatted }}</span>
                         </span>
 
                         <span id="downloadTimerBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-black dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-xs font-mono font-bold">
-                            Waktu Unduh <span id="downloadTimerText">02:00</span>
+                            Waktu Unduh <span id="downloadTimerText">{{ $downloadFormatted }}</span>
                         </span>
 
                         <button type="button" onclick="openStudioSettings()" class="w-8 h-8 rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 flex items-center justify-center text-neutral-800 dark:text-neutral-200 transition" title="Pengaturan Studio &amp; Teknis">
@@ -231,7 +252,11 @@
                 <!-- Guidance banner for slot selection & Start Session CTA -->
                 <div id="waitingSlotNotice" class="p-3 rounded-none bg-emerald-50/70 dark:bg-emerald-950/30 border border-black dark:border-emerald-800/50 text-xs text-neutral-800 dark:text-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <span id="waitingSlotNoticeText">
-                        📌 <strong>Waktu Tunggu:</strong> Pilih <strong>Kotak Foto (#1 .. #{{ $frame->slot_count ?: 2 }})</strong> terlebih dahulu, lalu Host klik <strong>Mulai Sesi</strong> untuk mengaktifkan tombol jepret foto.
+                        @if ($isHost)
+                            📌 <strong>Waktu Tunggu:</strong> Klik langsung <strong>Kotak Foto (#1 .. #{{ $frame->slot_count ?: 2 }})</strong> di atas frame atau di bawah, lalu klik <strong>Mulai Sesi</strong> untuk mengaktifkan tombol jepret foto.
+                        @else
+                            📌 <strong>Mode Tamu Undangan:</strong> Klik langsung <strong>Kotak Foto (#1 .. #{{ $frame->slot_count ?: 2 }})</strong> pada <strong>frame di bawah</strong> untuk memilih posisi foto Anda, lalu tunggu Host memulai sesi.
+                        @endif
                     </span>
                     @if ($isHost)
                         <button
@@ -257,7 +282,8 @@
                         default => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
                     };
                 @endphp
-                <div id="videoStageGrid" class="grid {{ $stageGridCols }} gap-3.5" data-slot-count="{{ $totalSlots }}">
+                <!-- Sumber Video/Stream Live tersembunyi (offscreen agar decoder video tetap aktif untuk preview langsung di dalam frame) -->
+                <div id="videoStageGrid" style="position: fixed; left: -9999px; top: 0; width: 640px; opacity: 0; pointer-events: none; overflow: hidden;" class="grid {{ $stageGridCols }} gap-3.5" aria-hidden="true" data-slot-count="{{ $totalSlots }}">
                     @for ($s = 1; $s <= $totalSlots; $s++)
                         @php
                             $slotAssign = $session->slot_assignments[(string) $s] ?? null;
@@ -274,8 +300,15 @@
                             <!-- Live Frame Sinkronisasi Cepat -->
                             <img id="slotLiveImg-{{ $s }}" src="" alt="Live Kotak #{{ $s }}" class="w-full h-full object-cover hidden" />
 
-                            <!-- Placeholder Avatar saat belum ditempati -->
-                            <div id="slotPlaceholder-{{ $s }}" class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-b from-neutral-900 to-neutral-950 text-neutral-300 space-y-2">
+                            <!-- Placeholder Avatar saat belum ditempati (klik langsung kotak untuk memilih) -->
+                            <div
+                                id="slotPlaceholder-{{ $s }}"
+                                onclick="selectAndClaimSlot({{ $s }})"
+                                role="button"
+                                tabindex="0"
+                                title="Klik untuk langsung memilih Kotak #{{ $s }}"
+                                class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-b from-neutral-900 to-neutral-950 hover:from-neutral-800 hover:to-neutral-900 text-neutral-300 space-y-2 cursor-pointer transition"
+                            >
                                 <div class="w-16 h-16 rounded-full bg-neutral-800/90 border border-neutral-700/60 flex items-center justify-center text-neutral-400 mb-1 shadow-inner">
                                     <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
                                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
@@ -293,8 +326,8 @@
                                     <button
                                         type="button"
                                         id="slotPlaceholderClaimBtn-{{ $s }}"
-                                        onclick="selectAndClaimSlot({{ $s }})"
-                                        class="px-3.5 py-1.5 text-xs font-semibold rounded-full border border-black bg-emerald-500 hover:bg-emerald-400 text-black transition shadow-xs"
+                                        onclick="event.stopPropagation(); selectAndClaimSlot({{ $s }})"
+                                        class="px-3.5 py-1.5 text-xs font-semibold rounded-full border border-black bg-emerald-500 hover:bg-emerald-400 text-black transition shadow-xs cursor-pointer"
                                     >
                                         Pilih Kotak #{{ $s }}
                                     </button>
@@ -313,16 +346,8 @@
                                 KAMERA ANDA
                             </div>
 
-                            <!-- Tombol Mikrofon Cepat (Kiri Bawah) - Red when off, base when on -->
+                            <!-- Indikator Bicara (Kiri Bawah) -->
                             <div class="absolute bottom-2.5 left-2.5 flex items-center gap-2 z-10">
-                                <button type="button" id="slotMicBtn-{{ $s }}" onclick="toggleVoiceCommunication()" class="w-8 h-8 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center transition border border-rose-400 shadow-xs" title="Toggle Mikrofon (Merah = Mati, Base = Aktif)">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                                        <line x1="12" y1="19" x2="12" y2="23"></line>
-                                        <line x1="8" y1="23" x2="16" y2="23"></line>
-                                    </svg>
-                                </button>
                                 <div id="slotSpeakingBadge-{{ $s }}" class="hidden px-2 py-0.5 rounded-none bg-emerald-500 text-black text-[10px] font-bold border border-black">
                                     🔊 BICARA
                                 </div>
@@ -330,7 +355,7 @@
 
                             <!-- Tombol Kamera Cepat (Kanan Bawah) - Red when off, base when on -->
                             <div class="absolute bottom-2.5 right-2.5 z-10">
-                                <button type="button" id="slotCamBtn-{{ $s }}" onclick="toggleLocalCamera()" class="w-8 h-8 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center transition border border-rose-400 shadow-xs" title="Toggle Kamera (Merah = Mati, Base = Aktif)">
+                                <button type="button" id="slotCamBtn-{{ $s }}" onclick="event.stopPropagation(); toggleLocalCamera()" class="w-8 h-8 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center transition border border-rose-400 shadow-xs" title="Toggle Kamera (Merah = Mati, Base = Aktif)">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                                         <circle cx="12" cy="13" r="4"></circle>
@@ -395,29 +420,76 @@
                             </span>
                         </div>
 
-                        <!-- HTML5 Canvas Utama -->
-                        <canvas 
-                            id="compositorCanvas" 
-                            width="{{ $frame->layout_config['canvas']['width'] ?? 800 }}" 
-                            height="{{ $frame->layout_config['canvas']['height'] ?? 1200 }}"
-                            class="max-w-full h-auto max-h-[480px] rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white select-none shadow-md"
-                        ></canvas>
+                        <!-- HTML5 Canvas Utama + Hotspot Klik Pilih Kotak Langsung di Atas Frame -->
+                        @php
+                            $canvasCfgW = max(1, (int) ($frame->layout_config['canvas']['width'] ?? 800));
+                            $canvasCfgH = max(1, (int) ($frame->layout_config['canvas']['height'] ?? 1200));
+                            $frameSlotsList = $frame->layout_config['slots'] ?? [];
+                        @endphp
+                        <div id="canvasSlotStage" class="relative inline-block max-w-full leading-none">
+                            <canvas
+                                id="compositorCanvas"
+                                width="{{ $canvasCfgW }}"
+                                height="{{ $canvasCfgH }}"
+                                class="block max-w-full h-auto max-h-[520px] rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white select-none shadow-md"
+                            ></canvas>
+
+                            <!-- Preview Hasil Jepretan Strip (muncul saat meninjau hasil jepretan dengan tombol Prev/Next) -->
+                            <img
+                                id="stripTakePreviewImg"
+                                src=""
+                                alt="Preview Hasil Strip"
+                                class="hidden absolute inset-0 w-full h-full object-contain rounded-xl z-20 pointer-events-none select-none bg-white"
+                            />
+
+                            <div id="canvasSlotHotspotsLayer" class="absolute inset-0 pointer-events-none">
+                                @foreach ($frameSlotsList as $slotIdx => $slotCfg)
+                                    @php
+                                        $hotspotNum = (int) ($slotCfg['order'] ?? ($slotIdx + 1));
+                                        $leftPct = round((((float) ($slotCfg['x'] ?? 0)) / $canvasCfgW) * 100, 4);
+                                        $topPct = round((((float) ($slotCfg['y'] ?? 0)) / $canvasCfgH) * 100, 4);
+                                        $widthPct = round((((float) ($slotCfg['width'] ?? 0)) / $canvasCfgW) * 100, 4);
+                                        $heightPct = round((((float) ($slotCfg['height'] ?? 0)) / $canvasCfgH) * 100, 4);
+                                        $slotRot = (float) ($slotCfg['rotation'] ?? 0);
+                                        $rotStyle = $slotRot != 0.0 ? "transform: rotate({$slotRot}deg);" : '';
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        id="canvasSlotHotspot-{{ $hotspotNum }}"
+                                        data-slot="{{ $hotspotNum }}"
+                                        onclick="selectAndClaimSlot({{ $hotspotNum }})"
+                                        style="left: {{ $leftPct }}%; top: {{ $topPct }}%; width: {{ $widthPct }}%; height: {{ $heightPct }}%; {{ $rotStyle }}"
+                                        title="Klik untuk memilih Kotak #{{ $hotspotNum }} langsung di frame"
+                                        class="pointer-events-auto absolute flex items-center justify-center border-2 border-dashed border-black/30 hover:border-emerald-500 hover:bg-emerald-500/10 transition cursor-pointer group rounded-sm"
+                                    >
+                                        <span
+                                            id="canvasSlotHotspotLabel-{{ $hotspotNum }}"
+                                            class="px-3 py-1 rounded-full bg-emerald-500 group-hover:bg-emerald-400 text-black text-[11px] font-semibold border border-black shadow-sm transition whitespace-nowrap"
+                                        >
+                                            Pilih Kotak #{{ $hotspotNum }}
+                                        </span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Bottom Strip Pagination & Status -->
-                    <div class="flex items-center justify-between text-xs pt-1 px-1">
+                    <div class="flex items-center justify-between gap-2 flex-wrap text-xs pt-1 px-1">
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="navigateTakes(-1)" class="w-7 h-7 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-400 transition" title="Jepretan Sebelumnya">
-                                &larr;
+                            <button type="button" id="prevTakeBtn" onclick="navigateTakes(-1)" class="h-8 px-2.5 rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 inline-flex items-center gap-1 text-neutral-800 dark:text-neutral-200 font-medium transition cursor-pointer" title="Jepretan Sebelumnya">
+                                &larr; <span class="hidden sm:inline">Prev</span>
                             </button>
-                            <span id="takePaginationDisplay" class="font-mono text-xs text-neutral-600 dark:text-neutral-400">1 / 1</span>
-                            <button type="button" onclick="navigateTakes(1)" class="w-7 h-7 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-400 transition" title="Jepretan Berikutnya">
-                                &rarr;
+                            <span id="takePaginationDisplay" class="font-mono text-xs px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-semibold">Live</span>
+                            <button type="button" id="nextTakeBtn" onclick="navigateTakes(1)" class="h-8 px-2.5 rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 inline-flex items-center gap-1 text-neutral-800 dark:text-neutral-200 font-medium transition cursor-pointer" title="Jepretan Berikutnya">
+                                <span class="hidden sm:inline">Next</span> &rarr;
+                            </button>
+                            <button type="button" id="backToLiveBtn" onclick="showLivePreviewOnFrame()" class="hidden h-8 px-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black border border-black font-semibold text-xs transition cursor-pointer" title="Kembali ke Kamera Live">
+                                Live Kamera
                             </button>
                         </div>
                         <div class="flex items-center gap-2 font-mono text-[11px] text-neutral-500">
-                            <span id="canvasStatusText">Live 2-Layer Render</span>
-                            
+                            <span id="canvasStatusText">Live Preview (Tidak Disimpan)</span>
                         </div>
                     </div>
                 </div>
@@ -428,9 +500,9 @@
         </div>
 
         <!-- ==================================================================
-             RIGHT COLUMN — SESSION CONFIGURATION & ACTIONS (5 COLS)
+             RIGHT COLUMN — SESSION CONFIGURATION & ACTIONS (5 COLS — KHUSUS HOST)
              ================================================================== -->
-        <div class="lg:col-span-5 space-y-4">
+        <div id="hostConfigSidebar" class="{{ $isHost ? 'lg:col-span-5 space-y-4' : 'hidden' }}">
             <!-- Card 1: Frame & Tata Letak -->
             <div class="bg-white dark:bg-[#141416] p-4 sm:p-5 rounded-none border border-black dark:border-[#2e2e33] shadow-sm space-y-3.5">
                 <div class="flex items-center justify-between">
@@ -726,29 +798,6 @@
                 <span id="bottomCameraStatusText" class="text-[11px] font-mono">Mati</span>
             </button>
         </div>
-
-        <!-- Microphone Selector / Toggle -->
-        <div class="relative">
-            <button type="button" id="voiceToggleBtn" onclick="toggleVoiceCommunication()" class="h-9 px-3.5 rounded-full border border-rose-500 bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:border-rose-500 dark:text-rose-400 hover:bg-rose-100 text-xs font-medium flex items-center gap-1.5 transition shadow-xs" title="Mikrofon (Merah = Mati, Base = Aktif)">
-                <span id="voiceMicDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-                <svg id="voiceMicIcon" class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                    <line x1="12" y1="19" x2="12" y2="23"></line>
-                    <line x1="8" y1="23" x2="16" y2="23"></line>
-                </svg>
-                <span id="voiceToggleText" class="hidden sm:inline">Mikrofon Mati</span>
-            </button>
-            <!-- Push-to-Talk hidden anchor -->
-            <button type="button" id="pttBtn" class="hidden"></button>
-        </div>
-
-        <!-- Audio Volume Indicator Bar -->
-        <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 border border-black dark:border-neutral-700 rounded-full text-[10px]">
-            <div class="w-12 h-1.5 bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden">
-                <div id="voiceVolumeBar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%"></div>
-            </div>
-        </div>
     </div>
 
     <!-- Tengah: Start Sesi / Live Badge & Primary Shutter Button -->
@@ -759,7 +808,7 @@
                 id="dockStartSessionBtn"
                 onclick="startFourMinuteSession()"
                 class="{{ $session->status === 'in_progress' || $session->is_paid ? 'hidden' : 'inline-flex' }} items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-black hover:bg-emerald-600 text-white border border-black dark:border-white transition cursor-pointer shadow-xs shrink-0"
-                title="Mulai Sesi Foto 4 Menit untuk mengaktifkan tombol jepret"
+                title="Mulai Sesi Foto {{ $shootMinutesLabel }} Menit untuk mengaktifkan tombol jepret"
             >
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 <span class="start-btn-label">Mulai Sesi</span>
@@ -801,17 +850,7 @@
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
-            <span id="bottomTimerDisplay" class="font-mono font-bold text-xs sm:text-sm text-neutral-900 dark:text-white">04:00</span>
-        </div>
-
-        <!-- Volume Range Slider -->
-        <div class="hidden md:flex items-center gap-2 pl-2 border-l border-neutral-300 dark:border-neutral-800">
-            <svg class="w-4 h-4 text-neutral-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-            </svg>
-            <input type="range" min="0" max="100" value="80" oninput="setRoomVolume(this.value)" class="w-16 lg:w-20 accent-emerald-500 h-1.5 bg-neutral-200 dark:bg-neutral-700 rounded-lg cursor-pointer" title="Volume Suara Ruangan">
+            <span id="bottomTimerDisplay" class="font-mono font-bold text-xs sm:text-sm text-neutral-900 dark:text-white">{{ $shootFormatted }}</span>
         </div>
 
         <!-- Fullscreen Button (Hides Header & Footer) -->
@@ -990,18 +1029,91 @@
         }
     }
 
-    let currentTakeViewIndex = 0;
-    function navigateTakes(direction) {
-        if (!allSessionTakes.length) return;
-        currentTakeViewIndex = Math.max(0, Math.min(allSessionTakes.length - 1, currentTakeViewIndex + direction));
-        const item = allSessionTakes[currentTakeViewIndex];
+    let currentTakeViewIndex = -1; // -1 = Mode Live Kamera; >= 0 = Indeks strip hasil jepretan
+
+    function getCompositeTakes() {
+        return allSessionTakes
+            .filter(t => t && t.is_composite && t.hd_data_url)
+            .sort((a, b) => (a.take_number || 0) - (b.take_number || 0));
+    }
+
+    function updateTakePreviewControls() {
+        const takes = getCompositeTakes();
         const display = document.getElementById('takePaginationDisplay');
-        if (display) {
-            display.textContent = `${currentTakeViewIndex + 1} / ${allSessionTakes.length}`;
+        const backBtn = document.getElementById('backToLiveBtn');
+        const statusEl = document.getElementById('canvasStatusText');
+        const previewImg = document.getElementById('stripTakePreviewImg');
+        const hotspots = document.getElementById('canvasSlotHotspotsLayer');
+
+        if (currentTakeViewIndex >= 0 && takes[currentTakeViewIndex]) {
+            const item = takes[currentTakeViewIndex];
+            if (previewImg) {
+                previewImg.src = item.hd_data_url;
+                previewImg.classList.remove('hidden');
+            }
+            if (hotspots) hotspots.classList.add('hidden');
+            if (backBtn) backBtn.classList.remove('hidden');
+            if (display) {
+                display.textContent = `Hasil ${currentTakeViewIndex + 1} / ${takes.length}`;
+            }
+            if (statusEl) {
+                const kb = Math.round(((item.hd_data_url.length - (item.hd_data_url.indexOf(',') + 1)) * 3) / 4 / 1024);
+                statusEl.textContent = `Preview Strip #${item.take_number} (${kb} KB HD)`;
+            }
+        } else {
+            currentTakeViewIndex = -1;
+            if (previewImg) {
+                previewImg.classList.add('hidden');
+                previewImg.src = '';
+            }
+            if (hotspots) hotspots.classList.remove('hidden');
+            if (backBtn) backBtn.classList.add('hidden');
+            if (display) {
+                display.textContent = takes.length > 0 ? `Live (${takes.length} Hasil)` : 'Live';
+            }
+            if (statusEl) {
+                statusEl.textContent = 'Live Preview (Tidak Disimpan)';
+            }
         }
-        if (item && !item.is_composite && item.slot_number) {
-            loadPhotoIntoSlot(item.slot_number, item.hd_data_url, false);
+    }
+
+    function showLivePreviewOnFrame() {
+        currentTakeViewIndex = -1;
+        updateTakePreviewControls();
+        renderComposite();
+    }
+
+    function showStripTakePreview(index) {
+        const takes = getCompositeTakes();
+        if (!takes.length) {
+            showLivePreviewOnFrame();
+            return;
         }
+        currentTakeViewIndex = Math.max(0, Math.min(takes.length - 1, index));
+        updateTakePreviewControls();
+    }
+
+    function navigateTakes(direction) {
+        const takes = getCompositeTakes();
+        if (!takes.length) {
+            showToast('Belum ada hasil jepretan. Klik tombol jepret saat sesi berjalan.');
+            return;
+        }
+
+        if (currentTakeViewIndex === -1) {
+            // Dari mode Live: Prev menuju hasil terakhir, Next menuju hasil pertama
+            currentTakeViewIndex = direction < 0 ? takes.length - 1 : 0;
+        } else {
+            const nextIdx = currentTakeViewIndex + direction;
+            if (nextIdx >= takes.length || nextIdx < 0) {
+                // Lewat batas -> kembali ke mode Live Kamera
+                showLivePreviewOnFrame();
+                return;
+            }
+            currentTakeViewIndex = nextIdx;
+        }
+
+        updateTakePreviewControls();
     }
 
     // =========================================================================
@@ -1098,34 +1210,31 @@
 
                 validRows.sort((a, b) => (a.saved_at || 0) - (b.saved_at || 0));
                 validRows.forEach(r => {
-                    if (r.id && r.id.includes('_take_')) {
+                    // Hanya simpan & pulihkan foto strip HD gabungan (bukan foto kotak terpisah)
+                    if (r.is_composite && r.id && r.id.includes('_take_')) {
                         if (!allSessionTakes.some(t => t.id === r.id)) {
                             allSessionTakes.push(r);
                         }
                         if (r.take_number && r.take_number > currentTakeNumber) {
                             currentTakeNumber = r.take_number;
                         }
-                    }
-                    if (!r.is_composite && r.slot_number >= 1 && r.slot_number <= totalSlotCount) {
-                        localHdVault[r.slot_number] = r.hd_data_url;
-                        loadPhotoIntoSlot(r.slot_number, r.hd_data_url, false);
+                    } else if (!r.is_composite) {
+                        try { store.delete(r.id); } catch (err) {}
                     }
                 });
                 updateLocalVaultCounter();
                 updateLocalVault24hDisplay();
+                updateTakePreviewControls();
                 renderAllTakesGallery();
             };
         } catch (e) {}
     }
 
     function updateLocalVaultCounter() {
-        const count = Math.max(Object.keys(localHdVault).length, allSessionTakes.length);
+        const count = getCompositeTakes().length;
         const el = document.getElementById('localVaultCountText');
-        if (el) el.textContent = `${count} Foto HD`;
-        const pagination = document.getElementById('takePaginationDisplay');
-        if (pagination) {
-            pagination.textContent = `${Math.min(1, allSessionTakes.length)} / ${Math.max(1, allSessionTakes.length)}`;
-        }
+        if (el) el.textContent = `${count} Strip HD`;
+        updateTakePreviewControls();
         updateLocalVault24hDisplay();
     }
 
@@ -1258,17 +1367,21 @@
             openPaymentModal();
             return;
         }
-        downloadCompositeImage();
-        const slotTakes = allSessionTakes.filter(t => !t.is_composite);
-        slotTakes.forEach((item, idx) => {
+        const stripTakes = getCompositeTakes();
+        if (!stripTakes.length) {
+            downloadCompositeImage();
+            return;
+        }
+        stripTakes.forEach((item, idx) => {
             setTimeout(() => {
                 const a = document.createElement('a');
-                a.download = `SEFRAME-${sessionCode}-TAKE${item.take_number}-KOTAK${item.slot_number}.jpg`;
+                const ext = item.hd_data_url.startsWith('data:image/png') ? 'png' : 'jpg';
+                a.download = `SEFRAME-${sessionCode}-STRIP-${item.take_number}.${ext}`;
                 a.href = item.hd_data_url;
                 a.click();
-            }, (idx + 1) * 220);
+            }, idx * 240);
         });
-        showToast(`📥 Mengunduh strip HD & ${slotTakes.length} hasil jepretan sesi!`);
+        showToast(`📥 Mengunduh ${stripTakes.length} strip HD gabungan!`);
     }
 
     // Inisialisasi Kanvas & Loop Kamera
@@ -1290,11 +1403,41 @@
         startLiveFrameSyncLoop();
     });
 
-    // 1. Muat Gambar Bingkai PNG
+    // 1. Muat Gambar Bingkai PNG + cache versi preview ringan agar live compositor 30 FPS sangat ringan
+    let previewOverlayCanvas = null;
+    let previewOverlayScale = 0;
+
+    function getPreviewRenderScale(cWidth, cHeight) {
+        const maxDim = Math.max(cWidth, cHeight);
+        if (maxDim <= 520) return 1;
+        return 520 / maxDim;
+    }
+
+    function buildPreviewOverlayCache() {
+        if (!frameOverlayImage || !frameOverlayImage.complete || frameOverlayImage.naturalWidth === 0) return;
+        const cWidth = layoutConfig?.canvas?.width || 800;
+        const cHeight = layoutConfig?.canvas?.height || 1200;
+        const scale = getPreviewRenderScale(cWidth, cHeight);
+        const pW = Math.max(1, Math.round(cWidth * scale));
+        const pH = Math.max(1, Math.round(cHeight * scale));
+        const off = document.createElement('canvas');
+        off.width = pW;
+        off.height = pH;
+        const oCtx = off.getContext('2d');
+        oCtx.imageSmoothingEnabled = true;
+        oCtx.imageSmoothingQuality = 'medium';
+        oCtx.drawImage(frameOverlayImage, 0, 0, pW, pH);
+        previewOverlayCanvas = off;
+        previewOverlayScale = scale;
+    }
+
     function loadFrameOverlay() {
         frameOverlayImage = new Image();
         frameOverlayImage.crossOrigin = 'anonymous';
-        frameOverlayImage.onload = () => renderComposite();
+        frameOverlayImage.onload = () => {
+            buildPreviewOverlayCache();
+            renderComposite(false);
+        };
         frameOverlayImage.onerror = () => {
             frameOverlayImage.src = "{{ asset('images/default-photo.jpg') }}";
         };
@@ -1476,9 +1619,10 @@
                 localStream.getTracks().forEach(t => t.stop());
             }
 
+            // Kamera lokal diambil HD-ready (untuk jepretan tajam), sementara stream WebRTC di-downscale agar live gerakan super mulus
             const videoConstraints = currentStreamRes === 'low'
-                ? { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 15 }, facingMode: 'user' }
-                : { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20, max: 24 }, facingMode: 'user' };
+                ? { width: { ideal: 960, max: 1280 }, height: { ideal: 720, max: 960 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' }
+                : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' };
 
             localStream = await navigator.mediaDevices.getUserMedia({
                 video: videoConstraints,
@@ -1492,8 +1636,8 @@
             const activeResBadge = document.getElementById('activeStreamResBadge');
             if (activeResBadge) {
                 activeResBadge.textContent = currentStreamRes === 'low'
-                    ? '360p Hemat Koneksi'
-                    : '480p Standar';
+                    ? 'Live Ringan 24-30fps • Jepret HD'
+                    : 'Live Standar • Jepret HD';
             }
         } catch (err) {
             console.warn('Gagal mengakses kamera:', err);
@@ -1648,7 +1792,12 @@
     const signalsPollUrl = "{{ route('user.sessions.signals.poll', $session->uuid) }}";
     const signalsSendUrl = "{{ route('user.sessions.signals.send', $session->uuid) }}";
     const myDisplayName = @json(auth()->user()?->name ?? ($isHost ? ($session->host->name ?? 'Host') : ($session->partner_name ?: 'Partner')));
-    const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+    const RTC_CONFIG = {
+        iceServers: [
+            { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }
+        ],
+        iceCandidatePoolSize: 4
+    };
     const RTC_STALE_MS = 12000;
 
     const peerStorageKey = `seframe_peer_${sessionUuid}`;
@@ -1815,20 +1964,23 @@
     function captureLowResLiveFrame() {
         const myVideo = getMySlotVideoElement();
         if (!isCameraRunning || !myVideo || myVideo.videoWidth === 0) return null;
+        // Resolusi preview fallback sangat ringan (192x144 JPEG ~3 KB) agar gerakan lebih smooth sebelum WebRTC tersambung
+        const fw = 192;
+        const fh = 144;
         if (!liveFrameCanvas) {
             liveFrameCanvas = document.createElement('canvas');
-            liveFrameCanvas.width = 320;
-            liveFrameCanvas.height = 240;
+            liveFrameCanvas.width = fw;
+            liveFrameCanvas.height = fh;
         }
         const lCtx = liveFrameCanvas.getContext('2d');
         lCtx.save();
         if (isMirrored) {
-            lCtx.translate(320, 0);
+            lCtx.translate(fw, 0);
             lCtx.scale(-1, 1);
         }
-        lCtx.drawImage(myVideo, 0, 0, 320, 240);
+        lCtx.drawImage(myVideo, 0, 0, fw, fh);
         lCtx.restore();
-        return liveFrameCanvas.toDataURL('image/jpeg', 0.42);
+        return liveFrameCanvas.toDataURL('image/jpeg', 0.32);
     }
 
     let liveFramePushInFlight = false;
@@ -1843,7 +1995,7 @@
 
     function startLiveFrameSyncLoop() {
         setInterval(() => {
-            if (sessionEnded || document.hidden) return;
+            if (sessionEnded || document.hidden || allRemotePeersHaveRtcVideo()) return;
             const frame = captureLowResLiveFrame();
             if (frame && roomChannel) {
                 roomChannel.postMessage({
@@ -1854,17 +2006,19 @@
                     frame
                 });
             }
-        }, 450);
+        }, 160);
 
         const scheduleNextPush = async () => {
             if (sessionEnded) return;
-            const shouldPush = !document.hidden && latestRemotePeerCount > 0 && !allRemotePeersHaveRtcVideo();
+            const rtcReady = allRemotePeersHaveRtcVideo();
+            const shouldPush = !document.hidden && latestRemotePeerCount > 0 && !rtcReady;
             if (shouldPush) {
                 await pushLiveFrameToServer();
             }
-            setTimeout(scheduleNextPush, document.hidden ? 4000 : (allRemotePeersHaveRtcVideo() ? 3500 : 1400));
+            // Saat fallback aktif (WebRTC belum tersambung), dorong frame ringan tiap ~140ms (~6-7 FPS smooth)
+            setTimeout(scheduleNextPush, document.hidden ? 4000 : (rtcReady ? 4000 : 140));
         };
-        setTimeout(scheduleNextPush, 600);
+        setTimeout(scheduleNextPush, 250);
     }
 
     async function pushLiveFrameToServer() {
@@ -1903,11 +2057,18 @@
 
     async function pollRtcSignals() {
         if (sessionEnded) return;
-        let delay = document.hidden ? 4000 : (allRemotePeersHaveRtcVideo() ? 2500 : 1200);
+        const getNextPollDelay = () => {
+            if (document.hidden) return 4000;
+            if (allRemotePeersHaveRtcVideo()) return 2500;
+            // Saat handshake WebRTC berlangsung, poll cepat (300ms) agar koneksi P2P langsung nyambung < 1 detik
+            return latestRemotePeerCount > 0 ? 300 : 900;
+        };
+        let delay = getNextPollDelay();
         try {
             const prevParam = prevRtcPeerId ? `&prev_peer=${encodeURIComponent(prevRtcPeerId)}` : '';
             const slotParam = mySlotNumber ? `&slot=${mySlotNumber}` : '';
-            const res = await fetch(`${signalsPollUrl}?peer=${rtcPeerId}${prevParam}${slotParam}&after=${lastSignalId}`, { headers: { 'Accept': 'application/json' } });
+            const rtcVideoParam = allRemotePeersHaveRtcVideo() ? '&has_rtc_video=1' : '';
+            const res = await fetch(`${signalsPollUrl}?peer=${rtcPeerId}${prevParam}${slotParam}${rtcVideoParam}&after=${lastSignalId}`, { headers: { 'Accept': 'application/json' } });
             if (res.status === 403 || res.status === 410) {
                 const endBody = await res.json().catch(() => ({}));
                 handleSessionEnded(endBody.message || (res.status === 403 ? 'Anda dikeluarkan dari sesi oleh host.' : 'Sesi telah berakhir.'));
@@ -1943,7 +2104,7 @@
                     autoClaimDone = true;
                     autoClaimFreeSlot();
                 }
-                delay = document.hidden ? 4000 : (allRemotePeersHaveRtcVideo() ? 2500 : 1200);
+                delay = getNextPollDelay();
             }
         } catch (e) {}
         if (!sessionEnded) {
@@ -2074,17 +2235,23 @@
     }
 
     async function applyRtcSenderLimits(entry) {
-        const tune = async (sender, maxBitrate, maxFramerate) => {
-            try {
-                const params = sender.getParameters();
-                if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-                params.encodings[0].maxBitrate = maxBitrate;
-                if (maxFramerate) params.encodings[0].maxFramerate = maxFramerate;
-                await sender.setParameters(params);
-            } catch (e) {}
-        };
-        await tune(entry.videoSender, 300000, 15);
-        await tune(entry.audioSender, 24000);
+        // Prioritaskan kelancaran FPS (maintain-framerate) dengan resolusi live rendah (~240p) agar super mulus
+        try {
+            const vParams = entry.videoSender.getParameters();
+            if (!vParams.encodings || !vParams.encodings.length) vParams.encodings = [{}];
+            vParams.degradationPreference = 'maintain-framerate';
+            vParams.encodings[0].scaleResolutionDownBy = currentStreamRes === 'low' ? 2.5 : 2.0;
+            vParams.encodings[0].maxBitrate = currentStreamRes === 'low' ? 180000 : 280000;
+            vParams.encodings[0].maxFramerate = 24;
+            await entry.videoSender.setParameters(vParams);
+        } catch (e) {}
+
+        try {
+            const aParams = entry.audioSender.getParameters();
+            if (!aParams.encodings || !aParams.encodings.length) aParams.encodings = [{}];
+            aParams.encodings[0].maxBitrate = 24000;
+            await entry.audioSender.setParameters(aParams);
+        } catch (e) {}
     }
 
     function sendRtcSignal(to, type, payload) {
@@ -2109,7 +2276,10 @@
         if (!slotVideo) return;
 
         slotVideo.dataset.peer = peerId;
-        slotVideo.muted = false;
+        // Wajib muted saat audio nonaktif agar browser/HP tidak memblokir autoplay video WebRTC!
+        slotVideo.muted = !isVoiceActive;
+        slotVideo.playsInline = true;
+        slotVideo.autoplay = true;
         slotVideo.style.transform = 'scaleX(1)';
         if (badge && entry.name) badge.textContent = `Kotak #${targetSlot} • ${entry.name}`;
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
@@ -2300,6 +2470,25 @@
             if (titleEl && s !== mySlotNumber) {
                 titleEl.textContent = ownerLabel;
             }
+
+            // Sinkronkan hotspot klik langsung di atas gambar frame canvas
+            const hotspotEl = document.getElementById(`canvasSlotHotspot-${s}`);
+            const hotspotLabelEl = document.getElementById(`canvasSlotHotspotLabel-${s}`);
+            if (hotspotEl && hotspotLabelEl) {
+                if (isMine) {
+                    hotspotEl.className = 'pointer-events-auto absolute flex items-start justify-start p-1.5 border-2 border-emerald-500 bg-emerald-500/5 transition cursor-pointer rounded-sm';
+                    hotspotLabelEl.className = 'px-2 py-0.5 rounded-full bg-emerald-500 text-black text-[10px] font-bold border border-black shadow-sm whitespace-nowrap';
+                    hotspotLabelEl.textContent = `Kotak #${s} • Anda`;
+                } else if (isOther) {
+                    hotspotEl.className = 'pointer-events-auto absolute flex items-start justify-start p-1.5 border-2 border-amber-400/90 bg-black/5 transition cursor-not-allowed rounded-sm';
+                    hotspotLabelEl.className = 'px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold border border-white/25 shadow-sm whitespace-nowrap';
+                    hotspotLabelEl.textContent = `Kotak #${s} • ${ownerLabel}`;
+                } else {
+                    hotspotEl.className = 'pointer-events-auto absolute flex items-center justify-center border-2 border-dashed border-black/30 hover:border-emerald-500 hover:bg-emerald-500/10 transition cursor-pointer group rounded-sm';
+                    hotspotLabelEl.className = 'px-3 py-1 rounded-full bg-emerald-500 group-hover:bg-emerald-400 text-black text-[11px] font-semibold border border-black shadow-sm transition whitespace-nowrap';
+                    hotspotLabelEl.textContent = `Pilih Kotak #${s}`;
+                }
+            }
             const camBadge = document.getElementById(`slotCameraBadge-${s}`);
             if (camBadge && s !== mySlotNumber) {
                 camBadge.textContent = `Kotak #${s} • ${ownerLabel}`;
@@ -2452,7 +2641,7 @@
                 syncStartAndShutterControls();
                 applySlotAssignmentsUI(currentSlotAssignments);
                 updateFlowStepUI(4);
-                showToast('⏱️ Sesi foto 4 menit dimulai! Tombol Jepret Foto sekarang AKTIF.');
+                showToast('⏱️ Sesi foto {{ $shootMinutesLabel }} menit dimulai! Tombol Jepret Foto sekarang AKTIF.');
                 if (roomChannel) {
                     roomChannel.postMessage({ type: 'TIMER_STARTED', remaining_seconds: remainingSeconds });
                 }
@@ -2483,7 +2672,7 @@
                 if (remainingSeconds === 0) {
                     timerRunning = false;
                     syncStartAndShutterControls();
-                    showToast('⏰ Waktu sesi 4 menit selesai! Silakan lanjut ke pembayaran token.');
+                    showToast('⏰ Waktu sesi {{ $shootMinutesLabel }} menit selesai! Silakan lanjut ke pembayaran token.');
                     finishShootingAndOpenPayment();
                 }
             }
@@ -2626,6 +2815,140 @@
         }, 50);
     }
 
+    // Kompres otomatis hasil gabungan strip HD agar selalu <= 2 MB per foto
+    function estimateDataUrlBytes(dataUrl) {
+        const commaIdx = dataUrl.indexOf(',');
+        const base64Len = commaIdx >= 0 ? (dataUrl.length - commaIdx - 1) : dataUrl.length;
+        return Math.ceil((base64Len * 3) / 4);
+    }
+
+    function exportCompressedStripDataUrl(sourceCanvas, maxBytes = 2 * 1024 * 1024) {
+        // 1. Coba PNG lossless bila ukurannya sudah <= 2 MB
+        const pngUrl = sourceCanvas.toDataURL('image/png');
+        if (estimateDataUrlBytes(pngUrl) <= maxBytes) {
+            return pngUrl;
+        }
+
+        // 2. Kompres sebagai JPEG HD dengan kualitas bertahap pada resolusi penuh
+        for (const q of [0.94, 0.88, 0.82, 0.76, 0.68]) {
+            const jpgUrl = sourceCanvas.toDataURL('image/jpeg', q);
+            if (estimateDataUrlBytes(jpgUrl) <= maxBytes) {
+                return jpgUrl;
+            }
+        }
+
+        // 3. Jika masih > 2 MB, perkecil skala tipis agar tetap HD namun <= 2 MB
+        let bestUrl = sourceCanvas.toDataURL('image/jpeg', 0.68);
+        for (const scale of [0.85, 0.72, 0.60]) {
+            const tmp = document.createElement('canvas');
+            tmp.width = Math.max(400, Math.round(sourceCanvas.width * scale));
+            tmp.height = Math.max(400, Math.round(sourceCanvas.height * scale));
+            const tCtx = tmp.getContext('2d');
+            tCtx.imageSmoothingEnabled = true;
+            tCtx.imageSmoothingQuality = 'high';
+            tCtx.drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
+
+            for (const q of [0.86, 0.78, 0.70]) {
+                const candidate = tmp.toDataURL('image/jpeg', q);
+                bestUrl = candidate;
+                if (estimateDataUrlBytes(candidate) <= maxBytes) {
+                    return candidate;
+                }
+            }
+        }
+
+        return bestUrl;
+    }
+
+    function composeHdStripFromSlotPhotos(slotPhotoMap, takeNum) {
+        const prevPhotos = slotPhotos;
+        slotPhotos = slotPhotoMap;
+        renderComposite(true);
+        const compressedStripUrl = exportCompressedStripDataUrl(canvas, 2 * 1024 * 1024);
+        slotPhotos = {};
+        // Kembalikan ukuran kanvas ke mode preview ringan agar live kamera tetap 30 FPS mulus
+        renderComposite(false);
+        return compressedStripUrl;
+    }
+
+    async function exchangeAndUpgradeShutterHd(takeNum, mySlot, myHdDataUrl, initialSlotDataUrls) {
+        if (latestRemotePeerCount <= 0) return;
+
+        const syncUrl = "{{ route('user.sessions.sync-preview', $session->uuid) }}";
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        };
+
+        let collectedFrames = {};
+        try {
+            const res = await fetch(syncUrl, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    peer_id: rtcPeerId,
+                    shutter_take: takeNum,
+                    shutter_slot: mySlot,
+                    shutter_frame: myHdDataUrl
+                })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                collectedFrames = data.shutter_frames || {};
+            }
+        } catch (e) {}
+
+        // Cek hingga 3 kali (jeda 550ms) untuk menunggu foto HD peserta lain masuk ke cache
+        const expectedCount = Math.min(totalSlotCount, latestRemotePeerCount + 1);
+        for (let attempt = 0; attempt < 3 && Object.keys(collectedFrames).length < expectedCount; attempt++) {
+            await new Promise(r => setTimeout(r, 550));
+            try {
+                const pollRes = await fetch(syncUrl, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        peer_id: rtcPeerId,
+                        fetch_shutter_take: takeNum
+                    })
+                });
+                if (pollRes.ok) {
+                    const data = await pollRes.json();
+                    collectedFrames = data.shutter_frames || collectedFrames;
+                }
+            } catch (e) {}
+        }
+
+        // Jika ada foto HD dari peserta lain, perbarui strip take ini ke kualitas HD penuh
+        const hasRemoteHd = Object.keys(collectedFrames).some(sKey => parseInt(sKey, 10) !== mySlot && collectedFrames[sKey]?.frame);
+        if (!hasRemoteHd) return;
+
+        const mergedUrls = { ...initialSlotDataUrls };
+        Object.entries(collectedFrames).forEach(([sKey, item]) => {
+            if (item && item.frame) {
+                mergedUrls[parseInt(sKey, 10)] = item.frame;
+            }
+        });
+
+        const hdPhotoMap = {};
+        await Promise.all(Object.entries(mergedUrls).map(([sKey, url]) => new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => { hdPhotoMap[parseInt(sKey, 10)] = img; resolve(); };
+            img.onerror = () => resolve();
+            img.src = url;
+        })));
+
+        const upgradedStripUrl = composeHdStripFromSlotPhotos(hdPhotoMap, takeNum);
+        saveHdToLocalIndexedDb(1, upgradedStripUrl, takeNum, true);
+
+        // Jika user sedang melihat preview take tersebut, langsung perbarui tampilannya dengan versi HD penuh
+        const takes = getCompositeTakes();
+        const takeIdx = takes.findIndex(t => t.take_number === takeNum);
+        if (takeIdx >= 0 && currentTakeViewIndex === takeIdx) {
+            showStripTakePreview(takeIdx);
+        }
+    }
+
     function executeFlashAndCapture(takeNumFromServer = null) {
         const flash = document.getElementById('screenFlash');
         flash.style.opacity = '0.9';
@@ -2635,67 +2958,103 @@
         const takeNum = takeNumFromServer || (currentTakeNumber + 1);
         currentTakeNumber = Math.max(currentTakeNumber, takeNum);
 
+        // Pastikan sedang tidak menutup canvas dengan preview lama saat memotret
+        currentTakeViewIndex = -1;
+        const previewImg = document.getElementById('stripTakePreviewImg');
+        if (previewImg) previewImg.classList.add('hidden');
+
+        // 1. Ambil tangkapan HD dari kamera lokal + snapshot instan dari slot lain
         const targetSlot = mySlotNumber || activeSlotIndex || 1;
-        captureVideoFrameToSlot(targetSlot, takeNum);
+        const snapshotPromises = [];
+        const tempSlotPhotos = {};
+        const initialSlotDataUrls = {};
+        let myHdDataUrl = null;
 
         for (let s = 1; s <= totalSlotCount; s++) {
-            if (s !== targetSlot) {
-                captureRemoteBoxPreviewToSlot(s, takeNum);
+            const dataUrl = (s === targetSlot)
+                ? captureLocalSlotSnapshotDataUrl(s, takeNum)
+                : captureRemoteSlotSnapshotDataUrl(s);
+
+            if (s === targetSlot) {
+                myHdDataUrl = dataUrl;
+            }
+
+            if (dataUrl) {
+                initialSlotDataUrls[s] = dataUrl;
+                snapshotPromises.push(new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        tempSlotPhotos[s] = img;
+                        resolve();
+                    };
+                    img.onerror = () => resolve();
+                    img.src = dataUrl;
+                }));
             }
         }
 
-        setTimeout(() => {
-            renderComposite();
-            const stripDataUrl = canvas.toDataURL('image/png');
-            saveHdToLocalIndexedDb(1, stripDataUrl, takeNum, true);
-        }, 120);
+        Promise.all(snapshotPromises).then(() => {
+            // 2. Gabungkan masing-masing foto ke dalam frame pada resolusi HD penuh & kompres <= 2 MB
+            const compressedStripUrl = composeHdStripFromSlotPhotos(tempSlotPhotos, takeNum);
+            saveHdToLocalIndexedDb(1, compressedStripUrl, takeNum, true);
+
+            const takes = getCompositeTakes();
+            const newIdx = takes.findIndex(t => t.take_number === takeNum);
+            showStripTakePreview(newIdx >= 0 ? newIdx : takes.length - 1);
+
+            const kb = Math.round(estimateDataUrlBytes(compressedStripUrl) / 1024);
+            showToast(`📸 Strip HD #${takeNum} digabung & tersimpan (${kb} KB)! Gunakan Prev/Next untuk melihat.`);
+
+            // 3. Jika ada peserta lain, tukar foto HD masing-masing perangkat di background agar hasil remote juga HD penuh
+            if (myHdDataUrl && latestRemotePeerCount > 0) {
+                exchangeAndUpgradeShutterHd(takeNum, targetSlot, myHdDataUrl, initialSlotDataUrls);
+            }
+        });
 
         if (mySlotNumber) {
             setActiveSlot(mySlotNumber);
         }
     }
 
-    function captureRemoteBoxPreviewToSlot(slotNum, takeNum = null) {
+    function captureRemoteSlotSnapshotDataUrl(slotNum) {
         const remoteVideo = document.getElementById(`slotVideo-${slotNum}`);
         const remoteImg = document.getElementById(`slotLiveImg-${slotNum}`);
-        let sourceEl = null;
-
-        if (remoteVideo && !remoteVideo.classList.contains('hidden') && remoteVideo.videoWidth > 0) {
-            sourceEl = remoteVideo;
-        } else if (remoteImg && !remoteImg.classList.contains('hidden') && remoteImg.complete && remoteImg.naturalWidth > 0) {
-            sourceEl = remoteImg;
-        }
-
-        if (!sourceEl) return;
 
         try {
-            const pCanvas = document.createElement('canvas');
-            pCanvas.width = 1280;
-            pCanvas.height = 960;
-            pCanvas.getContext('2d').drawImage(sourceEl, 0, 0, 1280, 960);
-            const dataUrl = pCanvas.toDataURL('image/jpeg', 0.90);
-            saveHdToLocalIndexedDb(slotNum, dataUrl, takeNum || currentTakeNumber, false);
-            loadPhotoIntoSlot(slotNum, dataUrl, false);
+            if (remoteVideo && !remoteVideo.classList.contains('hidden') && remoteVideo.videoWidth > 0 && remoteVideo.videoHeight > 0) {
+                const pCanvas = document.createElement('canvas');
+                pCanvas.width = remoteVideo.videoWidth;
+                pCanvas.height = remoteVideo.videoHeight;
+                pCanvas.getContext('2d').drawImage(remoteVideo, 0, 0, pCanvas.width, pCanvas.height);
+                return pCanvas.toDataURL('image/jpeg', 0.92);
+            }
+            if (remoteImg && !remoteImg.classList.contains('hidden') && remoteImg.complete && remoteImg.naturalWidth > 0) {
+                const pCanvas = document.createElement('canvas');
+                pCanvas.width = remoteImg.naturalWidth;
+                pCanvas.height = remoteImg.naturalHeight;
+                pCanvas.getContext('2d').drawImage(remoteImg, 0, 0, pCanvas.width, pCanvas.height);
+                return pCanvas.toDataURL('image/jpeg', 0.92);
+            }
         } catch (e) {}
+
+        return null;
     }
 
-    function captureVideoFrameToSlot(slotNum, takeNum = null) {
-        const effectiveTake = takeNum || Math.max(1, currentTakeNumber);
-
+    function captureLocalSlotSnapshotDataUrl(slotNum, effectiveTake) {
+        const myVideo = getMySlotVideoElement();
         const hdCanvas = document.createElement('canvas');
-        const hdW = 1280;
-        const hdH = 960;
+        const hasLiveVideo = isCameraRunning && myVideo && myVideo.videoWidth > 0 && myVideo.videoHeight > 0;
+        const hdW = hasLiveVideo ? myVideo.videoWidth : 1280;
+        const hdH = hasLiveVideo ? myVideo.videoHeight : 960;
         hdCanvas.width = hdW;
         hdCanvas.height = hdH;
         const hdCtx = hdCanvas.getContext('2d');
 
-        if (isMirrored) {
-            hdCtx.translate(hdW, 0);
-            hdCtx.scale(-1, 1);
-        }
-
-        const myVideo = getMySlotVideoElement();
-        if (isCameraRunning && myVideo && myVideo.videoWidth > 0) {
+        if (hasLiveVideo) {
+            if (isMirrored) {
+                hdCtx.translate(hdW, 0);
+                hdCtx.scale(-1, 1);
+            }
             hdCtx.drawImage(myVideo, 0, 0, hdW, hdH);
         } else {
             hdCtx.fillStyle = '#e7d4ff';
@@ -2706,33 +3065,7 @@
             hdCtx.fillText(`JEPRETAN #${effectiveTake} • KOTAK #${slotNum}`, hdW / 2, hdH / 2 - 20);
         }
 
-        const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 0.92);
-
-        saveHdToLocalIndexedDb(slotNum, hdDataUrl, effectiveTake, false);
-        loadPhotoIntoSlot(slotNum, hdDataUrl, true);
-
-        const thumbCanvas = document.createElement('canvas');
-        thumbCanvas.width = 240;
-        thumbCanvas.height = 180;
-        thumbCanvas.getContext('2d').drawImage(hdCanvas, 0, 0, 240, 180);
-        const lowResPreviewUrl = thumbCanvas.toDataURL('image/jpeg', 0.35);
-
-        syncPreviewAndVoiceToServer({
-            slot_number: slotNum,
-            take_number: effectiveTake,
-            preview_data: lowResPreviewUrl
-        });
-
-        if (roomChannel) {
-            roomChannel.postMessage({
-                type: 'SLOT_PREVIEW',
-                slot_number: slotNum,
-                take_number: effectiveTake,
-                preview_data: lowResPreviewUrl
-            });
-        }
-
-        showToast(`📸 Jepretan #${effectiveTake} tersimpan!`);
+        return hdCanvas.toDataURL('image/jpeg', 0.94);
     }
 
     function loadPhotoIntoSlot(slotNum, dataUrl, showNotification = false) {
@@ -2820,24 +3153,39 @@
     }
 
     // =========================================================================
-    // ENGINE RENDER KANVAS COMPOSITOR
+    // ENGINE RENDER KANVAS COMPOSITOR (Mode Preview Ringan 30 FPS + Mode Ekspor HD Penuh)
     // =========================================================================
-    function renderComposite() {
+    function renderComposite(hdMode = false) {
         const cWidth = layoutConfig?.canvas?.width || 800;
         const cHeight = layoutConfig?.canvas?.height || 1200;
+        const scale = hdMode ? 1 : getPreviewRenderScale(cWidth, cHeight);
+        const renderW = Math.max(1, Math.round(cWidth * scale));
+        const renderH = Math.max(1, Math.round(cHeight * scale));
 
-        canvas.width = cWidth;
-        canvas.height = cHeight;
+        // Hindari realokasi buffer canvas bila ukuran sama agar live preview di frame tidak berkedip
+        if (canvas.width !== renderW) {
+            canvas.width = renderW;
+        }
+        if (canvas.height !== renderH) {
+            canvas.height = renderH;
+        }
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = hdMode ? 'high' : 'low';
+        if (scale !== 1) {
+            ctx.scale(scale, scale);
+        }
 
         ctx.fillStyle = layoutConfig?.canvas?.background_color || '#ffffff';
         ctx.fillRect(0, 0, cWidth, cHeight);
 
         if (layerZIndex === 'photo_on_top') {
-            drawFrameOverlay(cWidth, cHeight);
+            drawFrameOverlay(cWidth, cHeight, hdMode);
             drawSlotPhotos();
         } else {
             drawSlotPhotos();
-            drawFrameOverlay(cWidth, cHeight);
+            drawFrameOverlay(cWidth, cHeight, hdMode);
         }
 
         ctx.save();
@@ -2846,25 +3194,103 @@
         ctx.textAlign = 'center';
         ctx.fillText('SEFRAME', cWidth / 2, cHeight - 22);
         ctx.restore();
+        ctx.restore();
+    }
 
-        if (!isSessionPaid) {
-            ctx.save();
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-            ctx.fillRect(cWidth / 2 - 170, cHeight / 2 - 24, 340, 48);
-            ctx.strokeStyle = '#3cd9b3';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(cWidth / 2 - 170, cHeight / 2 - 24, 340, 48);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 14px monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('', cWidth / 2, cHeight / 2 + 5);
-            ctx.restore();
+    function drawFrameOverlay(w, h, hdMode = false) {
+        if (!hdMode && previewOverlayCanvas) {
+            ctx.drawImage(previewOverlayCanvas, 0, 0, w, h);
+            return;
+        }
+        if (frameOverlayImage && frameOverlayImage.complete && frameOverlayImage.naturalWidth > 0) {
+            ctx.drawImage(frameOverlayImage, 0, 0, w, h);
         }
     }
 
-    function drawFrameOverlay(w, h) {
-        if (frameOverlayImage && frameOverlayImage.complete && frameOverlayImage.naturalWidth > 0) {
-            ctx.drawImage(frameOverlayImage, 0, 0, w, h);
+    function getLiveSlotMedia(slotNum) {
+        const videoEl = document.getElementById(`slotVideo-${slotNum}`);
+        if (videoEl && !videoEl.classList.contains('hidden') && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            return { el: videoEl, w: videoEl.videoWidth, h: videoEl.videoHeight, isLocal: slotNum === mySlotNumber };
+        }
+        const liveImgEl = document.getElementById(`slotLiveImg-${slotNum}`);
+        if (liveImgEl && !liveImgEl.classList.contains('hidden') && liveImgEl.complete && liveImgEl.naturalWidth > 0 && liveImgEl.naturalHeight > 0) {
+            return { el: liveImgEl, w: liveImgEl.naturalWidth, h: liveImgEl.naturalHeight, isLocal: false };
+        }
+        return null;
+    }
+
+    // Deteksi otomatis bar hitam (letterbox/pillarbox) sangat ringan (40x40, cache 4 detik agar tidak ganggu FPS)
+    const blackBarScanCanvas = document.createElement('canvas');
+    blackBarScanCanvas.width = 40;
+    blackBarScanCanvas.height = 40;
+    const blackBarScanCtx = blackBarScanCanvas.getContext('2d', { willReadFrequently: true });
+    const contentBoundsCache = {};
+
+    function detectContentBounds(media, mediaW, mediaH, cacheKey, ttlMs = 4000) {
+        const now = Date.now();
+        const cached = contentBoundsCache[cacheKey];
+        if (cached && cached.w === mediaW && cached.h === mediaH && (now - cached.at) < ttlMs) {
+            return cached.bounds;
+        }
+
+        const fallback = { sx: 0, sy: 0, sw: 1, sh: 1 };
+        try {
+            const size = 40;
+            blackBarScanCtx.clearRect(0, 0, size, size);
+            blackBarScanCtx.drawImage(media, 0, 0, mediaW, mediaH, 0, 0, size, size);
+            const data = blackBarScanCtx.getImageData(0, 0, size, size).data;
+
+            const isPixelBlack = (x, y) => {
+                const idx = (y * size + x) * 4;
+                return data[idx] <= 18 && data[idx + 1] <= 18 && data[idx + 2] <= 18;
+            };
+
+            const isColBlack = (x) => {
+                let blackCount = 0;
+                for (let y = 1; y < size - 1; y++) {
+                    if (isPixelBlack(x, y)) blackCount++;
+                }
+                return (blackCount / (size - 2)) >= 0.92;
+            };
+
+            const isRowBlack = (y) => {
+                let blackCount = 0;
+                for (let x = 1; x < size - 1; x++) {
+                    if (isPixelBlack(x, y)) blackCount++;
+                }
+                return (blackCount / (size - 2)) >= 0.92;
+            };
+
+            let left = 0;
+            while (left < size / 2 && isColBlack(left)) left++;
+
+            let right = size - 1;
+            while (right > size / 2 && isColBlack(right)) right--;
+
+            let top = 0;
+            while (top < size / 2 && isRowBlack(top)) top++;
+
+            let bottom = size - 1;
+            while (bottom > size / 2 && isRowBlack(bottom)) bottom--;
+
+            // Tambahkan sedikit margin dalam (1 px scan) agar sisa tipis hitam kompresi WebRTC ikut bersih
+            if (left > 0) left = Math.min(left + 1, Math.floor(size * 0.35));
+            if (right < size - 1) right = Math.max(right - 1, Math.ceil(size * 0.65));
+            if (top > 0) top = Math.min(top + 1, Math.floor(size * 0.35));
+            if (bottom < size - 1) bottom = Math.max(bottom - 1, Math.ceil(size * 0.65));
+
+            const sw = (right - left + 1) / size;
+            const sh = (bottom - top + 1) / size;
+
+            // Bila kamera terlalu gelap gulita (sisa < 30%), jangan lakukan crop
+            const bounds = (sw >= 0.30 && sh >= 0.30)
+                ? { sx: left / size, sy: top / size, sw, sh }
+                : fallback;
+
+            contentBoundsCache[cacheKey] = { w: mediaW, h: mediaH, at: now, bounds };
+            return bounds;
+        } catch (e) {
+            return fallback;
         }
     }
 
@@ -2873,6 +3299,7 @@
         slots.forEach((slot, index) => {
             const slotNum = slot.order || (index + 1);
             const photo = slotPhotos[slotNum];
+            const liveMedia = (!photo || !photo.complete || photo.naturalWidth === 0) ? getLiveSlotMedia(slotNum) : null;
 
             const centerX = slot.x + (slot.width / 2);
             const centerY = slot.y + (slot.height / 2);
@@ -2889,7 +3316,28 @@
                 ctx.clip();
 
                 applyFilterToCtx(ctx, currentFilter);
-                drawImageCover(ctx, photo, -slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                const photoCrop = detectContentBounds(photo, photo.naturalWidth, photo.naturalHeight, `photo_${slotNum}_${photo.src}`, 60000);
+                drawImageCover(ctx, photo, -slot.width / 2, -slot.height / 2, slot.width, slot.height, photoCrop);
+                ctx.restore();
+            } else if (liveMedia) {
+                // Render live preview kamera langsung di dalam lubang kotak frame (auto-crop bar hitam)
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                if (slot.rotation) {
+                    ctx.rotate((slot.rotation * Math.PI) / 180);
+                }
+
+                ctx.beginPath();
+                ctx.rect(-slot.width / 2, -slot.height / 2, slot.width, slot.height);
+                ctx.clip();
+
+                if (liveMedia.isLocal) {
+                    ctx.scale(-1, 1);
+                }
+
+                applyFilterToCtx(ctx, currentFilter);
+                const liveCrop = detectContentBounds(liveMedia.el, liveMedia.w, liveMedia.h, `live_${slotNum}`, 4000);
+                drawMediaCover(ctx, liveMedia.el, liveMedia.w, liveMedia.h, -slot.width / 2, -slot.height / 2, slot.width, slot.height, liveCrop);
                 ctx.restore();
             } else {
                 ctx.save();
@@ -2918,21 +3366,62 @@
         });
     }
 
-    function drawImageCover(context, img, x, y, w, h) {
-        const imgRatio = img.naturalWidth / img.naturalHeight;
+    function drawImageCover(context, img, x, y, w, h, crop = null) {
+        drawMediaCover(context, img, img.naturalWidth, img.naturalHeight, x, y, w, h, crop);
+    }
+
+    function drawMediaCover(context, media, mediaW, mediaH, x, y, w, h, crop = null) {
+        const baseX = crop ? (crop.sx * mediaW) : 0;
+        const baseY = crop ? (crop.sy * mediaH) : 0;
+        const baseW = crop ? (crop.sw * mediaW) : mediaW;
+        const baseH = crop ? (crop.sh * mediaH) : mediaH;
+
+        const imgRatio = baseW / baseH;
         const targetRatio = w / h;
-        let sX = 0, sY = 0, sW = img.naturalWidth, sH = img.naturalHeight;
+        let sX = baseX, sY = baseY, sW = baseW, sH = baseH;
 
         if (imgRatio > targetRatio) {
-            sW = img.naturalHeight * targetRatio;
-            sX = (img.naturalWidth - sW) / 2;
+            sW = baseH * targetRatio;
+            sX = baseX + (baseW - sW) / 2;
         } else {
-            sH = img.naturalWidth / targetRatio;
-            sY = (img.naturalHeight - sH) / 2;
+            sH = baseW / targetRatio;
+            sY = baseY + (baseH - sH) / 2;
         }
 
-        context.drawImage(img, sX, sY, sW, sH, x, y, w, h);
+        context.drawImage(media, sX, sY, sW, sH, x, y, w, h);
     }
+
+    // Loop adaptif berbasis requestAnimationFrame (~30 FPS mulus pada skala preview ringan, ~10 FPS fallback)
+    let lastLiveCompositeAt = 0;
+    function tickLiveFrameComposite(ts) {
+        if (sessionEnded) return;
+        if (!document.hidden && currentTakeViewIndex === -1) {
+            const slots = layoutConfig?.slots || [];
+            let hasLiveVideo = false;
+            let hasLiveImg = false;
+
+            for (let i = 0; i < slots.length; i++) {
+                const slotNum = slots[i].order || (i + 1);
+                const photo = slotPhotos[slotNum];
+                if (photo && photo.complete && photo.naturalWidth > 0) continue;
+                const live = getLiveSlotMedia(slotNum);
+                if (live) {
+                    if (live.el.tagName === 'VIDEO') hasLiveVideo = true;
+                    else hasLiveImg = true;
+                }
+            }
+
+            if (hasLiveVideo || hasLiveImg) {
+                const minInterval = hasLiveVideo ? 33 : 100; // ~30 FPS video WebRTC mulus, ~10 FPS gambar fallback
+                if ((ts - lastLiveCompositeAt) >= minInterval) {
+                    lastLiveCompositeAt = ts;
+                    renderComposite(false);
+                }
+            }
+        }
+        requestAnimationFrame(tickLiveFrameComposite);
+    }
+    requestAnimationFrame(tickLiveFrameComposite);
 
     function applyFilterToCtx(context, filter) {
         switch (filter) {
@@ -3140,20 +3629,24 @@
 
     async function collectAndUploadLocalHdPhotosToServer() {
         const saveBtnText = document.getElementById('saveBtnText');
-        if (saveBtnText) saveBtnText.textContent = 'Mengumpulkan Semua Jepretan HD ke Server...';
+        if (saveBtnText) saveBtnText.textContent = 'Menyimpan Strip HD (≤ 2 MB) ke Server...';
 
         try {
             let uploadedCount = 0;
+            let stripTakes = getCompositeTakes();
 
-            for (const slotKey of Object.keys(localHdVault)) {
-                const sNum = parseInt(slotKey, 10);
-                const hdData = localHdVault[slotKey];
-                if (hdData && !allSessionTakes.some(t => !t.is_composite && t.slot_number === sNum)) {
-                    saveHdToLocalIndexedDb(sNum, hdData, Math.max(1, currentTakeNumber), false);
-                }
+            // Jika belum ada jepretan tersimpan, gabungkan kondisi live saat ini menjadi 1 strip HD <= 2 MB
+            if (!stripTakes.length) {
+                renderComposite(true);
+                const fallbackStrip = exportCompressedStripDataUrl(canvas, 2 * 1024 * 1024);
+                renderComposite(false);
+                const fallbackTake = Math.max(1, currentTakeNumber + 1);
+                saveHdToLocalIndexedDb(1, fallbackStrip, fallbackTake, true);
+                stripTakes = getCompositeTakes();
             }
 
-            for (const takeItem of allSessionTakes) {
+            // Hanya upload strip gabungan HD (tidak menyimpan foto per kotak terpisah)
+            for (const takeItem of stripTakes) {
                 if (!takeItem || !takeItem.hd_data_url || uploadedTakeKeys.has(takeItem.id)) {
                     continue;
                 }
@@ -3165,9 +3658,9 @@
                     },
                     body: JSON.stringify({
                         image_data: takeItem.hd_data_url,
-                        slot_number: parseInt(takeItem.slot_number || 1, 10),
+                        slot_number: 1,
                         take_number: parseInt(takeItem.take_number || 1, 10),
-                        is_composite: Boolean(takeItem.is_composite),
+                        is_composite: true,
                         enforce_paid: true
                     })
                 });
@@ -3177,35 +3670,15 @@
                 }
             }
 
-            renderComposite();
-            const compositeHdDataUrl = canvas.toDataURL('image/png');
-            const finalTake = Math.max(1, currentTakeNumber + 1);
-            const compRes = await fetch("{{ route('user.sessions.photos.store', $session->uuid) }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({
-                    image_data: compositeHdDataUrl,
-                    slot_number: 1,
-                    take_number: finalTake,
-                    is_composite: true,
-                    enforce_paid: true
-                })
-            });
-
-            const compJson = await compRes.json();
-            if (compJson.success) {
-                const dbCount = document.getElementById('dbPhotosCountText');
-                if (dbCount) dbCount.textContent = `${uploadedCount + 1} Foto HD`;
-                const dbNote = document.getElementById('dbStorageNote');
-                if (dbNote) dbNote.textContent = 'Tersimpan di Host (7 Hari) & siap diunduh semua peserta';
-                updateFlowStepUI(7);
-                showToast('✅ Semua hasil jepretan HD berhasil disimpan! Silakan klik Unduh.');
-            }
+            const totalSaved = uploadedTakeKeys.size || uploadedCount;
+            const dbCount = document.getElementById('dbPhotosCountText');
+            if (dbCount) dbCount.textContent = `${totalSaved} Strip HD`;
+            const dbNote = document.getElementById('dbStorageNote');
+            if (dbNote) dbNote.textContent = 'Tersimpan di Host (7 Hari) & siap diunduh semua peserta';
+            updateFlowStepUI(7);
+            showToast(`✅ ${totalSaved} strip HD gabungan berhasil disimpan ke server!`);
         } catch (e) {
-            console.error('Gagal mengumpulkan foto HD:', e);
+            console.error('Gagal mengumpulkan strip HD:', e);
         } finally {
             if (saveBtnText) saveBtnText.textContent = 'Simpan Strip HD ke Riwayat Database';
         }
@@ -3228,10 +3701,26 @@
     }
 
     function downloadCompositeImage() {
-        renderComposite();
+        const takes = getCompositeTakes();
+        const activeItem = (currentTakeViewIndex >= 0 && takes[currentTakeViewIndex])
+            ? takes[currentTakeViewIndex]
+            : (takes.length ? takes[takes.length - 1] : null);
+
+        let dataUrl;
+        let label = 'STRIP';
+        if (activeItem) {
+            dataUrl = activeItem.hd_data_url;
+            label = `STRIP-${activeItem.take_number}`;
+        } else {
+            renderComposite(true);
+            dataUrl = exportCompressedStripDataUrl(canvas, 2 * 1024 * 1024);
+            renderComposite(false);
+        }
+
+        const ext = dataUrl.startsWith('data:image/png') ? 'png' : 'jpg';
         const link = document.createElement('a');
-        link.download = `SEFRAME-HD-STRIP-${sessionCode}-${Date.now()}.png`;
-        link.href = canvas.toDataURL('image/png');
+        link.download = `SEFRAME-HD-${label}-${sessionCode}-${Date.now()}.${ext}`;
+        link.href = dataUrl;
         link.click();
         updateFlowStepUI(7);
         showToast('📥 Mengunduh strip foto versi HD...');
@@ -3268,7 +3757,7 @@
                     syncStartAndShutterControls();
                     applySlotAssignmentsUI(currentSlotAssignments);
                     updateFlowStepUI(4);
-                    showToast('⏱️ Host memulai sesi foto 4 menit!');
+                    showToast('⏱️ Host memulai sesi foto {{ $shootMinutesLabel }} menit!');
                 } else if (msg.type === 'SHUTTER_TRIGGER' && msg.id !== lastShutterTriggerId) {
                     lastShutterTriggerId = msg.id;
                     sessionStatus = 'in_progress';
@@ -3304,7 +3793,10 @@
         const pollRoomState = async () => {
             if (sessionEnded) return;
             try {
-                const res = await fetch("{{ route('user.sessions.state', $session->uuid) }}", { headers: { 'Accept': 'application/json' } });
+                const stateUrl = allRemotePeersHaveRtcVideo()
+                    ? "{{ route('user.sessions.state', $session->uuid) }}?has_rtc_video=1"
+                    : "{{ route('user.sessions.state', $session->uuid) }}";
+                const res = await fetch(stateUrl, { headers: { 'Accept': 'application/json' } });
                 if (res.status === 410) {
                     const endBody = await res.json().catch(() => ({}));
                     handleSessionEnded(endBody.message || 'Sesi telah berakhir dan dihapus.', endBody.redirect || null);
@@ -3649,24 +4141,92 @@
         }
     }
 
-    function copyRoomCode() {
-        navigator.clipboard.writeText(sessionCode).then(() => {
-            showToast(`Kode bilik ${sessionCode} berhasil disalin!`);
-        });
+    async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {}
+        }
+
+        // Fallback untuk akses HTTP / IP LAN agar salin link tetap berfungsi
+        try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.top = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            return ok;
+        } catch (e) {
+            return false;
+        }
     }
 
-    function copyInviteLink() {
-        const inviteUrl = "{{ url('/room/' . $session->session_code) }}";
-        navigator.clipboard.writeText(inviteUrl).then(() => {
-            const btnText = document.getElementById('copyLinkBtnText');
-            if (btnText) {
-                btnText.textContent = 'Link Disalin!';
-                setTimeout(() => { btnText.textContent = 'Salin Link Undangan'; }, 2000);
+    let copyLinkResetTimer = null;
+
+    async function copyRoomCode() {
+        const ok = await copyTextToClipboard(sessionCode);
+        if (ok) {
+            const btn = document.getElementById('roomCodeCopyBtn');
+            if (btn) {
+                btn.classList.add('text-emerald-600');
+                setTimeout(() => btn.classList.remove('text-emerald-600'), 1800);
             }
-            updateFlowStepUI(2);
-            showToast('🔗 Link sesi berhasil disalin! Bagikan ke teman Anda.');
-        });
+            showToast(`Kode bilik ${sessionCode} berhasil disalin!`);
+        } else {
+            window.prompt('Salin kode bilik secara manual:', sessionCode);
+        }
     }
+
+    async function copyInviteLink() {
+        const inviteUrl = "{{ url('/room/' . $session->session_code) }}";
+        const ok = await copyTextToClipboard(inviteUrl);
+
+        if (!ok) {
+            window.prompt('Salin link undangan secara manual:', inviteUrl);
+            return;
+        }
+
+        const headerBtn = document.getElementById('headerCopyLinkBtn');
+        const headerText = document.getElementById('headerCopyLinkBtnText');
+        const headerIcon = document.getElementById('headerCopyLinkIcon');
+        const headerCheck = document.getElementById('headerCopyLinkCheckIcon');
+        const menuBtnText = document.getElementById('copyLinkBtnText');
+        const dd = document.getElementById('sessionOptionsMenuDropdown');
+
+        if (dd) dd.classList.add('hidden');
+        if (headerBtn) {
+            headerBtn.classList.remove('bg-black', 'dark:bg-white', 'text-white', 'dark:text-black', 'hover:bg-neutral-800', 'dark:hover:bg-neutral-200', 'border-black', 'dark:border-white');
+            headerBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600', 'hover:bg-emerald-600');
+        }
+        if (headerIcon) headerIcon.classList.add('hidden');
+        if (headerCheck) headerCheck.classList.remove('hidden');
+        if (headerText) headerText.textContent = 'Link Disalin!';
+        if (menuBtnText) menuBtnText.textContent = 'Link Disalin!';
+
+        if (copyLinkResetTimer) clearTimeout(copyLinkResetTimer);
+        copyLinkResetTimer = setTimeout(() => {
+            if (headerBtn) {
+                headerBtn.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-600', 'hover:bg-emerald-600');
+                headerBtn.classList.add('bg-black', 'dark:bg-white', 'text-white', 'dark:text-black', 'hover:bg-neutral-800', 'dark:hover:bg-neutral-200', 'border-black', 'dark:border-white');
+            }
+            if (headerIcon) headerIcon.classList.remove('hidden');
+            if (headerCheck) headerCheck.classList.add('hidden');
+            if (headerText) headerText.textContent = 'Salin Link';
+            if (menuBtnText) menuBtnText.textContent = 'Salin Link Undangan';
+        }, 2000);
+
+        updateFlowStepUI(2);
+        showToast('🔗 Link undangan berhasil disalin! Bagikan ke teman Anda.');
+    }
+
+    let toastHideTimer = null;
 
     function showToast(msg) {
         const toast = document.getElementById('toastAlert');
@@ -3674,7 +4234,8 @@
         text.textContent = msg;
         toast.classList.remove('hidden');
         toast.classList.add('flex');
-        setTimeout(() => {
+        if (toastHideTimer) clearTimeout(toastHideTimer);
+        toastHideTimer = setTimeout(() => {
             toast.classList.add('hidden');
             toast.classList.remove('flex');
         }, 3500);

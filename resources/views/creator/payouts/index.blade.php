@@ -120,7 +120,7 @@
                 <p class="text-xs text-neutral-500 mt-1">Saldo token baru akan dipotong otomatis setelah pengajuan disetujui Admin.</p>
             </div>
 
-            <form method="POST" action="{{ route('creator.payouts.store') }}" class="space-y-5">
+            <form id="payout-request-form" method="POST" action="{{ route('creator.payouts.store') }}" class="space-y-5">
                 @csrf
 
                 <div>
@@ -151,6 +151,7 @@
                         <span class="text-neutral-600 dark:text-neutral-400">Estimasi Dana Diterima:</span>
                         <strong id="estimated-idr-output" class="font-mono text-sm text-teal-800 dark:text-[#3cd9b3]">Rp0</strong>
                     </div>
+                    <p id="tokens-balance-error" class="hidden mt-2 text-xs font-mono font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-500 px-3 py-2" role="alert"></p>
                 </div>
 
                 <div>
@@ -218,6 +219,7 @@
                 </div>
 
                 <x-button
+                    id="payout-submit-btn"
                     type="submit"
                     class="w-full justify-center"
                     :disabled="$wallet->is_frozen || $balance['available_tokens'] < $minTokens"
@@ -428,25 +430,86 @@
 <script>
     const rateTokenUnits = {{ (int) $rateSnapshot['token_units'] }};
     const rateIdrUnits = {{ (int) $rateSnapshot['idr_units'] }};
+    const minPayoutTokens = {{ (int) $minTokens }};
+    const availablePayoutTokens = {{ (int) $balance['available_tokens'] }};
+    const isWalletFrozen = @json((bool) $wallet->is_frozen);
+    const payoutForm = document.getElementById('payout-request-form');
     const tokensInput = document.getElementById('tokens_requested');
     const idrOutput = document.getElementById('estimated-idr-output');
+    const balanceErrorEl = document.getElementById('tokens-balance-error');
+    const submitBtn = document.getElementById('payout-submit-btn');
 
     function updateEstimatedIdr() {
-        if (!tokensInput || !idrOutput) return;
-        const val = Math.max(0, parseInt(tokensInput.value || '0', 10) || 0);
+        if (!tokensInput || !idrOutput) return true;
+
+        const rawVal = String(tokensInput.value || '').trim();
+        const val = Math.max(0, parseInt(rawVal || '0', 10) || 0);
         const idr = rateTokenUnits > 0 ? Math.floor((val * rateIdrUnits) / rateTokenUnits) : 0;
-        idrOutput.textContent = 'Rp' + idr.toLocaleString('id-ID');
+
+        const exceedsBalance = val > availablePayoutTokens;
+        const belowMin = rawVal !== '' && val < minPayoutTokens;
+        const isInvalid = isWalletFrozen || availablePayoutTokens < minPayoutTokens || exceedsBalance || belowMin;
+
+        if (exceedsBalance) {
+            tokensInput.classList.remove('border-black', 'dark:border-neutral-700', 'focus:ring-black');
+            tokensInput.classList.add('border-rose-600', 'focus:ring-rose-500');
+            idrOutput.textContent = 'Melebihi Saldo';
+            idrOutput.classList.remove('text-teal-800', 'dark:text-[#3cd9b3]');
+            idrOutput.classList.add('text-rose-600', 'dark:text-rose-400');
+            if (balanceErrorEl) {
+                balanceErrorEl.textContent = `Ditolak otomatis: jumlah penukaran (${val.toLocaleString('id-ID')} token) melebihi saldo yang Anda miliki (${availablePayoutTokens.toLocaleString('id-ID')} token).`;
+                balanceErrorEl.classList.remove('hidden');
+            }
+        } else if (belowMin) {
+            tokensInput.classList.remove('border-black', 'dark:border-neutral-700', 'focus:ring-black');
+            tokensInput.classList.add('border-rose-600', 'focus:ring-rose-500');
+            idrOutput.textContent = 'Rp' + idr.toLocaleString('id-ID');
+            idrOutput.classList.remove('text-teal-800', 'dark:text-[#3cd9b3]');
+            idrOutput.classList.add('text-rose-600', 'dark:text-rose-400');
+            if (balanceErrorEl) {
+                balanceErrorEl.textContent = `Ditolak otomatis: minimal penukaran adalah ${minPayoutTokens.toLocaleString('id-ID')} token.`;
+                balanceErrorEl.classList.remove('hidden');
+            }
+        } else {
+            tokensInput.classList.add('border-black', 'dark:border-neutral-700', 'focus:ring-black');
+            tokensInput.classList.remove('border-rose-600', 'focus:ring-rose-500');
+            idrOutput.textContent = 'Rp' + idr.toLocaleString('id-ID');
+            idrOutput.classList.add('text-teal-800', 'dark:text-[#3cd9b3]');
+            idrOutput.classList.remove('text-rose-600', 'dark:text-rose-400');
+            if (balanceErrorEl) {
+                balanceErrorEl.textContent = '';
+                balanceErrorEl.classList.add('hidden');
+            }
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = isInvalid;
+            submitBtn.classList.toggle('opacity-50', isInvalid);
+            submitBtn.classList.toggle('cursor-not-allowed', isInvalid);
+        }
+
+        return !isInvalid;
     }
 
     function setMaxAvailableTokens(maxVal) {
         if (!tokensInput) return;
-        tokensInput.value = Math.max({{ (int) $minTokens }}, maxVal);
+        tokensInput.value = Math.max(0, maxVal);
         updateEstimatedIdr();
     }
 
     if (tokensInput) {
         tokensInput.addEventListener('input', updateEstimatedIdr);
+        tokensInput.addEventListener('change', updateEstimatedIdr);
         updateEstimatedIdr();
+    }
+
+    if (payoutForm) {
+        payoutForm.addEventListener('submit', (e) => {
+            if (!updateEstimatedIdr()) {
+                e.preventDefault();
+                tokensInput?.focus();
+            }
+        });
     }
 
     function openProofPreviewModal(code, amount, bank, ref, time, imgUrl, downloadUrl) {

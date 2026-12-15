@@ -95,7 +95,20 @@ class AllPagesHealthAndErrorLoggingTest extends TestCase
             ->assertOk()
             ->assertDontSee('STUDIO VAULT ONLINE')
             ->assertDontSee('Overview Bilik')
-            ->assertDontSee('appMobileMenuBtn');
+            ->assertDontSee('appMobileMenuBtn')
+            ->assertSee('id="hostConfigSidebar" class="lg:col-span-5 space-y-4"', false)
+            ->assertSee('id="studioMainColumn" class="lg:col-span-7 space-y-5"', false);
+
+        // Guest / user undangan hanya melihat panel bilik kamera + hasil strip (berbeda dengan pemilik room)
+        $invitedUser = User::factory()->create(['email' => 'invited-guest@gmail.com']);
+        $this->actingAs($invitedUser)
+            ->get("/user/sessions/{$session->uuid}")
+            ->assertOk()
+            ->assertSee('Mode Tamu Undangan')
+            ->assertSee('id="sessionHeaderBar" class="hidden', false)
+            ->assertSee('id="sessionStepperBar" class="hidden', false)
+            ->assertSee('id="hostConfigSidebar" class="hidden"', false)
+            ->assertSee('id="studioMainColumn" class="lg:col-span-12 max-w-4xl mx-auto w-full space-y-5"', false);
     }
 
     public function test_all_creator_pages_render_without_server_error(): void

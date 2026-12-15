@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -70,13 +71,13 @@ class PhotoSession extends Model
                 $session->session_code = 'SF-'.strtoupper(Str::random(5));
             }
             if ($session->duration_seconds === null) {
-                $session->duration_seconds = 240;
+                $session->duration_seconds = self::shootDurationSeconds();
             }
             if ($session->unlock_cost === null) {
                 $session->unlock_cost = 1;
             }
             if ($session->waiting_expires_at === null) {
-                $session->waiting_expires_at = now()->addMinutes((int) config('photobooth.waiting_minutes', 5));
+                $session->waiting_expires_at = now()->addMinutes(self::waitingMinutes());
             }
         });
 
@@ -91,7 +92,7 @@ class PhotoSession extends Model
 
     public static function liveCacheKey(string $uuid): string
     {
-        return "live_session_snap:{$uuid}";
+        return "live_session_snap_v2:{$uuid}";
     }
 
     public function flushLiveCache(): void
@@ -102,14 +103,28 @@ class PhotoSession extends Model
     }
 
     /**
-     * Ambil snapshot sesi (dengan relasi frame & photos bila sudah lunas) dari cache lokal
-     * agar polling state/signals tidak menembak database jarak jauh setiap detik.
+     * Ambil snapshot sesi (dengan relasi frame & photos bila sudah lunas) dari cache lokal.
+     * Menyimpan atribut array polos agar 100% kompatibel dengan config `cache.serializable_classes = false`
+     * sehingga polling state/signals tidak menembak database jarak jauh setiap detik.
      */
     public static function cachedForLive(string $uuid): ?self
     {
         $cached = Cache::get(self::liveCacheKey($uuid));
-        if ($cached instanceof self) {
-            return $cached;
+        if (is_array($cached) && isset($cached['session']) && is_array($cached['session'])) {
+            $session = (new self)->newFromBuilder($cached['session']);
+            $session->setAttribute('photos_count', (int) ($cached['photos_count'] ?? 0));
+
+            if (isset($cached['frame']) && is_array($cached['frame'])) {
+                $session->setRelation('frame', (new Frame)->newFromBuilder($cached['frame']));
+            }
+
+            if (isset($cached['photos']) && is_array($cached['photos'])) {
+                $photos = collect($cached['photos'])
+                    ->map(static fn (array $attrs): SessionPhoto => (new SessionPhoto)->newFromBuilder($attrs));
+                $session->setRelation('photos', new Collection($photos->all()));
+            }
+
+            return $session;
         }
 
         $session = static::where('uuid', $uuid)
@@ -125,9 +140,82 @@ class PhotoSession extends Model
             $session->load('photos');
         }
 
-        Cache::put(self::liveCacheKey($uuid), $session, now()->addSeconds(30));
+        $payload = [
+            'session' => $session->getAttributes(),
+            'photos_count' => (int) ($session->photos_count ?? 0),
+            'frame' => $session->relationLoaded('frame') && $session->frame ? $session->frame->getAttributes() : null,
+            'photos' => $session->relationLoaded('photos')
+                ? $session->photos->map(static fn (SessionPhoto $photo): array => $photo->getAttributes())->all()
+                : null,
+        ];
+
+        Cache::put(self::liveCacheKey($uuid), $payload, now()->addSeconds(30));
 
         return $session;
+    }
+
+    public const SETTING_WAITING_MINUTES = 'photobooth.waiting_minutes';
+
+    public const SETTING_SHOOT_MINUTES = 'photobooth.shoot_minutes';
+
+    public const SETTING_PAYMENT_MINUTES = 'photobooth.payment_minutes';
+
+    public const SETTING_DOWNLOAD_MINUTES = 'photobooth.download_minutes';
+
+    public static function waitingMinutes(): int
+    {
+        $default = (int) config('photobooth.waiting_minutes', 10);
+
+        return max(1, (int) PaymentSetting::read(self::SETTING_WAITING_MINUTES, (string) $default));
+    }
+
+    public static function shootMinutes(): int
+    {
+        $default = (int) config('photobooth.shoot_minutes', 5);
+
+        return max(1, (int) PaymentSetting::read(self::SETTING_SHOOT_MINUTES, (string) $default));
+    }
+
+    public static function shootDurationSeconds(): int
+    {
+        return self::shootMinutes() * 60;
+    }
+
+    public static function paymentMinutes(): int
+    {
+        $default = (int) ceil(((int) config('photobooth.payment_grace_seconds', 300)) / 60);
+
+        return max(1, (int) PaymentSetting::read(self::SETTING_PAYMENT_MINUTES, (string) $default));
+    }
+
+    public static function paymentGraceSeconds(): int
+    {
+        return self::paymentMinutes() * 60;
+    }
+
+    public static function downloadMinutes(): int
+    {
+        $default = (int) ceil(((int) config('photobooth.download_grace_seconds', 120)) / 60);
+
+        return max(1, (int) PaymentSetting::read(self::SETTING_DOWNLOAD_MINUTES, (string) $default));
+    }
+
+    public static function downloadGraceSeconds(): int
+    {
+        return self::downloadMinutes() * 60;
+    }
+
+    /**
+     * @return array{waiting_minutes: int, shoot_minutes: int, payment_minutes: int, download_minutes: int}
+     */
+    public static function timerSettings(): array
+    {
+        return [
+            'waiting_minutes' => self::waitingMinutes(),
+            'shoot_minutes' => self::shootMinutes(),
+            'payment_minutes' => self::paymentMinutes(),
+            'download_minutes' => self::downloadMinutes(),
+        ];
     }
 
     /**
@@ -140,7 +228,7 @@ class PhotoSession extends Model
         }
 
         return $this->waiting_expires_at
-            ?? $this->created_at?->copy()->addMinutes((int) config('photobooth.waiting_minutes', 5));
+            ?? $this->created_at?->copy()->addMinutes(self::waitingMinutes());
     }
 
     /**
@@ -152,7 +240,7 @@ class PhotoSession extends Model
             return null;
         }
 
-        $grace = (int) config('photobooth.payment_grace_seconds', 120);
+        $grace = self::paymentGraceSeconds();
 
         if ($this->status === 'awaiting_payment') {
             return $this->payment_expires_at
@@ -160,14 +248,14 @@ class PhotoSession extends Model
         }
 
         if ($this->status === 'in_progress' && $this->started_at) {
-            return $this->started_at->copy()->addSeconds((int) ($this->duration_seconds ?: 240) + $grace);
+            return $this->started_at->copy()->addSeconds((int) ($this->duration_seconds ?: self::shootDurationSeconds()) + $grace);
         }
 
         return null;
     }
 
     /**
-     * Batas waktu sesi unduh (2 menit) setelah pembayaran selesai sebelum ruang live ditutup otomatis.
+     * Batas waktu sesi unduh setelah pembayaran selesai sebelum ruang live ditutup otomatis.
      */
     public function downloadDeadline(): ?Carbon
     {
@@ -183,7 +271,7 @@ class PhotoSession extends Model
             return $this->download_expires_at;
         }
 
-        $grace = (int) config('photobooth.download_grace_seconds', 120);
+        $grace = self::downloadGraceSeconds();
 
         return $this->paid_at?->copy()->addSeconds($grace);
     }
@@ -368,11 +456,11 @@ class PhotoSession extends Model
     }
 
     /**
-     * Hitung sisa waktu sesi dalam detik (default 240 detik = 4 menit).
+     * Hitung sisa waktu sesi dalam detik (default mengikuti pengaturan sesi foto).
      */
     public function remainingSeconds(): int
     {
-        $duration = $this->duration_seconds ?: 240;
+        $duration = $this->duration_seconds ?: self::shootDurationSeconds();
 
         if (! $this->started_at) {
             return $duration;

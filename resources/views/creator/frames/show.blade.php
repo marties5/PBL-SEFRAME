@@ -72,14 +72,7 @@
                             class="max-w-full h-auto max-h-[600px] border border-black bg-white select-none transition-all"
                         ></canvas>
 
-                        <!-- Indicators -->
-                        <div class="mt-4 flex flex-wrap items-center justify-between w-full max-w-md text-xs font-mono text-neutral-500 gap-2">
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                                <span>2-LAYER COMPOSITE READY</span>
-                            </span>
-                            <span class="text-teal-700 font-medium" id="layerModeBadge">&bull; Z-INDEX: FOTO DI ATAS FRAME</span>
-                        </div>
+                        
                     </div>
 
                     <!-- Panel Pengujian Foto Sesi Creator (Solo & Multi-Slot Testing) -->
@@ -504,7 +497,7 @@
             } else {
                 btnPhotoTop.className = 'btn-secondary btn-sm text-[11px] h-8 px-3';
                 btnFrameTop.className = 'btn-primary btn-sm text-[11px] h-8 px-3';
-                if (badge) badge.textContent = '• Z-INDEX: FRAME DI ATAS FOTO (OVERLAY)';
+                if (badge) badge.textContent = '';
             }
         }
 

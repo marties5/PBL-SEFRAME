@@ -9,7 +9,12 @@ return [
     /*
     | Lama ruang tunggu sebelum sesi dimulai (menit). Lewat batas ini sesi dihapus otomatis.
     */
-    'waiting_minutes' => (int) env('PHOTOBOOTH_WAITING_MINUTES', 5),
+    'waiting_minutes' => (int) env('PHOTOBOOTH_WAITING_MINUTES', 10),
+
+    /*
+    | Lama sesi foto berlangsung (menit).
+    */
+    'shoot_minutes' => (int) env('PHOTOBOOTH_SHOOT_MINUTES', 5),
 
     /*
     | Peringatan hapus sesi muncul saat sisa waktu tunggu <= nilai ini (detik).
@@ -19,7 +24,7 @@ return [
     /*
     | Batas waktu pembayaran setelah sesi foto selesai (detik). Lewat batas ini sesi belum dibayar dihapus.
     */
-    'payment_grace_seconds' => (int) env('PHOTOBOOTH_PAYMENT_GRACE_SECONDS', 120),
+    'payment_grace_seconds' => (int) env('PHOTOBOOTH_PAYMENT_GRACE_SECONDS', 300),
 
     /*
     | Durasi sesi unduh bersama setelah pembayaran selesai sebelum ruang live ditutup otomatis (detik).
