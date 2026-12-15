@@ -301,6 +301,9 @@ class PhotoSessionController extends Controller
             'paid_at' => $session->paid_at?->toIso8601String(),
             'unlock_cost' => (int) ($session->unlock_cost ?: 1),
             'current_take' => (int) $session->current_take,
+            'max_takes' => max(1, (int) config('photobooth.max_takes_per_session', 10)),
+            'takes_used' => max((int) $session->current_take, (int) ($session->room_state['shutter_seq'] ?? 0)),
+            'takes_remaining' => max(0, max(1, (int) config('photobooth.max_takes_per_session', 10)) - max((int) $session->current_take, (int) ($session->room_state['shutter_seq'] ?? 0))),
             'slot_assignments' => $session->slot_assignments ?? [],
             'room_state' => $session->room_state ?? [],
             'live_frames' => $liveFrames,
@@ -661,8 +664,21 @@ class PhotoSessionController extends Controller
         }
 
         if ($action === 'trigger_shutter') {
+            $maxTakes = max(1, (int) config('photobooth.max_takes_per_session', 10));
+            $currentSeq = (int) ($roomState['shutter_seq'] ?? 0);
+
+            if ($currentSeq >= $maxTakes) {
+                return response()->json([
+                    'success' => false,
+                    'limit_reached' => true,
+                    'max_takes' => $maxTakes,
+                    'takes_used' => $currentSeq,
+                    'message' => "Batas maksimal {$maxTakes} foto per sesi telah tercapai. Silakan lanjut ke pembayaran token untuk menyimpan & mengunduh hasil.",
+                ], 422);
+            }
+
             $slotNumber = (int) $request->input('slot_number', 1);
-            $takeNumber = ((int) ($roomState['shutter_seq'] ?? 0)) + 1;
+            $takeNumber = $currentSeq + 1;
             $roomState['shutter_seq'] = $takeNumber;
             $roomState['shutter_trigger'] = [
                 'id' => (string) Str::uuid(),
@@ -682,8 +698,11 @@ class PhotoSessionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "Hitung mundur jepretan ke-#{$takeNumber} dimulai!",
+                'message' => "Hitung mundur jepretan ke-#{$takeNumber} dari {$maxTakes} dimulai!",
                 'shutter_trigger' => $roomState['shutter_trigger'],
+                'max_takes' => $maxTakes,
+                'takes_used' => $takeNumber,
+                'takes_remaining' => max(0, $maxTakes - $takeNumber),
                 'remaining_seconds' => $session->remainingSeconds(),
             ]);
         }
@@ -1063,6 +1082,14 @@ class PhotoSessionController extends Controller
             ], 410);
         }
 
+        if (! $session->is_paid && in_array($session->status, ['waiting', 'ready'], true) && $session->started_at === null) {
+            return response()->json([
+                'success' => false,
+                'session_not_started' => true,
+                'message' => 'Pembayaran token hanya aktif setelah sesi dimulai.',
+            ], 422);
+        }
+
         $payer = $request->user() ?? $session->host;
         if (! $payer) {
             return response()->json([
@@ -1198,6 +1225,30 @@ class PhotoSessionController extends Controller
         $slotNumber = (int) $request->input('slot_number', 1);
         $takeNumber = (int) $request->input('take_number', max(1, $session->current_take + 1));
         $isComposite = $request->boolean('is_composite');
+        $maxTakes = max(1, (int) config('photobooth.max_takes_per_session', 10));
+
+        if ($isComposite) {
+            $alreadyExists = SessionPhoto::where('photo_session_id', $session->id)
+                ->where('take_number', $takeNumber)
+                ->where('file_path', 'like', '%hd_strip%')
+                ->exists();
+
+            if (! $alreadyExists) {
+                $existingCompositeCount = SessionPhoto::where('photo_session_id', $session->id)
+                    ->where('file_path', 'like', '%hd_strip%')
+                    ->count();
+
+                if ($existingCompositeCount >= $maxTakes) {
+                    return response()->json([
+                        'success' => false,
+                        'limit_reached' => true,
+                        'max_takes' => $maxTakes,
+                        'message' => "Batas maksimal {$maxTakes} foto per sesi telah tercapai.",
+                    ], 422);
+                }
+            }
+        }
+
         $sessionsDisk = (string) config('filesystems.sessions_disk', 'public');
         $filePath = null;
 

@@ -17,6 +17,11 @@ return [
     'shoot_minutes' => (int) env('PHOTOBOOTH_SHOOT_MINUTES', 5),
 
     /*
+    | Jumlah maksimal foto/jepretan per sesi walaupun waktu sesi masih tersisa.
+    */
+    'max_takes_per_session' => (int) env('PHOTOBOOTH_MAX_TAKES', 10),
+
+    /*
     | Peringatan hapus sesi muncul saat sisa waktu tunggu <= nilai ini (detik).
     */
     'waiting_warning_seconds' => 60,

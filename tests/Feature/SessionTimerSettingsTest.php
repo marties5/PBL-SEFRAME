@@ -204,4 +204,63 @@ class SessionTimerSettingsTest extends TestCase
         $storedBytes = strlen((string) Storage::disk('public')->get($storedPath));
         $this->assertLessThanOrEqual(2 * 1024 * 1024, $storedBytes);
     }
+
+    public function test_session_limits_photos_to_ten_even_when_time_remains(): void
+    {
+        $user = User::factory()->create(['email' => 'max-ten@gmail.com']);
+        $user->walletOrCreate()->update(['token_balance' => 10]);
+
+        $frame = Frame::create([
+            'creator_id' => $user->id,
+            'title' => 'Ten Limit Frame',
+            'slug' => 'ten-limit-frame',
+            'aspect_ratio' => '2:3',
+            'overlay_path' => 'frames/ten-limit.png',
+            'layout_config' => ['canvas' => ['width' => 800, 'height' => 1200], 'slots' => []],
+            'slot_count' => 2,
+            'price_points' => 5,
+            'is_active' => true,
+        ]);
+
+        $session = PhotoSession::create([
+            'host_id' => $user->id,
+            'frame_id' => $frame->id,
+            'title' => 'Sesi Maks 10 Foto',
+            'status' => 'in_progress',
+            'duration_seconds' => 300,
+            'started_at' => now(),
+            'unlock_cost' => 5,
+            'room_state' => ['shutter_seq' => 9],
+        ]);
+
+        // Jepretan ke-10 masih diperbolehkan walaupun waktu masih lama
+        $this->actingAs($user)
+            ->postJson(route('user.sessions.start', $session->uuid), [
+                'action' => 'trigger_shutter',
+                'slot_number' => 1,
+                'allow_guest_demo' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('takes_used', 10)
+            ->assertJsonPath('takes_remaining', 0);
+
+        // Jepretan ke-11 WAJIB ditolak walaupun waktu masih hampir penuh (5 menit)
+        $this->actingAs($user)
+            ->postJson(route('user.sessions.start', $session->uuid), [
+                'action' => 'trigger_shutter',
+                'slot_number' => 1,
+                'allow_guest_demo' => true,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('limit_reached', true)
+            ->assertJsonPath('max_takes', 10);
+
+        // State API juga melaporkan sisa jepretan 0
+        $this->getJson(route('user.sessions.state', $session->uuid))
+            ->assertOk()
+            ->assertJsonPath('max_takes', 10)
+            ->assertJsonPath('takes_remaining', 0);
+    }
 }

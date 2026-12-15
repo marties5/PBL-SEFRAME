@@ -242,10 +242,6 @@
                         <span id="downloadTimerBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-black dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-xs font-mono font-bold">
                             Waktu Unduh <span id="downloadTimerText">{{ $downloadFormatted }}</span>
                         </span>
-
-                        <button type="button" onclick="openStudioSettings()" class="w-8 h-8 rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 flex items-center justify-center text-neutral-800 dark:text-neutral-200 transition" title="Pengaturan Studio &amp; Teknis">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                        </button>
                     </div>
                 </div>
 
@@ -635,7 +631,7 @@
 
                 <div class="space-y-2 pt-1">
                     <!-- Primary Button: Bayar & Simpan HD -->
-                    <button type="button" onclick="handleSaveToDatabaseAction()" class="w-full py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white border border-black font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                    <button type="button" id="saveToDbPayBtn" onclick="handleSaveToDatabaseAction()" class="w-full py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white border border-black font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                         <span id="saveBtnText">{{ $session->is_paid ? 'Simpan & Kumpulkan Strip HD' : 'Bayar & Simpan HD' }}</span>
                     </button>
@@ -645,6 +641,9 @@
                         <svg class="w-4 h-4 text-neutral-600 dark:text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         <span id="downloadBtnText">{{ $session->is_paid ? 'Unduh Strip HD (.PNG)' : 'Unduh Strip HD (.PNG)' }}</span>
                     </button>
+                    <p id="paymentLockedHint" class="{{ $session->is_paid || !in_array($session->status, ['waiting', 'ready'], true) ? 'hidden' : '' }} text-[11px] font-mono text-amber-700 dark:text-amber-400 text-center">
+                        Pembayaran token hanya aktif setelah sesi dimulai.
+                    </p>
                     <!-- Alias text holder for compatibility -->
                     <span id="topBarDownloadText" class="hidden">{{ $session->is_paid ? 'Unduh Strip HD (.PNG)' : 'Bayar & Unduh HD' }}</span>
                 </div>
@@ -690,70 +689,6 @@
                             </button>
                         </div>
                     </div>
-                </div>
-            </details>
-
-            <!-- Card 5: Accordion Info Sesi & Pengaturan Teknis -->
-            <details class="group bg-white dark:bg-[#141416] border border-black dark:border-[#2e2e33] rounded-none p-4 shadow-sm transition">
-                <summary class="flex items-center justify-between cursor-pointer list-none select-none font-medium text-xs text-neutral-900 dark:text-white">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                        <span class="font-bold">Info Sesi &amp; Teknis</span>
-                    </div>
-                    <svg class="w-4 h-4 text-neutral-400 transform transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-                </summary>
-
-                <div class="pt-3.5 space-y-3.5 text-xs">
-                    <!-- Status Penyimpanan Foto -->
-                    <div class="p-3 rounded-none border border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="font-medium text-neutral-700 dark:text-neutral-300">Penyimpanan Foto</span>
-                            <span id="vaultModeBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-none border border-black bg-neutral-900 text-white font-bold">
-                                {{ $session->is_paid ? 'MODE: CLOUD HD SYNCED' : 'MODE: LOCAL BUFFER (24 JAM)' }}
-                            </span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                            <div class="p-2 rounded-none bg-white dark:bg-neutral-800 border border-black dark:border-neutral-700">
-                                <span class="text-[10px] text-neutral-500 block">BUFFER LOKAL (24 JAM)</span>
-                                <strong id="localVaultCountText" class="text-sm text-black dark:text-white">0 Foto HD</strong>
-                            </div>
-                            <div class="p-2 rounded-none bg-white dark:bg-neutral-800 border border-black dark:border-neutral-700">
-                                <span class="text-[10px] text-neutral-500 block">DATABASE SERVER</span>
-                                <strong id="dbPhotosCountText" class="text-sm text-black dark:text-white">{{ $session->photos->count() }} Foto HD</strong>
-                            </div>
-                        </div>
-                        <span id="dbStorageNote" class="text-[10px] text-neutral-500 block">
-                            {{ $session->is_paid ? 'Tersimpan di Host (7 hari) & siap unduh' : 'Tersimpan lokal 24 jam sebelum pembayaran' }}
-                        </span>
-                    </div>
-
-                    <!-- Resolusi Preview Stream -->
-                    <div class="p-3 rounded-none border border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between gap-2">
-                        <div>
-                            <span class="font-medium text-neutral-800 dark:text-neutral-200 block">Kualitas Live Preview</span>
-                            <span class="text-[10px] text-neutral-500 font-mono" id="activeStreamResBadge">360p Hemat Koneksi</span>
-                        </div>
-                        <select id="streamResolutionSelect" onchange="changeStreamResolution(this.value)" class="text-xs rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1 outline-none">
-                            <option value="low" selected>360p Hemat Suara</option>
-                            <option value="medium">480p Standar</option>
-                        </select>
-                    </div>
-
-                    <!-- Daftar Peserta Roster -->
-                    <div class="space-y-1.5">
-                        <span class="font-bold text-[11px] text-neutral-700 dark:text-neutral-300 uppercase tracking-wider block">Daftar Peserta Sesi</span>
-                        <ul id="rosterList" class="space-y-1.5">
-                            <li class="text-[11px] text-neutral-500">Memuat peserta...</li>
-                        </ul>
-                    </div>
-
-                    @if ($isHost)
-                        <div class="pt-2">
-                            <button type="button" id="stopSessionBtn" onclick="stopSessionByHost()" class="w-full py-2.5 rounded-full text-xs font-semibold border border-rose-500 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 transition">
-                                {{ $session->is_paid ? 'Selesaikan & Tutup Sesi' : 'Hentikan Sesi' }}
-                            </button>
-                        </div>
-                    @endif
                 </div>
             </details>
         </div>
@@ -927,6 +862,7 @@
     const frameOverlayUrl = "{{ $frame->overlay_url }}";
     const layoutConfig = @json($frame->layout_config ?? ['canvas' => ['width' => 800, 'height' => 1200], 'slots' => []]);
     const totalSlotCount = {{ $frame->slot_count ?: 2 }};
+    const maxTakesPerSession = {{ max(1, (int) config('photobooth.max_takes_per_session', 10)) }};
     let isSessionPaid = @json((bool) $session->is_paid);
     let sessionStatus = "{{ $session->status }}";
     let remainingSeconds = {{ $session->remainingSeconds() }};
@@ -1069,7 +1005,8 @@
             if (hotspots) hotspots.classList.remove('hidden');
             if (backBtn) backBtn.classList.add('hidden');
             if (display) {
-                display.textContent = takes.length > 0 ? `Live (${takes.length} Hasil)` : 'Live';
+                const usedCount = Math.min(maxTakesPerSession, takes.length);
+                display.textContent = usedCount > 0 ? `Live (${usedCount}/${maxTakesPerSession})` : `Live (0/${maxTakesPerSession})`;
             }
             if (statusEl) {
                 statusEl.textContent = 'Live Preview (Tidak Disimpan)';
@@ -2591,15 +2528,47 @@
             liveBadge.classList.toggle('inline-flex', isInProgress);
         }
 
+        const saveToDbPayBtn = document.getElementById('saveToDbPayBtn');
+        const downloadBtn = document.getElementById('topBarDownloadBtn');
+        const paymentLockedHint = document.getElementById('paymentLockedHint');
+        const canPayOrDownload = isSessionPaid || !isWaiting;
+
+        if (saveToDbPayBtn) {
+            saveToDbPayBtn.disabled = !canPayOrDownload;
+            saveToDbPayBtn.title = canPayOrDownload
+                ? ''
+                : 'Pembayaran token hanya aktif setelah sesi dimulai';
+            saveToDbPayBtn.className = canPayOrDownload
+                ? 'w-full py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white border border-black font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer'
+                : 'w-full py-3 px-4 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500 border border-neutral-400 dark:border-neutral-600 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-not-allowed opacity-70';
+        }
+        if (downloadBtn) {
+            downloadBtn.disabled = !canPayOrDownload;
+            downloadBtn.title = canPayOrDownload
+                ? ''
+                : 'Pembayaran & unduh HD hanya aktif setelah sesi dimulai';
+            downloadBtn.className = canPayOrDownload
+                ? 'w-full py-2.5 px-4 rounded-full border border-black dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer'
+                : 'w-full py-2.5 px-4 rounded-full border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800/60 text-neutral-400 dark:text-neutral-500 font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-not-allowed opacity-70';
+        }
+        if (paymentLockedHint) {
+            paymentLockedHint.classList.toggle('hidden', canPayOrDownload);
+        }
+
         if (shutterBtn && !isCountingDown) {
-            shutterBtn.disabled = !isInProgress;
-            if (isInProgress) {
-                shutterBtn.title = 'Jepret Foto (Klik untuk memotret serentak)';
+            const usedTakes = Math.max(currentTakeNumber, getCompositeTakes().length);
+            const limitReached = usedTakes >= maxTakesPerSession;
+            const canShoot = isInProgress && !limitReached;
+            shutterBtn.disabled = !canShoot;
+            if (canShoot) {
+                shutterBtn.title = `Jepret Foto (${usedTakes}/${maxTakesPerSession} terpakai)`;
                 shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-2 border-black dark:border-white flex items-center justify-center text-white transition-all transform shrink-0 ring-4 ring-emerald-500/20 cursor-pointer';
             } else {
-                shutterBtn.title = isWaiting
-                    ? 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret'
-                    : 'Sesi pemotretan telah berakhir';
+                shutterBtn.title = limitReached
+                    ? `Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran.`
+                    : (isWaiting
+                        ? 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret'
+                        : 'Sesi pemotretan telah berakhir');
                 shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-neutral-200 dark:bg-neutral-800 border-2 border-neutral-400 dark:border-neutral-600 flex items-center justify-center text-neutral-400 dark:text-neutral-500 transition-all transform shrink-0 cursor-not-allowed opacity-70';
             }
         }
@@ -2710,6 +2679,12 @@
             showToast('Tekan tombol "Mulai Sesi" terlebih dahulu untuk mengaktifkan tombol jepret foto.', 'warning');
             return;
         }
+        const usedTakes = Math.max(currentTakeNumber, getCompositeTakes().length);
+        if (usedTakes >= maxTakesPerSession) {
+            syncStartAndShutterControls();
+            showToast(`Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran token.`, 'warning');
+            return;
+        }
         try {
             const res = await fetch("{{ route('user.sessions.start', $session->uuid) }}", {
                 method: 'POST',
@@ -2726,6 +2701,10 @@
             });
             const data = await res.json();
             if (data.success === false) {
+                if (data.limit_reached) {
+                    currentTakeNumber = Math.max(currentTakeNumber, maxTakesPerSession);
+                    syncStartAndShutterControls();
+                }
                 showToast(data.message || 'Sesi belum bisa dimulai.');
                 if (data.ended) handleSessionEnded(data.message);
                 return;
@@ -2950,13 +2929,20 @@
     }
 
     function executeFlashAndCapture(takeNumFromServer = null) {
+        if (!takeNumFromServer && Math.max(currentTakeNumber, getCompositeTakes().length) >= maxTakesPerSession) {
+            syncStartAndShutterControls();
+            showToast(`Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran token.`, 'warning');
+            return;
+        }
+
         const flash = document.getElementById('screenFlash');
         flash.style.opacity = '0.9';
         playShutterSound();
         setTimeout(() => { flash.style.opacity = '0'; }, 180);
 
-        const takeNum = takeNumFromServer || (currentTakeNumber + 1);
+        const takeNum = Math.min(maxTakesPerSession, takeNumFromServer || (currentTakeNumber + 1));
         currentTakeNumber = Math.max(currentTakeNumber, takeNum);
+        syncStartAndShutterControls();
 
         // Pastikan sedang tidak menutup canvas dengan preview lama saat memotret
         currentTakeViewIndex = -1;
@@ -3188,12 +3174,6 @@
             drawFrameOverlay(cWidth, cHeight, hdMode);
         }
 
-        ctx.save();
-        ctx.fillStyle = '#000000';
-        ctx.font = 'italic 18px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('SEFRAME', cWidth / 2, cHeight - 22);
-        ctx.restore();
         ctx.restore();
     }
 
@@ -3519,6 +3499,10 @@
     function openPaymentModal() {
         if (isSessionPaid) {
             showToast('Sesi sudah lunas! Anda dapat langsung mengunduh hasil HD.');
+            return;
+        }
+        if (['waiting', 'ready'].includes(sessionStatus)) {
+            showToast('Pembayaran token hanya aktif setelah sesi dimulai.', 'warning');
             return;
         }
         const modal = document.getElementById('modal-token-payment');

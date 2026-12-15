@@ -265,7 +265,7 @@
             <div class="mb-8 col-span-full">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b border-black/20">
                     <span class="font-mono text-xs text-neutral-500">
-                             Frame's Tersedia
+me                             Frame's Tersedia
                     </span>
                 </div>
                 <div id="homeFramesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

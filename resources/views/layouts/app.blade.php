@@ -231,14 +231,6 @@
                         </svg>
                         <span>Galeri Strip</span>
                     </a>
-
-                    <a href="#paket-kuota" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                        <span>Paket Kuota</span>
-                    </a>
                 @endif
             </div>
         </div>
@@ -311,9 +303,6 @@
                     @else
                         <a href="#galeri-strip" class="app-mobile-link flex items-center gap-3 py-3.5 px-3.5 rounded-xl text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
                             <span>Galeri Strip</span>
-                        </a>
-                        <a href="#paket-kuota" class="app-mobile-link flex items-center gap-3 py-3.5 px-3.5 rounded-xl text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
-                            <span>Paket Kuota</span>
                         </a>
                     @endif
                 @else

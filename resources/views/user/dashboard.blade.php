@@ -291,7 +291,7 @@
                                 <div class="mt-2 pt-2 border-t border-neutral-200">
                                     <span class="text-[10px] font-mono text-neutral-500 block mb-1">Semua Jepretan Sesi ({{ $sessionItem->photos->count() }}):</span>
                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                        @foreach ($sessionItem->photos->values()->take(6) as $idx => $takePhoto)
+                                        @foreach ($sessionItem->photos->values()->take(5) as $idx => $takePhoto)
                                             <button
                                                 type="button"
                                                 data-session-title="{{ $sessionItem->title }}"
@@ -304,6 +304,19 @@
                                                 {{ str_contains($takePhoto->file_path, 'hd_strip') ? 'Strip #' . ($takePhoto->take_number ?: $idx + 1) : 'Take #' . $takePhoto->take_number . '•K' . $takePhoto->slot_number }}
                                             </button>
                                         @endforeach
+                                        @if ($sessionItem->photos->count() > 5)
+                                            <button
+                                                type="button"
+                                                data-session-title="{{ $sessionItem->title }}"
+                                                data-session-code="{{ $sessionItem->session_code }}"
+                                                data-photos='@json($previewPhotosPayload)'
+                                                onclick="openSessionPhotoPreview(this, 5)"
+                                                class="px-2 py-0.5 text-[9px] font-mono font-bold border border-black bg-black text-white hover:bg-neutral-800 transition cursor-pointer"
+                                                title="Lihat {{ $sessionItem->photos->count() - 5 }} foto lainnya di preview popup"
+                                            >
+                                                +{{ $sessionItem->photos->count() - 5 }} Lainnya
+                                            </button>
+                                        @endif
                                     </div>
                                 </div>
                             @endif
