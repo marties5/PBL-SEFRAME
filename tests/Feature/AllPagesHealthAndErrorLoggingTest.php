@@ -89,6 +89,13 @@ class AllPagesHealthAndErrorLoggingTest extends TestCase
                 "User route [{$uri}] returned HTTP {$response->getStatusCode()}"
             );
         }
+
+        $this->actingAs($user)
+            ->get("/user/sessions/{$session->uuid}")
+            ->assertOk()
+            ->assertDontSee('STUDIO VAULT ONLINE')
+            ->assertDontSee('Overview Bilik')
+            ->assertDontSee('appMobileMenuBtn');
     }
 
     public function test_all_creator_pages_render_without_server_error(): void

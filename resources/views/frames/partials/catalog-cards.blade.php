@@ -192,16 +192,17 @@
                     <span>Detail</span>
                 </button>
 
-                <x-button
-                    class="flex-1 text-xs justify-center h-10 gap-1.5 font-medium"
+                <button
                     type="button"
-                    onclick='selectFrameForSession(@json($modalFramePayload))'
+                    class="btn-primary btn-md flex-1 text-xs justify-center h-10 gap-1.5 font-medium inline-flex items-center cursor-pointer"
+                    data-frame-json="{{ json_encode($frame) }}"
+                    onclick="handleDetailButtonClick(this)"
                 >
                     <span>Gunakan Frame Ini</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
-                </x-button>
+                </button>
 
                 @if (auth()->check() && (auth()->user()->id === $frame->creator_id || auth()->user()->hasRole('superadmin')))
                     <x-button variant="secondary" size="sm" class="h-10 px-3 text-xs" href="{{ route('creator.frames.show', $frame) }}" title="Buka Bilik Pengujian Live Canvas">

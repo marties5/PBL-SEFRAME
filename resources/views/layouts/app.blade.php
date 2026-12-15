@@ -7,9 +7,19 @@
     @include('partials.styles')
 </head>
 <body class="bg-white dark:bg-[#0c0c0d] text-black dark:text-[#ededed] font-sans antialiased min-h-screen flex flex-col selection:bg-neutral-200 dark:selection:bg-neutral-800">
+    @php
+        $hideAppHeader = View::hasSection('hide_header');
+        $isSuperadminLayout = ! $hideAppHeader && auth()->check() && auth()->user()->hasRole('superadmin');
+        $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('creator.payouts.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
+        $isFramesIndex = request()->routeIs('creator.frames.index');
+        $isFramesCreate = request()->routeIs('creator.frames.create', 'creator.frames.select-ratio');
+        $isCreatorPayouts = request()->routeIs('creator.payouts.*');
+        $isPublicCatalog = request()->routeIs('frames.index');
+    @endphp
+    @if (! $hideAppHeader)
     <!-- Top Bar Navigation (DESIGN.md: 48px height, hairline bottom border, structural neutral) -->
     <header class="sticky top-0 z-40 bg-white dark:bg-[#121214] border-b border-black dark:border-[#2e2e33] transition-colors duration-150">
-        <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 h-[72px] md:h-14 flex items-center justify-between gap-3">
+        <div class="{{ $isSuperadminLayout ? 'w-full px-5 sm:px-6 lg:px-8' : 'max-w-7xl mx-auto px-5 sm:px-6 lg:px-8' }} h-[72px] md:h-14 flex items-center justify-between gap-3">
             <!-- Brand & Status -->
             <div class="flex items-center gap-4 lg:gap-6 shrink-0">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 text-black dark:text-white no-underline hover:opacity-80 transition shrink-0">
@@ -98,16 +108,10 @@
             </div>
         </div>
 
-        <!-- Desktop/Tablet Subnav / Nav Pills Bar -->
+        @if (! $isSuperadminLayout)
+        <!-- Desktop/Tablet Subnav / Nav Pills Bar (Khusus User, Creator, & Guest) -->
         <div class="hidden md:block bg-white dark:bg-[#121214] border-t border-neutral-200 dark:border-[#2e2e33] transition-colors duration-150">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto text-xs py-2">
-                @php
-                    $isOverview = (!request()->routeIs('creator.frames.*') && !request()->routeIs('creator.payouts.*') && !request()->routeIs('frames.index') && (request()->routeIs('dashboard') || request()->routeIs('creator.dashboard') || request()->routeIs('admin.dashboard') || request()->routeIs('user.dashboard')));
-                    $isFramesIndex = request()->routeIs('creator.frames.index');
-                    $isFramesCreate = request()->routeIs('creator.frames.create', 'creator.frames.select-ratio');
-                    $isCreatorPayouts = request()->routeIs('creator.payouts.*');
-                    $isPublicCatalog = request()->routeIs('frames.index');
-                @endphp
 
                 @auth
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2 py-1.5 px-3.5 rounded-full transition {{ $isOverview ? 'bg-[#3c3c3c] text-white dark:bg-white dark:text-black font-medium' : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
@@ -236,6 +240,7 @@
                 @endif
             </div>
         </div>
+        @endif
 
         <!-- Mobile Hamburger Menu Drawer -->
         <div id="appMobileMenu" class="hidden md:hidden bg-white dark:bg-[#121214] border-t border-black dark:border-[#2e2e33] px-5 py-5 space-y-4 max-h-[82vh] overflow-y-auto shadow-lg">
@@ -335,11 +340,137 @@
             </div>
         </div>
     </header>
+    @endif
 
-    <!-- Main Dashboard Container (DESIGN.md: Spacing & Layout) -->
-    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 grow">
-        @yield('content')
-    </main>
+    @if ($isSuperadminLayout)
+        <div class="flex grow w-full">
+            <!-- Superadmin Desktop Sidebar -->
+            <aside class="hidden md:flex md:flex-col w-64 shrink-0 bg-white dark:bg-[#121214] border-r border-black dark:border-[#2e2e33] sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto px-4 py-6 gap-6">
+                @php
+                    $sidebarLinkClass = fn (bool $active): string => $active
+                        ? 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-[#3c3c3c] text-white dark:bg-white dark:text-black transition whitespace-nowrap'
+                        : 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition whitespace-nowrap';
+                @endphp
+
+                <div class="flex flex-col gap-1">
+                    <span class="px-3.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold">Utama &amp; Kontrol</span>
+
+                    <a href="{{ route('dashboard') }}" class="{{ $sidebarLinkClass($isOverview) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span>Admin Panel</span>
+                    </a>
+
+                    <a href="{{ route('admin.users.index') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.users.*')) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <span>User Management</span>
+                    </a>
+
+                    <a href="{{ route('admin.sessions.index') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.sessions.*')) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        <span>Session Management</span>
+                    </a>
+
+                    <a href="{{ route('admin.logs.index') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.logs.*')) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        <span>Laravel Logs</span>
+                    </a>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <span class="px-3.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold">Keuangan &amp; Token</span>
+
+                    <a href="{{ route('admin.payments.settings') }}" class="{{ $sidebarLinkClass(request()->routeIs('admin.payments.*')) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                        <span>Pembayaran</span>
+                    </a>
+
+                    <a href="{{ route('topup.index') }}" class="{{ $sidebarLinkClass(request()->routeIs('topup.*')) }} justify-between">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"></path>
+                            </svg>
+                            <span>Top Up Token</span>
+                        </span>
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 {{ request()->routeIs('topup.*') ? 'bg-white/20 text-white dark:bg-black/15 dark:text-black' : '' }}">
+                            {{ number_format(auth()->user()->walletOrCreate()->token_balance, 0, ',', '.') }}
+                        </span>
+                    </a>
+
+                    <a href="{{ route('creator.payouts.index') }}" class="{{ $sidebarLinkClass($isCreatorPayouts) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                            <circle cx="12" cy="12" r="2"></circle>
+                            <path d="M6 12h.01M18 12h.01"></path>
+                        </svg>
+                        <span>Penukaran Token</span>
+                    </a>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <span class="px-3.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold">Katalog &amp; Frame</span>
+
+                    <a href="{{ route('frames.index') }}" class="{{ $sidebarLinkClass($isPublicCatalog) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span>Koleksi Frame</span>
+                    </a>
+
+                    <a href="{{ route('creator.frames.index') }}" class="{{ $sidebarLinkClass($isFramesIndex) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>Katalog Frame</span>
+                    </a>
+
+                    <a href="{{ route('creator.frames.select-ratio') }}" class="{{ $sidebarLinkClass($isFramesCreate) }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Rancang Frame</span>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Main Content Area (Superadmin) -->
+            <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+                <div class="max-w-7xl mx-auto w-full">
+                    @yield('content')
+                </div>
+            </main>
+        </div>
+    @else
+        <!-- Main Dashboard Container (DESIGN.md: Spacing & Layout) -->
+        <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 {{ $hideAppHeader ? 'py-4 sm:py-6' : 'py-8 sm:py-10' }} grow">
+            @yield('content')
+        </main>
+    @endif
 
     <!-- Dashboard Footer (DESIGN.md: padding 52px 20px 48px, white canvas, ink-muted) -->
     <footer class="bg-white dark:bg-[#0c0c0d] border-t border-black dark:border-[#2e2e33] py-8 mt-auto transition-colors duration-150">
@@ -353,6 +484,7 @@
     </footer>
 
     @include('partials.dialogs')
+    @if (! $hideAppHeader)
     <script>
         (function () {
             const btn = document.getElementById('appMobileMenuBtn');
@@ -381,6 +513,7 @@
             });
         })();
     </script>
+    @endif
     @stack('scripts')
 </body>
 </html>

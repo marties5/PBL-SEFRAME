@@ -547,16 +547,7 @@
             @else
                 <form method="POST" action="{{ route('user.sessions.store') }}">
                     @csrf
-                    <div class="form-group">
-                        <label class="form-label">Pilih Templat Frame (Database)</label>
-                        <select name="frame_id" id="dashboard-modal-frame-id" class="form-input" required>
-                            @foreach ($availableFrames as $frameOption)
-                                <option value="{{ $frameOption->id }}">
-                                    {{ $frameOption->title }} ({{ $frameOption->aspect_ratio }} &bull; {{ $frameOption->isFree() ? 'GRATIS' : $frameOption->price_points . ' Token' }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <input type="hidden" name="frame_id" id="dashboard-modal-frame-id" value="{{ $availableFrames->first()->id }}">
 
                     <div class="form-group">
                         <label class="form-label">Nama Sesi (Opsional)</label>

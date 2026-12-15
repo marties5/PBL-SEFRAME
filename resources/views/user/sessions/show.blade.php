@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Bilik Photobooth Live - ' . $session->title)
+@section('hide_header', '1')
 
 @section('content')
 <div class="space-y-6 pb-28">
