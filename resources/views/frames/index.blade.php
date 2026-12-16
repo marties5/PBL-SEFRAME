@@ -336,6 +336,7 @@
                     </div>
                     <h4 class="font-medium text-sm text-black truncate" id="selectedFrameTitle">-</h4>
                     <p class="text-[10px] font-mono text-neutral-500 truncate" id="selectedFrameCreator">-</p>
+                    <p class="text-[11px] text-neutral-600 leading-relaxed mt-1 line-clamp-3" id="selectedFrameDescription">-</p>
                 </div>
             </div>
 
@@ -692,6 +693,10 @@
         document.getElementById('selectedFrameSlots').textContent = payload.slot_text || '-';
         document.getElementById('selectedFrameImg').src = payload.overlay_url || '';
         document.getElementById('selectedFrameCreator').textContent = 'Oleh: ' + (payload.creator_name || 'Studio Creator');
+        const descEl = document.getElementById('selectedFrameDescription');
+        if (descEl) {
+            descEl.textContent = payload.description || 'Template desain bingkai photobooth dengan tata letak slot foto presisi.';
+        }
         document.getElementById('selectedFramePrice').textContent = payload.price_text || 'Gratis';
 
         const requiredTokens = Math.max(1, parseInt(payload.unlock_cost, 10) || 1);

@@ -42,6 +42,7 @@
         $modalFramePayload = [
             'id' => $frame->id,
             'title' => $frame->title,
+            'description' => $frame->description ?: 'Template desain bingkai photobooth dengan tata letak slot foto presisi.',
             'overlay_url' => $frame->overlay_url,
             'slot_text' => $slotTotal.' Kotak Foto ('.$frame->aspect_ratio.')',
             'creator_name' => $frame->creator->name ?? 'Studio Creator',
@@ -168,9 +169,8 @@
                 <button
                     class="btn-secondary btn-sm h-10 px-3.5 text-xs gap-1.5 font-medium border-black cursor-pointer inline-flex items-center"
                     type="button"
-                    data-frame-json="{{ json_encode($frame) }}"
-                    onclick="handleDetailButtonClick(this)"
-                    title="Lihat detail lengkap spesifikasi dan slot frame"
+                    onclick='selectFrameForSession(@json($modalFramePayload))'
+                    title="Lihat detail dan gunakan frame ini"
                 >
                     <svg class="w-3.5 h-3.5 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -182,8 +182,7 @@
                 <button
                     type="button"
                     class="btn-primary btn-md flex-1 text-xs justify-center h-10 gap-1.5 font-medium inline-flex items-center cursor-pointer"
-                    data-frame-json="{{ json_encode($frame) }}"
-                    onclick="handleDetailButtonClick(this)"
+                    onclick='selectFrameForSession(@json($modalFramePayload))'
                 >
                     <span>Gunakan Frame Ini</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

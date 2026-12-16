@@ -480,6 +480,14 @@
                             <button type="button" id="nextTakeBtn" onclick="navigateTakes(1)" class="h-8 px-2.5 rounded-full border border-black dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 inline-flex items-center gap-1 text-neutral-800 dark:text-neutral-200 font-medium transition cursor-pointer" title="Jepretan Berikutnya">
                                 <span class="hidden sm:inline">Next</span> &rarr;
                             </button>
+                            <button type="button" id="toggleAnimPlayBtn" onclick="toggleSessionAnimation()" class="hidden h-8 px-3 rounded-full bg-[#cdffea] hover:bg-emerald-300 text-black border border-black font-semibold text-xs inline-flex items-center gap-1 transition cursor-pointer" title="Putar atau hentikan animasi hasil jepretan">
+                                <span id="sessionAnimIcon">&#9654;</span>
+                                <span id="sessionAnimLabel">Play</span>
+                            </button>
+                            <button type="button" id="downloadAnimBtn" onclick="downloadSessionAnimation()" class="hidden h-8 px-3 rounded-full bg-black hover:bg-neutral-800 text-white border border-black font-semibold text-xs inline-flex items-center gap-1 transition cursor-pointer" title="Unduh animasi video dari semua jepretan">
+                                <span>&#8681;</span>
+                                <span id="sessionAnimDlLabel">Animasi</span>
+                            </button>
                             <button type="button" id="backToLiveBtn" onclick="showLivePreviewOnFrame()" class="hidden h-8 px-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black border border-black font-semibold text-xs transition cursor-pointer" title="Kembali ke Kamera Live">
                                 Live Kamera
                             </button>
@@ -977,9 +985,14 @@
         const takes = getCompositeTakes();
         const display = document.getElementById('takePaginationDisplay');
         const backBtn = document.getElementById('backToLiveBtn');
+        const playBtn = document.getElementById('toggleAnimPlayBtn');
+        const dlAnimBtn = document.getElementById('downloadAnimBtn');
         const statusEl = document.getElementById('canvasStatusText');
         const previewImg = document.getElementById('stripTakePreviewImg');
         const hotspots = document.getElementById('canvasSlotHotspotsLayer');
+
+        if (playBtn) playBtn.classList.toggle('hidden', takes.length < 1);
+        if (dlAnimBtn) dlAnimBtn.classList.toggle('hidden', takes.length < 1);
 
         if (currentTakeViewIndex >= 0 && takes[currentTakeViewIndex]) {
             const item = takes[currentTakeViewIndex];
@@ -1014,7 +1027,100 @@
         }
     }
 
+    let sessionAnimTimer = null;
+
+    function stopSessionAnimation() {
+        if (sessionAnimTimer) {
+            clearInterval(sessionAnimTimer);
+            sessionAnimTimer = null;
+        }
+        const playBtn = document.getElementById('toggleAnimPlayBtn');
+        const icon = document.getElementById('sessionAnimIcon');
+        const label = document.getElementById('sessionAnimLabel');
+        if (playBtn) {
+            playBtn.classList.remove('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+            playBtn.classList.add('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
+        }
+        if (icon) icon.innerHTML = '&#9654;';
+        if (label) label.textContent = 'Play';
+    }
+
+    function toggleSessionAnimation() {
+        if (sessionAnimTimer) {
+            stopSessionAnimation();
+            return;
+        }
+        const takes = getCompositeTakes();
+        if (!takes.length) {
+            showToast('Belum ada hasil jepretan untuk diputar sebagai animasi.');
+            return;
+        }
+
+        const playBtn = document.getElementById('toggleAnimPlayBtn');
+        const icon = document.getElementById('sessionAnimIcon');
+        const label = document.getElementById('sessionAnimLabel');
+        if (playBtn) {
+            playBtn.classList.remove('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
+            playBtn.classList.add('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+        }
+        if (icon) icon.innerHTML = '&#9632;';
+        if (label) label.textContent = 'Stop';
+
+        if (currentTakeViewIndex < 0 || currentTakeViewIndex >= takes.length) {
+            currentTakeViewIndex = 0;
+        }
+        updateTakePreviewControls();
+
+        sessionAnimTimer = setInterval(() => {
+            const currentTakes = getCompositeTakes();
+            if (!currentTakes.length) {
+                stopSessionAnimation();
+                return;
+            }
+            currentTakeViewIndex = (currentTakeViewIndex + 1) % currentTakes.length;
+            updateTakePreviewControls();
+        }, 200);
+    }
+
+    async function downloadSessionAnimation() {
+        if (!isSessionPaid) {
+            openPaymentModal();
+            return;
+        }
+        const takes = getCompositeTakes();
+        if (!takes.length) {
+            showToast('Belum ada hasil jepretan untuk diunduh sebagai animasi.');
+            return;
+        }
+        const btn = document.getElementById('downloadAnimBtn');
+        const lbl = document.getElementById('sessionAnimDlLabel');
+        if (btn) btn.disabled = true;
+        if (lbl) lbl.textContent = '0%';
+
+        try {
+            const urls = takes.map(t => t.hd_data_url);
+            const result = await window.SeframeAnimator.exportVideo(urls, {
+                filename: `SEFRAME-ANIMASI-${sessionCode}-${Date.now()}`,
+                holdMs: 200,
+                fadeMs: 45,
+                cycles: 4,
+                boomerang: true,
+                maxDim: 900,
+                onProgress: (pct) => {
+                    if (lbl) lbl.textContent = `${pct}%`;
+                }
+            });
+            showToast(`🎬 Animasi hasil jepretan berhasil diunduh (.${result.ext})!`);
+        } catch (err) {
+            showToast(err?.message || 'Gagal merender animasi video.');
+        } finally {
+            if (btn) btn.disabled = false;
+            if (lbl) lbl.textContent = 'Animasi';
+        }
+    }
+
     function showLivePreviewOnFrame() {
+        stopSessionAnimation();
         currentTakeViewIndex = -1;
         updateTakePreviewControls();
         renderComposite();
@@ -1031,6 +1137,7 @@
     }
 
     function navigateTakes(direction) {
+        stopSessionAnimation();
         const takes = getCompositeTakes();
         if (!takes.length) {
             showToast('Belum ada hasil jepretan. Klik tombol jepret saat sesi berjalan.');
@@ -2929,6 +3036,7 @@
     }
 
     function executeFlashAndCapture(takeNumFromServer = null) {
+        stopSessionAnimation();
         if (!takeNumFromServer && Math.max(currentTakeNumber, getCompositeTakes().length) >= maxTakesPerSession) {
             syncStartAndShutterControls();
             showToast(`Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran token.`, 'warning');
@@ -4225,4 +4333,5 @@
         }, 3500);
     }
 </script>
+@include('partials.animation-exporter')
 @endsection

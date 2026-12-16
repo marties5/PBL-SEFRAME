@@ -9,6 +9,22 @@
         </x-alert>
     @endif
 
+    @if (session('error'))
+        <x-alert type="error">
+            {{ session('error') }}
+        </x-alert>
+    @endif
+
+    @if ($errors->any())
+        <x-alert type="error">
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-alert>
+    @endif
+
     @if (!empty($latestRejectedTopup))
         <div class="border border-rose-600 bg-rose-50/80 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-xs text-rose-950">
             <div class="space-y-1.5">
@@ -425,7 +441,7 @@
                     <div class="border border-black bg-white flex flex-col justify-between group hover:bg-neutral-50/40 transition-colors {{ $loop->index >= 6 ? 'hidden dashboard-extra-frame' : '' }}">
                         <!-- Visual Canvas Preview Area -->
                         <div
-                            onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
+                            onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}', {{ max(1, (int) $frameItem->price_points) }})"
                             class="relative bg-neutral-100 border-b border-black h-72 flex items-center justify-center p-2.5 sm:p-3 overflow-hidden cursor-pointer"
                             style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;"
                         >
@@ -517,7 +533,7 @@
                                     type="button"
                                     size="sm"
                                     class="w-full justify-center"
-                                    onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}')"
+                                    onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}', {{ max(1, (int) $frameItem->price_points) }})"
                                 >
                                     Pilih &amp; Mulai Sesi &rarr;
                                 </x-button>
@@ -582,9 +598,14 @@
 
 
 
+                    <div id="dashboard-modal-token-box" class="mb-4 p-3 border border-black bg-neutral-50 text-[11px] font-mono flex items-center justify-between gap-2">
+                        <span>Biaya: <strong id="dashboard-modal-token-cost">1</strong> Token &bull; Saldo: <strong>{{ (int) ($wallet->token_balance ?? 0) }}</strong></span>
+                        <a id="dashboard-modal-topup-link" href="{{ route('topup.index') }}" class="hidden underline font-bold text-rose-700 whitespace-nowrap">Top-Up &rarr;</a>
+                    </div>
+
                     <div class="flex gap-2.5">
                         <x-button variant="secondary" class="flex-1" type="button" onclick="closeCreateSessionModal()">Batal</x-button>
-                        <x-button class="flex-1 text-center justify-center" type="submit">Buat &amp; Masuk Room &rarr;</x-button>
+                        <x-button id="dashboard-modal-submit-btn" class="flex-1 text-center justify-center" type="submit">Buat &amp; Masuk Room &rarr;</x-button>
                     </div>
                 </form>
             @endif
@@ -638,12 +659,20 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                <div id="preview-photo-nav" class="flex items-center gap-2">
+                <div id="preview-photo-nav" class="flex items-center gap-2 flex-wrap">
                     <button type="button" onclick="stepSessionPhotoPreview(-1)" class="px-3 py-2 text-xs font-mono border border-black bg-white hover:bg-neutral-100 text-black transition cursor-pointer">&larr; Prev</button>
                     <button type="button" onclick="stepSessionPhotoPreview(1)" class="px-3 py-2 text-xs font-mono border border-black bg-white hover:bg-neutral-100 text-black transition cursor-pointer">Next &rarr;</button>
+                    <button type="button" id="preview-anim-play-btn" onclick="toggleDashboardPreviewAnimation()" class="px-3 py-2 text-xs font-mono font-bold border border-black bg-[#cdffea] hover:bg-emerald-300 text-black transition cursor-pointer inline-flex items-center gap-1">
+                        <span id="preview-anim-play-icon">&#9654;</span>
+                        <span id="preview-anim-play-text">Play</span>
+                    </button>
                 </div>
-                <div class="flex items-center gap-2 sm:ml-auto">
+                <div class="flex items-center gap-2 flex-wrap sm:ml-auto">
                     <x-button variant="secondary" type="button" onclick="closeSessionPhotoPreview()">Tutup</x-button>
+                    <button type="button" id="preview-anim-download-btn" onclick="downloadDashboardPreviewAnimation()" class="px-3 py-2 text-xs font-mono font-bold border border-black bg-neutral-900 hover:bg-black text-white transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span>&#8681;</span>
+                        <span id="preview-anim-dl-text">Download Animasi</span>
+                    </button>
                     <a id="preview-photo-download" href="#" download class="btn btn-primary btn-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                         <span>Download Foto</span>
                         <span>&darr;</span>
@@ -653,13 +682,95 @@
         </div>
     </div>
 
+    @include('partials.animation-exporter')
+
     <script>
         let previewPhotosList = [];
         let previewPhotoIdx = 0;
         let previewSessionTitle = '';
         let previewSessionCode = '';
+        let previewAnimTimer = null;
+
+        function stopDashboardPreviewAnimation() {
+            if (previewAnimTimer) {
+                clearInterval(previewAnimTimer);
+                previewAnimTimer = null;
+            }
+            const btn = document.getElementById('preview-anim-play-btn');
+            const icon = document.getElementById('preview-anim-play-icon');
+            const txt = document.getElementById('preview-anim-play-text');
+            if (btn) {
+                btn.classList.remove('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+                btn.classList.add('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
+            }
+            if (icon) icon.innerHTML = '&#9654;';
+            if (txt) txt.textContent = 'Play';
+        }
+
+        function toggleDashboardPreviewAnimation() {
+            if (previewAnimTimer) {
+                stopDashboardPreviewAnimation();
+                return;
+            }
+            if (!previewPhotosList.length) return;
+
+            const btn = document.getElementById('preview-anim-play-btn');
+            const icon = document.getElementById('preview-anim-play-icon');
+            const txt = document.getElementById('preview-anim-play-text');
+            if (btn) {
+                btn.classList.remove('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
+                btn.classList.add('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+            }
+            if (icon) icon.innerHTML = '&#9632;';
+            if (txt) txt.textContent = 'Stop';
+
+            previewAnimTimer = setInterval(() => {
+                if (previewPhotosList.length <= 1) {
+                    stopDashboardPreviewAnimation();
+                    return;
+                }
+                previewPhotoIdx = (previewPhotoIdx + 1) % previewPhotosList.length;
+                renderSessionPhotoPreview();
+            }, 200);
+        }
+
+        async function downloadDashboardPreviewAnimation() {
+            if (!previewPhotosList.length) return;
+            const btn = document.getElementById('preview-anim-download-btn');
+            const txt = document.getElementById('preview-anim-dl-text');
+            if (btn) btn.disabled = true;
+            if (txt) txt.textContent = 'Merender 0%';
+
+            try {
+                const urls = previewPhotosList.map((p) => p.url);
+                await window.SeframeAnimator.exportVideo(urls, {
+                    filename: `SEFRAME-ANIMASI-${previewSessionCode || 'SESI'}-${Date.now()}`,
+                    holdMs: 200,
+                    fadeMs: 45,
+                    cycles: 4,
+                    boomerang: true,
+                    maxDim: 900,
+                    onProgress: (pct) => {
+                        if (txt) txt.textContent = `Merender ${pct}%`;
+                    }
+                });
+                if (typeof showToast === 'function') {
+                    showToast('🎬 Animasi foto sesi berhasil diunduh!', 'success');
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') {
+                    showToast(err?.message || 'Gagal merender animasi video.', 'error');
+                } else {
+                    alert(err?.message || 'Gagal merender animasi video.');
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+                if (txt) txt.textContent = 'Download Animasi';
+            }
+        }
 
         function openSessionPhotoPreview(triggerEl, startIdx = 0) {
+            stopDashboardPreviewAnimation();
             try {
                 previewPhotosList = JSON.parse(triggerEl.dataset.photos || '[]');
             } catch (e) {
@@ -704,12 +815,14 @@
         }
 
         function stepSessionPhotoPreview(dir) {
+            stopDashboardPreviewAnimation();
             if (previewPhotosList.length <= 1) return;
             previewPhotoIdx = (previewPhotoIdx + dir + previewPhotosList.length) % previewPhotosList.length;
             renderSessionPhotoPreview();
         }
 
         function closeSessionPhotoPreview() {
+            stopDashboardPreviewAnimation();
             const modal = document.getElementById('modal-session-photo-preview');
             if (modal) {
                 modal.classList.add('hidden');
@@ -727,15 +840,34 @@
             if (e.key === 'ArrowRight') stepSessionPhotoPreview(1);
         });
 
-        function openCreateSessionModal(frameId = null, frameTitle = null) {
+        function openCreateSessionModal(frameId = null, frameTitle = null, unlockCost = 1) {
             const modal = document.getElementById('modal-create-session');
             const selectEl = document.getElementById('dashboard-modal-frame-id');
             const titleEl = document.getElementById('dashboard-modal-session-title');
+            const costEl = document.getElementById('dashboard-modal-token-cost');
+            const boxEl = document.getElementById('dashboard-modal-token-box');
+            const topupLink = document.getElementById('dashboard-modal-topup-link');
+            const submitBtn = document.getElementById('dashboard-modal-submit-btn');
+            const userBalance = {{ (int) ($wallet->token_balance ?? 0) }};
+            const requiredTokens = Math.max(1, parseInt(unlockCost, 10) || 1);
+            const enough = userBalance >= requiredTokens;
+
             if (selectEl && frameId) {
                 selectEl.value = String(frameId);
             }
             if (titleEl && frameTitle) {
                 titleEl.value = 'Sesi ' + frameTitle + ' #' + Math.floor(100 + Math.random() * 900);
+            }
+            if (costEl) costEl.textContent = requiredTokens;
+            if (topupLink) topupLink.classList.toggle('hidden', enough);
+            if (boxEl) {
+                boxEl.className = 'mb-4 p-3 border text-[11px] font-mono flex items-center justify-between gap-2 '
+                    + (enough ? 'border-black bg-neutral-50' : 'border-rose-500 bg-rose-50 text-rose-900');
+            }
+            if (submitBtn) {
+                submitBtn.disabled = !enough;
+                submitBtn.classList.toggle('opacity-50', !enough);
+                submitBtn.classList.toggle('cursor-not-allowed', !enough);
             }
             if (modal) {
                 modal.classList.remove('hidden');

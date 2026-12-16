@@ -845,7 +845,7 @@ me                             Frame's Tersedia
                     <h3 class="font-sans font-medium text-base text-black flex items-center gap-2">
                         <span>SEFRAME Live Simulation Studio</span>
                     </h3>
-                    <p class="text-xs font-light text-neutral-500">Simulasi sinkronisasi dua kamera jarak jauh (Malang &times; Bandung)</p>
+                    <p class="text-xs font-light text-neutral-500">Simulasi kamera langsung &mdash; seluruh kotak menggunakan kamera perangkat Anda sendiri</p>
                 </div>
             </div>
 
@@ -869,52 +869,65 @@ me                             Frame's Tersedia
                         </div>
                     </div>
 
+                    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span id="studio-cam-status" class="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-600">
+                            <span id="studio-cam-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="studio-cam-status-text">Menghubungkan kamera Anda...</span>
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-studio-mirror" onclick="toggleStudioMirror()" class="px-2.5 py-1 rounded-full text-[11px] font-mono border border-black bg-white hover:bg-neutral-100 text-black transition cursor-pointer">
+                                Mirror: ON
+                            </button>
+                            <button type="button" id="btn-studio-cam-toggle" onclick="toggleStudioCamera()" class="px-2.5 py-1 rounded-full text-[11px] font-mono border border-black bg-black text-white hover:bg-neutral-800 transition cursor-pointer">
+                                Matikan Kamera
+                            </button>
+                        </div>
+                    </div>
+
                     <div id="camera-booth-stage" class="relative bg-black border border-neutral-800 p-4 rounded-none grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div id="studio-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-75 z-40"></div>
 
                         <div id="studio-countdown" class="absolute inset-0 hidden items-center justify-center font-sans font-bold text-7xl text-white z-30 pointer-events-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">3</div>
 
-                        <div class="bg-neutral-900 border border-neutral-700 p-3 flex flex-col items-center relative">
+                        <!-- Kotak #1: Kamera Sendiri -->
+                        <div class="bg-neutral-900 border border-neutral-700 p-2.5 flex flex-col items-center relative">
                             <div class="w-full flex justify-between text-[10px] font-mono text-neutral-400 mb-2">
-                                <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">MALANG (KAMU)</span>
-                                <span class="text-neutral-500">REC &bull; 1080P</span>
+                                <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">KOTAK #1 &bull; KAMERA ANDA</span>
+                                <span class="text-emerald-400 font-semibold">LIVE</span>
                             </div>
 
-                            <div id="avatar-user" class="h-28 flex items-center justify-center">
-                                <svg class="w-16 h-16 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="7" r="4"/>
-                                    <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                                    <path d="M10 7h.01M14 7h.01"/>
-                                    <path id="mouth-user" d="M11 9.5c.6.4 1.4.4 2 0"/>
-                                </svg>
-                            </div>
-
-                            <div class="flex gap-1 mt-2 flex-wrap justify-center">
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('smile')">Senyum</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('peace')">Peace</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setUserPose('love')">Love</x-button>
+                            <div class="w-full aspect-[4/3] bg-black border border-neutral-800 relative overflow-hidden flex items-center justify-center">
+                                <video id="studio-video-user" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
+                                <div id="avatar-user" class="flex flex-col items-center justify-center gap-1.5 text-neutral-400 p-3 text-center">
+                                    <svg class="w-12 h-12 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="7" r="4"/>
+                                        <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+                                        <path d="M10 7h.01M14 7h.01"/>
+                                        <path id="mouth-user" d="M11 9.5c.6.4 1.4.4 2 0"/>
+                                    </svg>
+                                    <span class="text-[10px] font-mono">Kamera belum aktif</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="bg-neutral-900 border border-neutral-700 p-3 flex flex-col items-center relative">
+                        <!-- Kotak #2: Kamera Sendiri -->
+                        <div class="bg-neutral-900 border border-neutral-700 p-2.5 flex flex-col items-center relative">
                             <div class="w-full flex justify-between text-[10px] font-mono text-neutral-400 mb-2">
-                                <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">BANDUNG (DIA)</span>
-                                <span class="text-neutral-500">REC &bull; 1080P</span>
+                                <span class="bg-black text-mint-teal px-1.5 py-0.5 font-bold">KOTAK #2 &bull; KAMERA ANDA</span>
+                                <span class="text-emerald-400 font-semibold">LIVE</span>
                             </div>
 
-                            <div id="avatar-partner" class="h-28 flex items-center justify-center">
-                                <svg class="w-16 h-16 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="7" r="4"/>
-                                    <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                                    <path d="M10 7h.01M14 7h.01"/>
-                                    <path id="mouth-partner" d="M10.5 9.5c.8.6 2.2.6 3 0"/>
-                                </svg>
-                            </div>
-
-                            <div class="flex gap-1 mt-2 flex-wrap justify-center">
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('smile')">Senyum</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('wink')">Kedip</x-button>
-                                <x-button variant="secondary" class="text-[11px] h-6 px-2.5 bg-white text-black" type="button" onclick="setPartnerPose('love')">Love</x-button>
+                            <div class="w-full aspect-[4/3] bg-black border border-neutral-800 relative overflow-hidden flex items-center justify-center">
+                                <video id="studio-video-partner" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
+                                <div id="avatar-partner" class="flex flex-col items-center justify-center gap-1.5 text-neutral-400 p-3 text-center">
+                                    <svg class="w-12 h-12 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="7" r="4"/>
+                                        <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+                                        <path d="M10 7h.01M14 7h.01"/>
+                                        <path id="mouth-partner" d="M10.5 9.5c.8.6 2.2.6 3 0"/>
+                                    </svg>
+                                    <span class="text-[10px] font-mono">Kamera belum aktif</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -973,6 +986,14 @@ me                             Frame's Tersedia
                         </div>
                     </div>
 
+                    <!-- Pratinjau Animasi Hasil Jepretan (Muncul saat Play Animasi aktif) -->
+                    <div id="studio-anim-preview" class="hidden relative bg-black border border-black aspect-[4/3] overflow-hidden">
+                        <img id="studio-anim-img" src="" alt="Animasi Hasil Jepretan" class="w-full h-full object-cover transition-transform duration-300" />
+                        <span id="studio-anim-badge" class="absolute top-2 left-2 px-2 py-0.5 bg-black/80 text-[#3cd9b3] font-mono text-[10px] font-bold border border-white/20">
+                            ▶ ANIMASI • TAKE 1
+                        </span>
+                    </div>
+
                     <div id="rendered-strip-footer" class="text-center pt-2.5 mt-2 border-t border-neutral-200">
                         <div id="rendered-strip-caption" class="font-serif italic text-xs text-black">
                             Malang &times; Bandung &bull; 03 Okt 2026
@@ -984,6 +1005,27 @@ me                             Frame's Tersedia
                 </div>
 
                 <div class="mt-4 w-full max-w-[320px] flex flex-col gap-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button
+                            type="button"
+                            id="btn-studio-anim-toggle"
+                            onclick="toggleStudioAnimation()"
+                            class="h-9 px-3 rounded-full border border-black bg-[#cdffea] hover:bg-emerald-300 text-black text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                            <span id="studio-anim-toggle-icon">&#9654;</span>
+                            <span id="studio-anim-toggle-text">Play Animasi</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="btn-studio-anim-download"
+                            onclick="downloadStudioAnimation()"
+                            class="h-9 px-3 rounded-full border border-black bg-white hover:bg-neutral-100 text-black text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                            <span>&#8681;</span>
+                            <span id="studio-anim-dl-text">Unduh Animasi</span>
+                        </button>
+                    </div>
+
                     <x-button class="w-full h-10 text-xs gap-2" type="button" onclick="downloadStudioStrip()">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1003,10 +1045,11 @@ me                             Frame's Tersedia
 </div>
 
 <canvas id="studio-export-canvas" width="600" height="960" class="hidden"></canvas>
+@include('partials.animation-exporter')
 
 
 <script>
-    // Studio State
+    // Studio State (Simulasi Kamera Sendiri untuk Seluruh Kotak)
     const studioState = {
         activeFrame: 'classic',
         paperColor: '#ffffff',
@@ -1015,8 +1058,130 @@ me                             Frame's Tersedia
         userPose: 'smile',
         partnerPose: 'smile',
         takes: [null, null, null, null],
-        isShutterActive: false
+        isShutterActive: false,
+        cameraStream: null,
+        cameraActive: false,
+        isMirrored: true
     };
+
+    function updateStudioCameraUI(active, statusText = '') {
+        const videoUser = document.getElementById('studio-video-user');
+        const videoPartner = document.getElementById('studio-video-partner');
+        const avatarUser = document.getElementById('avatar-user');
+        const avatarPartner = document.getElementById('avatar-partner');
+        const dot = document.getElementById('studio-cam-dot');
+        const textEl = document.getElementById('studio-cam-status-text');
+        const toggleBtn = document.getElementById('btn-studio-cam-toggle');
+        const mirrorBtn = document.getElementById('btn-studio-mirror');
+
+        const transformVal = studioState.isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+        [videoUser, videoPartner].forEach((v) => {
+            if (!v) return;
+            v.style.transform = transformVal;
+            v.classList.toggle('hidden', !active);
+        });
+        [avatarUser, avatarPartner].forEach((a) => {
+            if (a) a.classList.toggle('hidden', active);
+        });
+
+        if (dot) {
+            dot.className = active
+                ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+                : 'w-2 h-2 rounded-full bg-rose-500';
+        }
+        if (textEl) {
+            textEl.textContent = statusText || (active ? 'Kamera aktif di semua kotak' : 'Kamera nonaktif');
+        }
+        if (toggleBtn) {
+            toggleBtn.textContent = active ? 'Matikan Kamera' : 'Aktifkan Kamera';
+        }
+        if (mirrorBtn) {
+            mirrorBtn.textContent = `Mirror: ${studioState.isMirrored ? 'ON' : 'OFF'}`;
+        }
+    }
+
+    async function startStudioCamera() {
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+            studioState.cameraActive = false;
+            updateStudioCameraUI(false, 'Kamera butuh HTTPS / localhost');
+            return false;
+        }
+
+        try {
+            stopStudioCamera(false);
+            updateStudioCameraUI(false, 'Meminta izin kamera...');
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: 'user' },
+                audio: false
+            });
+
+            studioState.cameraStream = stream;
+            studioState.cameraActive = true;
+
+            const videoUser = document.getElementById('studio-video-user');
+            const videoPartner = document.getElementById('studio-video-partner');
+            [videoUser, videoPartner].forEach((v) => {
+                if (!v) return;
+                v.srcObject = stream;
+                v.muted = true;
+                v.playsInline = true;
+                v.play().catch(() => {});
+            });
+
+            updateStudioCameraUI(true, 'Kamera Anda aktif di semua kotak');
+            return true;
+        } catch (err) {
+            studioState.cameraActive = false;
+            updateStudioCameraUI(false, 'Izin kamera ditolak / tidak tersedia');
+            return false;
+        }
+    }
+
+    function stopStudioCamera(updateUi = true) {
+        if (studioState.cameraStream) {
+            studioState.cameraStream.getTracks().forEach((t) => t.stop());
+            studioState.cameraStream = null;
+        }
+        studioState.cameraActive = false;
+        ['studio-video-user', 'studio-video-partner'].forEach((id) => {
+            const v = document.getElementById(id);
+            if (v) v.srcObject = null;
+        });
+        if (updateUi) {
+            updateStudioCameraUI(false, 'Kamera dimatikan');
+        }
+    }
+
+    function toggleStudioCamera() {
+        if (studioState.cameraActive) {
+            stopStudioCamera(true);
+        } else {
+            startStudioCamera();
+        }
+    }
+
+    function toggleStudioMirror() {
+        studioState.isMirrored = !studioState.isMirrored;
+        updateStudioCameraUI(studioState.cameraActive);
+    }
+
+    function captureStudioCameraSnapshot() {
+        const video = document.getElementById('studio-video-user');
+        if (!studioState.cameraActive || !video || video.videoWidth === 0 || video.videoHeight === 0) {
+            return null;
+        }
+        const capCanvas = document.createElement('canvas');
+        capCanvas.width = video.videoWidth;
+        capCanvas.height = video.videoHeight;
+        const capCtx = capCanvas.getContext('2d');
+        if (studioState.isMirrored) {
+            capCtx.translate(capCanvas.width, 0);
+            capCtx.scale(-1, 1);
+        }
+        capCtx.drawImage(video, 0, 0, capCanvas.width, capCanvas.height);
+        return capCanvas.toDataURL('image/jpeg', 0.9);
+    }
 
     // Open Modal
     function openStudioModal(frameType = 'classic') {
@@ -1026,21 +1191,133 @@ me                             Frame's Tersedia
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
             switchStudioFrame(frameType);
-            
-            // If empty, fill initial sample if first time opened
-            if (!studioState.takes[0]) {
-                fillAllRandomTakes();
-            }
+            startStudioCamera();
         }
     }
 
     // Close Modal
     function closeStudioModal() {
+        stopStudioAnimation();
+        stopStudioCamera(true);
         const modal = document.getElementById('photo-studio-modal');
         if (modal) {
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = 'auto';
+        }
+    }
+
+    // Play / Stop & Download Animasi dari Hasil Jepretan Simulasi
+    let studioAnimTimer = null;
+    let studioAnimIdx = 0;
+
+    function getStudioCapturedPhotoUrls() {
+        return studioState.takes
+            .filter((t) => t && t.photoUrl)
+            .map((t) => t.photoUrl);
+    }
+
+    function stopStudioAnimation() {
+        if (studioAnimTimer) {
+            clearInterval(studioAnimTimer);
+            studioAnimTimer = null;
+        }
+        const slotsBox = document.getElementById('rendered-slots-container');
+        const animBox = document.getElementById('studio-anim-preview');
+        const btn = document.getElementById('btn-studio-anim-toggle');
+        const icon = document.getElementById('studio-anim-toggle-icon');
+        const txt = document.getElementById('studio-anim-toggle-text');
+
+        if (slotsBox) slotsBox.classList.remove('hidden');
+        if (animBox) animBox.classList.add('hidden');
+        if (btn) {
+            btn.classList.remove('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+            btn.classList.add('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
+        }
+        if (icon) icon.innerHTML = '&#9654;';
+        if (txt) txt.textContent = 'Play Animasi';
+    }
+
+    function toggleStudioAnimation() {
+        if (studioAnimTimer) {
+            stopStudioAnimation();
+            return;
+        }
+
+        const urls = getStudioCapturedPhotoUrls();
+        if (!urls.length) {
+            alert('Belum ada foto hasil jepretan kamera. Tekan "Jepret Serentak" terlebih dahulu.');
+            return;
+        }
+
+        const slotsBox = document.getElementById('rendered-slots-container');
+        const animBox = document.getElementById('studio-anim-preview');
+        const animImg = document.getElementById('studio-anim-img');
+        const animBadge = document.getElementById('studio-anim-badge');
+        const btn = document.getElementById('btn-studio-anim-toggle');
+        const icon = document.getElementById('studio-anim-toggle-icon');
+        const txt = document.getElementById('studio-anim-toggle-text');
+
+        if (slotsBox) slotsBox.classList.add('hidden');
+        if (animBox) animBox.classList.remove('hidden');
+        if (btn) {
+            btn.classList.remove('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
+            btn.classList.add('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+        }
+        if (icon) icon.innerHTML = '&#9632;';
+        if (txt) txt.textContent = 'Stop Animasi';
+
+        studioAnimIdx = 0;
+        const paint = () => {
+            const currentUrls = getStudioCapturedPhotoUrls();
+            if (!currentUrls.length) {
+                stopStudioAnimation();
+                return;
+            }
+            studioAnimIdx = studioAnimIdx % currentUrls.length;
+            if (animImg) {
+                animImg.src = currentUrls[studioAnimIdx];
+                animImg.style.transform = studioAnimIdx % 2 === 0 ? 'scale(1)' : 'scale(1.03)';
+            }
+            if (animBadge) {
+                animBadge.textContent = `▶ ANIMASI • TAKE ${studioAnimIdx + 1}/${currentUrls.length}`;
+            }
+            studioAnimIdx = (studioAnimIdx + 1) % currentUrls.length;
+        };
+
+        paint();
+        studioAnimTimer = setInterval(paint, 200);
+    }
+
+    async function downloadStudioAnimation() {
+        const urls = getStudioCapturedPhotoUrls();
+        if (!urls.length) {
+            alert('Belum ada foto hasil jepretan kamera untuk diunduh sebagai animasi.');
+            return;
+        }
+
+        const btn = document.getElementById('btn-studio-anim-download');
+        const txt = document.getElementById('studio-anim-dl-text');
+        if (btn) btn.disabled = true;
+        if (txt) txt.textContent = 'Merender 0%';
+
+        try {
+            await window.SeframeAnimator.exportVideo(urls, {
+                filename: `SEFRAME-simulasi-animasi-${Date.now()}`,
+                holdMs: 200,
+                fadeMs: 45,
+                cycles: 4,
+                boomerang: true,
+                maxDim: 720,
+                onProgress: (pct) => {
+                    if (txt) txt.textContent = `Merender ${pct}%`;
+                }
+            });
+        } catch (err) {
+            alert(err?.message || 'Gagal membuat animasi video.');
+        } finally {
+            if (btn) btn.disabled = false;
+            if (txt) txt.textContent = 'Unduh Animasi';
         }
     }
 
@@ -1203,9 +1480,11 @@ me                             Frame's Tersedia
                     }, 120);
                 }
 
-                // Record Take
+                // Record Take (tangkap gambar kamera asli untuk kedua kotak; fallback ke pose jika kamera mati)
                 const takeIdx = studioState.currentTake - 1;
+                const snapshotUrl = captureStudioCameraSnapshot();
                 studioState.takes[takeIdx] = {
+                    photoUrl: snapshotUrl,
                     userPose: studioState.userPose,
                     partnerPose: studioState.partnerPose,
                     timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -1239,30 +1518,37 @@ me                             Frame's Tersedia
                 continue;
             }
 
-            // Render simulated split-camera composite in each slot
-            let slotContent = '';
-            const isDark = (studioState.paperColor === '#1a1a1a');
-            const borderColor = isDark ? '#444' : '#ddd';
+            if (takeData.photoUrl) {
+                slotEl.innerHTML = `
+                    <div class="w-full h-full grid grid-cols-2 gap-1 p-1 bg-black/90">
+                        <img src="${takeData.photoUrl}" alt="Take ${i} Kotak 1" class="w-full h-full object-cover" />
+                        <img src="${takeData.photoUrl}" alt="Take ${i} Kotak 2" class="w-full h-full object-cover" />
+                    </div>
+                `;
+                continue;
+            }
 
+            // Fallback bila kamera tidak diaktifkan
+            let slotContent = '';
             if (studioState.activeFrame === 'film') {
                 slotContent = `
                     <div class="w-full h-full bg-neutral-900 text-white flex items-center justify-between px-3 text-xs">
-                        <span class="font-mono text-[9px] text-mint-teal">MLG [${takeData.userPose}]</span>
+                        <span class="font-mono text-[9px] text-mint-teal">K1 [${takeData.userPose}]</span>
                         <div class="flex items-center gap-2">
                             <span class="font-mono text-xs text-mint-teal">REC</span>
                             <span class="font-serif italic text-xs text-neutral-300">Take #${i}</span>
                         </div>
-                        <span class="font-mono text-[9px] text-mint-teal">BDG [${takeData.partnerPose}]</span>
+                        <span class="font-mono text-[9px] text-mint-teal">K2 [${takeData.partnerPose}]</span>
                     </div>
                 `;
             } else if (studioState.activeFrame === 'duo') {
                 slotContent = `
                     <div class="w-full h-full grid grid-cols-2 gap-1 p-1 bg-neutral-100">
                         <div class="bg-white border border-neutral-300 flex items-center justify-center font-mono text-[10px] text-neutral-800">
-                            MLG: ${takeData.userPose}
+                            K1: ${takeData.userPose}
                         </div>
                         <div class="bg-white border border-neutral-300 flex items-center justify-center font-mono text-[10px] text-neutral-800">
-                            BDG: ${takeData.partnerPose}
+                            K2: ${takeData.partnerPose}
                         </div>
                     </div>
                 `;
@@ -1270,12 +1556,12 @@ me                             Frame's Tersedia
                 slotContent = `
                     <div class="w-full h-full flex items-center justify-around px-4 bg-white border border-neutral-200">
                         <div class="flex flex-col items-center">
-                            <span class="text-[9px] font-mono font-bold text-neutral-600 mb-0.5">MALANG</span>
+                            <span class="text-[9px] font-mono font-bold text-neutral-600 mb-0.5">KOTAK #1</span>
                             <span class="text-xs font-mono font-medium text-neutral-800 bg-neutral-100 px-2 py-0.5 border border-neutral-300 rounded uppercase">${takeData.userPose}</span>
                         </div>
                         <div class="h-8 w-px bg-neutral-300"></div>
                         <div class="flex flex-col items-center">
-                            <span class="text-[9px] font-mono font-bold text-neutral-600 mb-0.5">BANDUNG</span>
+                            <span class="text-[9px] font-mono font-bold text-neutral-600 mb-0.5">KOTAK #2</span>
                             <span class="text-xs font-mono font-medium text-neutral-800 bg-neutral-100 px-2 py-0.5 border border-neutral-300 rounded uppercase">${takeData.partnerPose}</span>
                         </div>
                     </div>
@@ -1286,16 +1572,18 @@ me                             Frame's Tersedia
         }
     }
 
-    // Auto Fill 4 Takes (Instant demonstration)
+    // Auto Fill 4 Takes (mengambil foto kamera saat ini ke 4 take jika kamera aktif)
     function fillAllRandomTakes() {
         const posesUser = ['smile', 'peace', 'love', 'smile'];
         const posesPartner = ['smile', 'wink', 'love', 'smile'];
+        const liveSnap = captureStudioCameraSnapshot();
 
         for (let i = 0; i < 4; i++) {
             studioState.takes[i] = {
+                photoUrl: liveSnap,
                 userPose: posesUser[i],
                 partnerPose: posesPartner[i],
-                timestamp: '21:00'
+                timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
             };
         }
         studioState.currentTake = 1;
@@ -1306,6 +1594,7 @@ me                             Frame's Tersedia
 
     // Reset Takes
     function resetStudioTakes() {
+        stopStudioAnimation();
         studioState.takes = [null, null, null, null];
         studioState.currentTake = 1;
         const takeNumEl = document.getElementById('btn-take-num');
@@ -1313,12 +1602,37 @@ me                             Frame's Tersedia
         renderAllTakes();
     }
 
-    function downloadStudioStrip() {
+    function drawStudioImageCover(ctx, img, x, y, w, h) {
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const boxRatio = w / h;
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (imgRatio > boxRatio) {
+            sw = img.naturalHeight * boxRatio;
+            sx = (img.naturalWidth - sw) / 2;
+        } else {
+            sh = img.naturalWidth / boxRatio;
+            sy = (img.naturalHeight - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    async function downloadStudioStrip() {
         const canvas = document.getElementById('studio-export-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const w = canvas.width;
         const h = canvas.height;
+
+        // Preload semua gambar kamera yang sudah dijepret
+        const loadedImages = await Promise.all(studioState.takes.map((take) => {
+            if (!take || !take.photoUrl) return Promise.resolve(null);
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = take.photoUrl;
+            });
+        }));
 
         // Background
         ctx.fillStyle = studioState.paperColor;
@@ -1347,47 +1661,49 @@ me                             Frame's Tersedia
         const slotYStart = 80;
         const slotHeight = 175;
         const slotGap = 20;
+        const innerX = 40;
+        const innerW = w - 80;
+        const halfGap = 6;
+        const halfW = (innerW - halfGap) / 2;
 
         for (let i = 0; i < 4; i++) {
             const y = slotYStart + i * (slotHeight + slotGap);
             const take = studioState.takes[i];
+            const img = loadedImages[i];
 
             // Slot Background
             ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#2a2a2a' : '#f5f5f5';
-            ctx.fillRect(40, y, w - 80, slotHeight);
-            ctx.strokeStyle = '#999999';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(40, y, w - 80, slotHeight);
+            ctx.fillRect(innerX, y, innerW, slotHeight);
 
-            // Divider in middle
-            ctx.beginPath();
-            ctx.moveTo(w / 2, y);
-            ctx.lineTo(w / 2, y + slotHeight);
-            ctx.strokeStyle = '#dddddd';
-            ctx.stroke();
+            if (img) {
+                drawStudioImageCover(ctx, img, innerX, y, halfW, slotHeight);
+                drawStudioImageCover(ctx, img, innerX + halfW + halfGap, y, halfW, slotHeight);
+            } else if (take) {
+                ctx.beginPath();
+                ctx.moveTo(w / 2, y);
+                ctx.lineTo(w / 2, y + slotHeight);
+                ctx.strokeStyle = '#dddddd';
+                ctx.stroke();
 
-            // Content
-            if (take) {
-                ctx.fillStyle = '#000000';
+                ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#000000';
                 ctx.font = 'bold 13px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText('MALANG (KAMU)', w / 4 + 20, y + 30);
-                ctx.fillText('BANDUNG (DIA)', (3 * w) / 4 - 20, y + 30);
+                ctx.fillText('KOTAK #1', w / 4 + 20, y + 34);
+                ctx.fillText('KOTAK #2', (3 * w) / 4 - 20, y + 34);
 
                 ctx.font = 'bold 14px monospace';
-                ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#333333';
                 ctx.fillText(`[${take.userPose.toUpperCase()}]`, w / 4 + 20, y + 105);
                 ctx.fillText(`[${take.partnerPose.toUpperCase()}]`, (3 * w) / 4 - 20, y + 105);
-
-                ctx.font = '11px monospace';
-                ctx.fillStyle = '#666666';
-                ctx.fillText(`Take #${i + 1}`, w / 2, y + 95);
             } else {
-                ctx.fillStyle = 'Simulasi ini menjepret karakter #999999';
+                ctx.fillStyle = '#999999';
                 ctx.font = 'italic 15px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`Take ${i + 1} Kosong`, w / 2, y + 95);
             }
+
+            ctx.strokeStyle = '#999999';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(innerX, y, innerW, slotHeight);
         }
 
         // Footer Caption
@@ -1402,7 +1718,7 @@ me                             Frame's Tersedia
         ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#000000';
         ctx.font = 'italic 20px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Malang × Bandung • 03 Okt 2026', w / 2, footerY + 32);
+        ctx.fillText('SEFRAME Live Simulation • Kamera Sendiri', w / 2, footerY + 32);
 
         ctx.font = 'bold 11px monospace';
         ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#aaaaaa' : '#666666';
@@ -1410,7 +1726,7 @@ me                             Frame's Tersedia
 
         // Download trigger
         const link = document.createElement('a');
-        link.download = `SEFRAME-photobooth-${Date.now()}.png`;
+        link.download = `SEFRAME-simulation-${Date.now()}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
     }
