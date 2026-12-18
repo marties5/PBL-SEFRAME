@@ -128,7 +128,7 @@ class SessionQueryServiceTest extends TestCase
     {
         $superadmin = User::factory()->superadmin()->create([
             'name' => 'Super Admin SEFRAME',
-            'email' => 'admin@pbl-seframe.id',
+            'email' => 'admin@SEFRAME.id',
         ]);
 
         $regularUser = User::factory()->create([

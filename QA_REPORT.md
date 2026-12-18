@@ -1,4 +1,4 @@
-# 🧪 QA Report — PBL-SEFRAME
+# 🧪 QA Report — SEFRAME
 
 | Item | Keterangan |
 |---|---|
@@ -142,7 +142,7 @@ Berikut area inti terverifikasi hijau — tidak perlu dikhawatirkan dalam regres
 ## 7. Cara Mereproduksi
 
 ```powershell
-cd "E:\Semester 5\PBL-SEFRAME"
+cd "E:\Semester 5\SEFRAME"
 php artisan test            # seluruh suite
 php artisan test --filter=AuthFlowTest        # 2 kegagalan copy
 php artisan test --filter=CreatorFrameTest    # 1 kegagalan label create

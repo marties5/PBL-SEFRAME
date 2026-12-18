@@ -12,7 +12,7 @@ class FlowchartRenderer
 
     private $outDir;
 
-    public function __construct($outDir = 'd:/PBL-SEFRAME/flowchart')
+    public function __construct($outDir = 'd:/SEFRAME/flowchart')
     {
         $this->outDir = rtrim($outDir, '/\\');
         if (! is_dir($this->outDir)) {
@@ -764,5 +764,5 @@ class FlowchartRenderer
     }
 }
 
-$renderer = new FlowchartRenderer('d:/PBL-SEFRAME/flowchart');
+$renderer = new FlowchartRenderer('d:/SEFRAME/flowchart');
 $renderer->runAll();

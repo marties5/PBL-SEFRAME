@@ -1,7 +1,7 @@
 # SEFRAME — Photobooth Online Bareng, Beda Kota Tetap Satu Frame
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/marties5/PBL-SEFRAME/main/public/favicon.ico" width="48" alt="SEFRAME Logo" style="vertical-align: middle;">
+  <img src="https://raw.githubusercontent.com/marties5/SEFRAME/main/public/favicon.ico" width="48" alt="SEFRAME Logo" style="vertical-align: middle;">
 </p>
   
 <p align="center">
@@ -60,8 +60,8 @@ Ikuti langkah-langkah berikut untuk menjalankan SEFRAME di komputer lokal:
 
 ### 1. Klon Repositori
 ```bash
-git clone https://github.com/marties5/PBL-SEFRAME.git
-cd PBL-SEFRAME
+git clone https://github.com/marties5/SEFRAME.git
+cd SEFRAME
 ```
 
 ### 2. Pasang Dependensi Backend (PHP / Composer)
@@ -144,7 +144,7 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung login deng
 ## 📂 Struktur Proyek
 
 ```text
-PBL-SEFRAME/
+SEFRAME/
 ├── app/
 │   ├── Enums/RoleSlug.php             # Enum role (superadmin, creator, user)
 │   ├── Http/Controllers/              # Controller auth & dashboard

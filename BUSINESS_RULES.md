@@ -127,7 +127,7 @@
 Berikut adalah rencana pembagian tugas terstruktur (*Sprint / Milestone Plan*) yang akan dikerjakan pada tahap implementasi selanjutnya:
 
 ```
-PBL-SEFRAME ROADMAP
+SEFRAME ROADMAP
 │
 ├── [FASE 1] Fondasi Database & Model Domain Sesi
 ├── [FASE 2] Sesi Real-Time & Integrasi Kamera (WebRTC / WebSockets)
@@ -231,4 +231,4 @@ PBL-SEFRAME ROADMAP
 
 > [!IMPORTANT]
 > **Tahap Saat Ini**: Tahap pendefinisian aturan bisnis (*Business Rules Definition*) dan pemetaan tugas (*Task Planning*).  
-> **Instruksi Pengembang**: Tidak ada kode aplikasi baru yang diimplementasikan pada langkah ini. Seluruh perancangan di atas telah selaras dengan arsitektur yang sudah ada di [CODING_STANDARDS.md](file:///d:/PBL-SEFRAME/CODING_STANDARDS.md) dan [DESIGN.md](file:///d:/PBL-SEFRAME/DESIGN.md). Implementasi kode akan dimulai secara bertahap mengikuti urutan Fase 1 sampai Fase 6 sesuai arahan pengguna berikutnya.
+> **Instruksi Pengembang**: Tidak ada kode aplikasi baru yang diimplementasikan pada langkah ini. Seluruh perancangan di atas telah selaras dengan arsitektur yang sudah ada di [CODING_STANDARDS.md](file:///d:/SEFRAME/CODING_STANDARDS.md) dan [DESIGN.md](file:///d:/SEFRAME/DESIGN.md). Implementasi kode akan dimulai secara bertahap mengikuti urutan Fase 1 sampai Fase 6 sesuai arahan pengguna berikutnya.
