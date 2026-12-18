@@ -1,32 +1,49 @@
 @foreach ($publicFrames as $dbFrame)
-    <div class="bg-white border border-black p-6 flex flex-col justify-between hover:bg-neutral-50/50 transition duration-150">
+    @php
+        $frameActionUrl = auth()->check() ? route('frames.index') : route('login');
+    @endphp
+    <div class="shrink-0 w-[78vw] sm:w-[300px] snap-start md:w-auto md:shrink group bg-white border border-black p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-[5px_5px_0px_#000]">
         <div>
-            <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center p-3 overflow-hidden relative">
+            <a
+                href="{{ $frameActionUrl }}"
+                class="bg-neutral-100 border border-black h-56 mb-4 flex items-center justify-center p-3 overflow-hidden relative block"
+                style="background-image: radial-gradient(#d4d4d4 1px, transparent 1px); background-size: 14px 14px;"
+                title="Mulai sesi foto dengan frame {{ $dbFrame->title }}"
+            >
                 <img
                     src="{{ $dbFrame->overlay_url }}"
                     alt="{{ $dbFrame->title }}"
                     loading="lazy"
-                    class="max-h-36 w-auto object-contain border border-black bg-white"
+                    class="max-h-48 w-auto object-contain border border-black bg-white shadow-xs group-hover:scale-[1.04] transition-transform duration-200"
                     onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
                 />
-                <span class="absolute top-2 left-2 bg-white border border-black px-2 py-0.5 font-mono text-[10px]">
-                    {{ $dbFrame->slot_count }} SLOT &bull; {{ $dbFrame->aspect_ratio }}
+                <span class="absolute top-2 left-2 bg-white/95 border border-black px-2 py-0.5 font-mono text-[10px] font-bold text-black shadow-[1px_1px_0px_#000]">
+                    {{ $dbFrame->slot_count }} KOTAK &bull; {{ $dbFrame->aspect_ratio }}
                 </span>
-            </div>
-            <div class="mb-2">
-                <h3 class="font-sans font-medium text-lg text-black line-clamp-1">{{ $dbFrame->title }}</h3>
+                <span class="absolute bottom-2 right-2 bg-black/90 text-[#3cd9b3] px-2 py-0.5 font-mono text-[9px] font-bold">
+                    SIAP PAKAI
+                </span>
+            </a>
+            <div class="mb-1.5">
+                <h3 class="font-sans font-medium text-base sm:text-lg text-black line-clamp-1" title="{{ $dbFrame->title }}">{{ $dbFrame->title }}</h3>
             </div>
             <p class="text-xs font-light text-neutral-600 leading-relaxed line-clamp-2">
                 {{ $dbFrame->description ?: 'Bingkai photobooth karya '.($dbFrame->creator?->name ?? 'Kreator SEFRAME').' dengan '.$dbFrame->slot_count.' slot foto sinkron.' }}
             </p>
         </div>
-        <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-            <span class="font-mono text-[10px] uppercase text-neutral-500">KARYA: {{ strtoupper($dbFrame->creator?->name ?? 'CREATOR') }}</span>
-            @auth
-                <a href="{{ route('frames.index') }}" class="font-medium text-black hover:underline">Pakai Bingkai &rarr;</a>
-            @else
-                <a href="{{ route('login') }}" class="font-medium text-black hover:underline">Login &amp; Pakai &rarr;</a>
-            @endauth
+
+        <div class="mt-4 pt-3 border-t border-neutral-200 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between text-[10px] font-mono text-neutral-500">
+                <span class="uppercase truncate">KARYA: {{ strtoupper($dbFrame->creator?->name ?? 'CREATOR') }}</span>
+                <span class="text-emerald-700 font-semibold shrink-0">{{ $dbFrame->slot_count }} Kamera</span>
+            </div>
+            <a
+                href="{{ $frameActionUrl }}"
+                class="w-full py-2.5 px-4 border border-black bg-black group-hover:bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            >
+                <span>Mulai Sesi dengan Frame Ini</span>
+                <span>&rarr;</span>
+            </a>
         </div>
     </div>
 @endforeach

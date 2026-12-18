@@ -41,128 +41,53 @@
         </div>
     @endif
 
-    <!-- Hero Welcome Section with Quick Actions (DESIGN.md: Serif-Sans Split & Asymmetric Breathing Room) -->
-    <div class="border border-black bg-white p-6 sm:p-8 lg:p-10">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-            <div>
-                <div class="flex items-center gap-2 mb-3">
-                    <x-badge variant="mint">STUDIO PRIBADI</x-badge>
-                    <span class="font-mono text-xs text-neutral-500 uppercase tracking-wider">LDR PHOTOROOM</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl text-black tracking-tight mb-2">
-                    <span class="font-sans font-light">Halo, {{ auth()->user()->name }}</span>
-                    <span class="font-serif italic font-normal ml-1">Studio.</span>
-                </h1>
-                <p class="font-sans font-light text-neutral-600 text-sm sm:text-base max-w-2xl leading-relaxed">
-                    Bilik photobooth online-mu siap. Hubungkan dua kamera dari lokasi berbeda, sinkronkan hitung mundur, dan abadikan momen berdua dalam satu bingkai.
-                </p>
-            </div>
+    @php
+        $featuredFrame = $availableFrames->sortBy('price_points')->first() ?? $availableFrames->first();
+        $walletTokens = (int) ($wallet->token_balance ?? 0);
+    @endphp
 
-            <!-- Quick CTAs -->
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
-                <x-button class="w-full sm:w-auto h-11 px-6 text-sm gap-2" href="{{ route('frames.index') }}">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>Buat Sesi Baru</span>
-                </x-button>
-
-                <x-button variant="secondary" class="w-full sm:w-auto h-11 px-5 text-sm gap-2" type="button" onclick="openJoinSessionModal()">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                        <polyline points="10 17 15 12 10 7"></polyline>
-                        <line x1="15" y1="12" x2="3" y2="12"></line>
-                    </svg>
-                    <span>Gabung Sesi Teman</span>
-                </x-button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4 Key Stat Metrics (Real Data dari Database) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <x-stat-card
-            title="STATUS BILIK"
-            :value="$activeSession ? 'Bilik Aktif' : 'Kamera Siap'"
-            :subtext="$activeSession ? 'Kode: ' . $activeSession->session_code . ' (' . strtoupper($activeSession->status) . ')' : 'WebRTC & Canvas Sinkron'"
-            :badge="$activeSession ? 'LIVE' : 'SIAP'"
-            badgeType="mint"
-            :footer="$activeSession ? ('SESI: ' . $activeSession->title) : 'PERAMBAN: CHROME / SAFARI'"
-        />
-
-        <x-stat-card
-            title="SALDO TOKEN"
-            value="{{ number_format($wallet->token_balance ?? 0, 0, ',', '.') }} Token"
-            subtext="Dompet closed-loop untuk frame & sesi"
-            badge="WALLET"
-            badgeType="mint"
-            footer="TOP UP VIA MIDTRANS SNAP"
-        />
-
-        <x-stat-card
-            title="SESI SELESAI"
-            value="{{ $completedSessionsCount }} / {{ $totalSessionsCount }} Sesi"
-            :subtext="$latestSession ? $latestSession->title : 'Belum ada riwayat sesi'"
-            badge="RIWAYAT"
-            badgeType="mono"
-            :footer="$latestSession ? 'TERAKHIR: ' . strtoupper($latestSession->created_at->diffForHumans()) : 'TERAKHIR: BELUM ADA'"
-        />
-
-        <x-stat-card
-            title="STRIP TERSIMPAN"
-            value="{{ $savedPhotosCount }} Foto HD"
-            subtext="Tersimpan di database & siap diunduh"
-            badge="UNDUH"
-            badgeType="mono"
-            footer="FORMAT: PNG LOSSLESS 300DPI"
-        />
-    </div>
-
-    <!-- Active Room Spotlight (Terhubung ke Database) -->
+    <!-- 1. PRIORITAS UTAMA: Active Room Spotlight (Zeigarnik Effect — lanjutkan sesi yang sedang berjalan) -->
     @if ($activeSession)
-        <div class="border border-black bg-white p-6 sm:p-8 lg:p-10 relative">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-black">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full border border-black flex items-center justify-center bg-[#cdffea]">
-                        <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-                        </svg>
+        <div class="border-2 border-black bg-white p-6 sm:p-8 shadow-[5px_5px_0px_#000] relative">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-black">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-full border border-black flex items-center justify-center bg-[#cdffea] shrink-0">
+                        <span class="w-3 h-3 rounded-full bg-emerald-600 animate-ping"></span>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-lg font-medium text-black">Bilik Foto Aktif: {{ $activeSession->title }}</h2>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-semibold text-black">Bilik Foto Aktif: {{ $activeSession->title }}</h2>
                             <x-badge variant="mint">LIVE ROOM</x-badge>
                         </div>
-                        <p class="text-xs text-neutral-500 font-light mt-0.5">
-                            Kode Ruangan: <span class="font-mono font-medium text-black">{{ $activeSession->session_code }}</span> 
-                            &bull; Dibuat oleh Anda ({{ $activeSession->photos->count() }} Foto Terambil)
+                        <p class="text-xs text-neutral-600 font-light mt-0.5">
+                            Kode Ruangan: <span class="font-mono font-bold text-black">{{ $activeSession->session_code }}</span>
+                            &bull; Bagikan tautan ke teman lalu masuk ke bilik ({{ $activeSession->photos->count() }} Foto Terambil)
                         </p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-                    <!-- Tombol Salin Tautan -->
+                    <a
+                        href="{{ route('user.sessions.show', $activeSession->uuid) }}"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-black text-white border border-black text-xs sm:text-sm font-semibold shadow-[3px_3px_0px_#3cd9b3] hover:-translate-y-0.5 transition flex-1 md:flex-initial whitespace-nowrap"
+                    >
+                        <span>Lanjutkan &amp; Masuk Bilik Foto</span>
+                        <span>&rarr;</span>
+                    </a>
+
                     <x-button variant="secondary" size="sm" class="gap-2 flex-1 md:flex-initial" type="button" onclick="copySessionLink('{{ url('/room/' . $activeSession->session_code) }}')">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         <span>Salin Tautan</span>
                     </x-button>
 
-                    <!-- Tombol Masuk Bilik Foto -->
-                    <x-button size="sm" class="gap-2 flex-1 md:flex-initial" href="{{ route('user.sessions.show', $activeSession->uuid) }}">
-                        <span>Masuk Bilik Foto &rarr;</span>
-                    </x-button>
-
-                    <!-- Tombol Hapus Sesi & Foto (Terhubung ke Database) -->
                     <form id="delete-session-form" method="POST" action="{{ route('user.sessions.destroy', $activeSession) }}" class="inline">
                         @csrf
                         @method('DELETE')
-                        <x-button 
-                            variant="secondary" 
-                            size="sm" 
-                            type="button" 
-                            class="gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-300 hover:border-rose-600 transition" 
+                        <x-button
+                            variant="secondary"
+                            size="sm"
+                            type="button"
+                            class="gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-300 hover:border-rose-600 transition"
                             onclick="confirmDeleteSession('{{ addslashes($activeSession->title) }}')"
                             title="Hapus sesi aktif ini beserta seluruh foto yang ada di dalamnya secara permanen dari database"
                         >
@@ -178,220 +103,148 @@
                 </div>
             </div>
 
-            <!-- Active Room Participants & Cam Feeds -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
-                <!-- Participant 1 -->
-                <div class="bg-neutral-50 border border-neutral-300 p-5 flex items-center justify-between">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full border border-black bg-white flex items-center justify-center font-medium text-xs">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
                         <div>
-                            <div class="text-sm font-medium text-black">{{ auth()->user()->name }} (Kamu)</div>
-                            <div class="text-xs font-mono text-neutral-500">Kamera Depan 1080p</div>
+                            <div class="text-sm font-medium text-black">{{ auth()->user()->name }} (Host)</div>
+                            <div class="text-[11px] font-mono text-neutral-500">Kamera Siap</div>
                         </div>
                     </div>
-                    <x-badge variant="mint">TERHUBUNG</x-badge>
+                    <x-badge variant="mint">SIAP</x-badge>
                 </div>
 
-                <!-- Participant 2 -->
-                <div class="bg-neutral-50 border border-neutral-300 p-5 flex items-center justify-between">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center font-medium text-sm">
-                            {{ strtoupper(substr($activeSession->partner_name ?? 'E', 0, 1)) }}
+                <div class="bg-neutral-50 border border-neutral-300 p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full border border-black bg-white flex items-center justify-center font-medium text-xs">
+                            {{ strtoupper(substr($activeSession->partner_name ?? 'P', 0, 1)) }}
                         </div>
                         <div>
                             <div class="text-sm font-medium text-black">{{ $activeSession->partner_name }}</div>
-                            <div class="text-xs font-mono text-neutral-500">Kamera Laptop</div>
+                            <div class="text-[11px] font-mono text-neutral-500">Masuk lewat tautan undangan</div>
                         </div>
                     </div>
-                    <x-badge variant="mint">TERHUBUNG</x-badge>
+                    <x-badge variant="mint">UNDANGAN</x-badge>
                 </div>
             </div>
         </div>
     @endif
 
-    @if ($recentSessions->isNotEmpty())
-        <!-- Section: Galeri Strip Kenangan (Terhubung ke Database PhotoSession & SessionPhoto) -->
-        <div id="galeri-strip" class="space-y-6">
-            <div class="flex flex-wrap justify-between items-end gap-4 pb-4 border-b border-black">
-                <div>
-                    <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KOLEKSI KENANGAN (TERSIMPAN 7 HARI PADA HOST)</span>
-                    <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Galeri Strip &amp; Sesi Foto Terakhir</h2>
-                    <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Seluruh hasil jepretan sesi disimpan pada akun Host pemilik selama 7 hari sebelum terhapus otomatis.</p>
-                </div>
+    <!-- 2. HERO ACTION LAUNCHPAD: Fokus Psikologis Langsung ke "Mulai Sesi Foto" -->
+    <div class="border border-black bg-white p-6 sm:p-8 lg:p-9 shadow-[4px_4px_0px_#000] relative overflow-hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-1/3 pointer-events-none opacity-45 blur-3xl bg-[radial-gradient(circle_at_80%_50%,#cdffea_0%,#e7d4ff_55%,transparent_100%)]"></div>
 
-                <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}">
-                    Total Foto Tersimpan ({{ $savedPhotosCount }}) &bull; Buka Katalog &rarr;
-                </x-button>
+        <!-- Micro-Journey 3 Langkah agar user langsung paham alur dalam 2 detik -->
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 pb-6 mb-6 border-b border-neutral-200 text-xs font-mono">
+            <div class="flex items-center gap-2.5 px-3 py-2 border border-black bg-[#cdffea] text-black font-bold">
+                <span class="w-5 h-5 rounded-full bg-black text-white flex items-center justify-center text-[10px] shrink-0">1</span>
+                <span>Pilih Bingkai &amp; Buka Sesi</span>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach ($recentSessions as $sessionItem)
-                    @php
-                        $latestPhoto = $sessionItem->photos->first(fn ($p) => str_contains($p->file_path, 'hd_strip')) ?? $sessionItem->photos->first();
-                        $photoUrl = $latestPhoto ? $latestPhoto->url : null;
-                        $frameTitle = $sessionItem->frame?->title ?? 'Classic Strip';
-                        $retentionAt = $sessionItem->retentionDeadline();
-                        $retentionDaysLeft = $retentionAt ? max(0, (int) ceil(now()->diffInHours($retentionAt, false) / 24)) : null;
-                    @endphp
-                    <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
-                        <div>
-                            <!-- Preview Strip / Foto Real dari Database -->
-                            <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center justify-center min-h-[170px] relative overflow-hidden">
-                                @if ($photoUrl)
-                                    <img
-                                        src="{{ $photoUrl }}"
-                                        alt="{{ $sessionItem->title }}"
-                                        class="max-h-[150px] w-auto object-contain border border-black bg-white"
-                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
-                                    />
-                                @elseif ($sessionItem->frame)
-                                    <img
-                                        src="{{ $sessionItem->frame->overlay_url }}"
-                                        alt="{{ $frameTitle }}"
-                                        class="max-h-[140px] w-auto object-contain border border-black bg-white opacity-90"
-                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
-                                    />
-                                @else
-                                    <div class="w-36 bg-white border border-black p-2.5 flex flex-col gap-1.5 text-center">
-                                        <div class="h-16 bg-neutral-100 border border-neutral-200 flex items-center justify-center font-mono text-[10px] text-neutral-600 px-2">
-                                            {{ $sessionItem->title }}
-                                        </div>
-                                        <div class="text-[8px] font-mono text-neutral-500 pt-1 border-t border-neutral-200 uppercase">
-                                            KODE: {{ $sessionItem->session_code }}
-                                        </div>
-                                    </div>
-                                @endif
-
-                                <div class="absolute top-2 right-2">
-                                    @if ($sessionItem->status === 'completed' || $sessionItem->is_paid)
-                                        <x-badge variant="mint">SELESAI</x-badge>
-                                    @elseif ($sessionItem->status === 'payment_pending')
-                                        <x-badge class="bg-amber-100 text-amber-900 border-amber-400">MENUNGGU TOKEN</x-badge>
-                                    @else
-                                        <x-badge variant="mono">{{ strtoupper($sessionItem->status) }}</x-badge>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <h3 class="text-sm font-medium text-black line-clamp-1" title="{{ $sessionItem->title }}">
-                                    {{ $sessionItem->title }}
-                                </h3>
-                                <x-badge class="flex-shrink-0">{{ $sessionItem->photos_count }} FOTO</x-badge>
-                            </div>
-                            <p class="text-xs text-neutral-500 font-light">
-                                {{ $sessionItem->created_at->format('d M Y') }}
-                            </p>
-                            <p class="text-[11px] font-mono text-neutral-400 mt-0.5 line-clamp-1">
-                                Frame: {{ $frameTitle }} &bull; #{{ $sessionItem->session_code }}
-                            </p>
-
-                            @if ($retentionAt)
-                                <p class="text-[10px] font-mono text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 mt-2">
-                                    ⏳ Disimpan {{ $retentionDaysLeft }} hari lagi (s/d {{ $retentionAt->format('d M Y') }})
-                                </p>
-                            @endif
-
-                            @if ($sessionItem->photos->count() > 1)
-                                @php
-                                    $previewPhotosPayload = $sessionItem->photos->values()->map(fn ($p) => [
-                                        'url' => $p->url,
-                                        'label' => str_contains($p->file_path, 'hd_strip')
-                                            ? 'Strip #' . ($p->take_number ?: 1)
-                                            : 'Take #' . $p->take_number . ' • Kotak #' . $p->slot_number,
-                                        'filename' => 'SEFRAME-' . $sessionItem->session_code . '-TAKE-' . ($p->take_number ?: 1) . '-SLOT-' . ($p->slot_number ?: 1) . '.png',
-                                    ])->all();
-                                @endphp
-                                <div class="mt-2 pt-2 border-t border-neutral-200">
-                                    <span class="text-[10px] font-mono text-neutral-500 block mb-1">Semua Jepretan Sesi ({{ $sessionItem->photos->count() }}):</span>
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        @foreach ($sessionItem->photos->values()->take(5) as $idx => $takePhoto)
-                                            <button
-                                                type="button"
-                                                data-session-title="{{ $sessionItem->title }}"
-                                                data-session-code="{{ $sessionItem->session_code }}"
-                                                data-photos='@json($previewPhotosPayload)'
-                                                onclick="openSessionPhotoPreview(this, {{ $idx }})"
-                                                class="px-2 py-0.5 text-[9px] font-mono border border-black bg-neutral-50 hover:bg-[#cdffea] text-black transition cursor-pointer"
-                                                title="Preview Jepretan #{{ $takePhoto->take_number }} (Kotak #{{ $takePhoto->slot_number }})"
-                                            >
-                                                {{ str_contains($takePhoto->file_path, 'hd_strip') ? 'Strip #' . ($takePhoto->take_number ?: $idx + 1) : 'Take #' . $takePhoto->take_number . '•K' . $takePhoto->slot_number }}
-                                            </button>
-                                        @endforeach
-                                        @if ($sessionItem->photos->count() > 5)
-                                            <button
-                                                type="button"
-                                                data-session-title="{{ $sessionItem->title }}"
-                                                data-session-code="{{ $sessionItem->session_code }}"
-                                                data-photos='@json($previewPhotosPayload)'
-                                                onclick="openSessionPhotoPreview(this, 5)"
-                                                class="px-2 py-0.5 text-[9px] font-mono font-bold border border-black bg-black text-white hover:bg-neutral-800 transition cursor-pointer"
-                                                title="Lihat {{ $sessionItem->photos->count() - 5 }} foto lainnya di preview popup"
-                                            >
-                                                +{{ $sessionItem->photos->count() - 5 }} Lainnya
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-
-                        <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                            @if ($photoUrl)
-                                <a
-                                    href="{{ $photoUrl }}"
-                                    download="SEFRAME-{{ $sessionItem->session_code }}.png"
-                                    class="btn btn-primary btn-sm flex-1 text-center justify-center"
-                                >
-                                    Unduh Strip HD
-                                </a>
-                            @elseif (! $sessionItem->isLiveRoomClosed())
-                                <x-button size="sm" class="flex-1 text-center justify-center" href="{{ route('user.sessions.show', $sessionItem->uuid) }}">
-                                    Buka Bilik &rarr;
-                                </x-button>
-                            @else
-                                <span class="text-[11px] font-mono text-neutral-500">Sesi Selesai</span>
-                            @endif
-
-                            @if (! $sessionItem->isLiveRoomClosed())
-                                <x-button
-                                    variant="secondary"
-                                    size="sm"
-                                    class="px-2.5"
-                                    type="button"
-                                    onclick="copySessionLink('{{ url('/room/' . $sessionItem->session_code) }}')"
-                                    title="Salin tautan sesi"
-                                >
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                                </x-button>
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
+            <div class="flex items-center gap-2.5 px-3 py-2 border border-neutral-300 bg-neutral-50 text-neutral-700">
+                <span class="w-5 h-5 rounded-full border border-black bg-white text-black flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+                <span>Salin Link ke Pasangan/Teman</span>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2 border border-neutral-300 bg-neutral-50 text-neutral-700">
+                <span class="w-5 h-5 rounded-full border border-black bg-white text-black flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
+                <span>Jepret Serentak &amp; Unduh HD</span>
             </div>
         </div>
-    @endif
 
-    <!-- Section: Templat Bingkai Tersedia (Simple & Clean) -->
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div class="max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                    <x-badge variant="mint">KAMERA &amp; STUDIO SIAP</x-badge>
+                    <a href="{{ route('topup.index') }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-black bg-amber-50 hover:bg-amber-100 text-black font-mono text-[11px] font-semibold transition">
+                        <span>Saldo: {{ number_format($walletTokens, 0, ',', '.') }} Token</span>
+                        <span class="text-teal-800 underline">+ Isi</span>
+                    </a>
+                </div>
+
+                <h1 class="text-2xl sm:text-4xl text-black tracking-tight mb-2">
+                    <span class="font-sans font-medium">Siap mulai sesi foto bareng,</span>
+                    <span class="font-serif italic font-normal ml-1">{{ auth()->user()->name }}?</span>
+                </h1>
+                <p class="font-sans font-light text-neutral-600 text-sm sm:text-base leading-relaxed">
+                    Cukup <strong class="font-medium text-black">1 orang yang membuka sesi</strong>. Klik tombol mulai di samping atau pilih salah satu bingkai di bawah &mdash; tautan room langsung aktif untuk dibagikan.
+                </p>
+            </div>
+
+            <!-- Dominant Primary CTA + Secondary Join CTA -->
+            <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
+                @if ($featuredFrame)
+                    <button
+                        type="button"
+                        onclick="openCreateSessionModal('{{ $featuredFrame->id }}', '{{ addslashes($featuredFrame->title) }}', {{ max(1, (int) $featuredFrame->price_points) }})"
+                        class="inline-flex items-center justify-center gap-2.5 h-12 px-6 bg-black text-white border border-black font-sans font-semibold text-sm shadow-[4px_4px_0px_#3cd9b3] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#3cd9b3] transition cursor-pointer whitespace-nowrap"
+                    >
+                        <span class="w-2 h-2 rounded-full bg-[#3cd9b3] animate-pulse"></span>
+                        <span>Mulai Sesi Foto Sekarang</span>
+                        <span>&rarr;</span>
+                    </button>
+                @endif
+
+                <a
+                    href="{{ route('frames.index') }}"
+                    class="inline-flex items-center justify-center gap-2 h-12 px-5 bg-white hover:bg-neutral-100 text-black border border-black font-sans font-medium text-xs sm:text-sm transition whitespace-nowrap"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Buat Sesi Baru (Katalog)</span>
+                </a>
+
+                <button
+                    type="button"
+                    onclick="openJoinSessionModal()"
+                    class="inline-flex items-center justify-center gap-2 h-12 px-5 bg-neutral-100 hover:bg-neutral-200 text-black border border-black font-sans font-medium text-xs sm:text-sm transition cursor-pointer whitespace-nowrap"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                    <span>Punya Kode? Gabung</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. PILIH FRAME & LANGSUNG MULAI SESI (Diletakkan Above-the-Fold tepat di bawah Hero) -->
     <div id="templat-tersedia" class="border border-black bg-white p-5 sm:p-7">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-neutral-200">
-            <h2 class="font-sans font-medium text-xl text-black tracking-tight">Pilih Frame</h2>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-4 border-b border-black">
+            <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-teal-800 font-bold">LANGKAH 01 &bull; PILIH BINGKAI</span>
+                <h2 class="font-sans font-medium text-xl sm:text-2xl text-black tracking-tight mt-0.5">Pilih Frame untuk Mulai Sesi Foto</h2>
+                <p class="text-xs text-neutral-500 font-light mt-0.5">Klik kartu bingkai mana pun untuk langsung membuat ruangan foto bersama.</p>
+            </div>
 
-            <div class="flex flex-wrap items-center gap-2.5">
-                <form method="GET" action="{{ url()->current() }}#templat-tersedia" class="flex items-center gap-2">
-                    <select name="slot_filter" id="slot_filter" onchange="this.form.submit()" aria-label="Filter jumlah slot" class="px-3 py-1.5 text-xs font-mono border border-black bg-white text-black focus:outline-none">
-                        <option value="all" {{ request('slot_filter') == 'all' ? 'selected' : '' }}>Semua Slot</option>
-                        <option value="1" {{ request('slot_filter') == '1' ? 'selected' : '' }}>1 Orang</option>
-                        <option value="2" {{ request('slot_filter') == '2' ? 'selected' : '' }}>2 Orang</option>
-                        <option value="3" {{ request('slot_filter') == '3' ? 'selected' : '' }}>3 Orang</option>
-                        <option value="4" {{ request('slot_filter') == '4' ? 'selected' : '' }}>4 Orang</option>
-                        <option value="5" {{ request('slot_filter') == '5' ? 'selected' : '' }}>5 Orang</option>
-                        <option value="6" {{ request('slot_filter') == '6' ? 'selected' : '' }}>6 Orang</option>
-                    </select>
-                </form>
-                <a href="{{ route('frames.index') }}" class="text-xs font-mono font-medium text-black underline whitespace-nowrap">Lihat Semua &rarr;</a>
+            <div class="flex flex-wrap items-center gap-2">
+                @php
+                    $activeSlotFilter = request('slot_filter', 'all');
+                    $totalAllSlotFrames = array_sum($slotFrameCounts ?? []);
+                @endphp
+                <a
+                    href="{{ route('dashboard') }}#templat-tersedia"
+                    class="px-2.5 py-1 text-[11px] font-mono font-bold border border-black transition {{ $activeSlotFilter === 'all' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100' }}"
+                >
+                    Semua ({{ $totalAllSlotFrames }} Frame)
+                </a>
+                @for ($sNum = 1; $sNum <= 8; $sNum++)
+                    @php $sCount = (int) ($slotFrameCounts[$sNum] ?? 0); @endphp
+                    @if ($sCount > 0 || $sNum <= 4)
+                        <a
+                            href="{{ route('dashboard', ['slot_filter' => $sNum]) }}#templat-tersedia"
+                            class="px-2.5 py-1 text-[11px] font-mono font-bold border border-black transition {{ (string) $activeSlotFilter === (string) $sNum ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100' }}"
+                        >
+                            {{ $sNum }} Kotak ({{ $sCount }})
+                        </a>
+                    @endif
+                @endfor
+                <a href="{{ route('frames.index') }}" class="text-xs font-mono font-semibold text-black underline whitespace-nowrap ml-1">Lihat Semua Katalog &rarr;</a>
             </div>
         </div>
 
@@ -438,7 +291,7 @@
                         }
                     @endphp
 
-                    <div class="border border-black bg-white flex flex-col justify-between group hover:bg-neutral-50/40 transition-colors {{ $loop->index >= 6 ? 'hidden dashboard-extra-frame' : '' }}">
+                    <div class="border border-black bg-white flex flex-col justify-between group transition-all duration-200 hover:-translate-y-1 hover:shadow-[5px_5px_0px_#000] {{ $loop->index >= 6 ? 'hidden dashboard-extra-frame' : '' }}">
                         <!-- Visual Canvas Preview Area -->
                         <div
                             onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}', {{ max(1, (int) $frameItem->price_points) }})"
@@ -529,14 +382,14 @@
                                     @endforeach
                                 </div>
 
-                                <x-button
+                                <button
                                     type="button"
-                                    size="sm"
-                                    class="w-full justify-center"
                                     onclick="openCreateSessionModal('{{ $frameItem->id }}', '{{ addslashes($frameItem->title) }}', {{ max(1, (int) $frameItem->price_points) }})"
+                                    class="w-full py-2.5 px-4 bg-black group-hover:bg-emerald-600 text-white border border-black text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                                 >
-                                    Pilih &amp; Mulai Sesi &rarr;
-                                </x-button>
+                                    <span>Mulai Sesi dengan Frame Ini</span>
+                                    <span>&rarr;</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -566,6 +419,212 @@
         @endif
     </div>
 
+    <!-- 4. GALERI STRIP & RIWAYAT SESI TERAKHIR (Hanya tampil bila sudah punya sesi) -->
+    @if ($recentSessions->isNotEmpty())
+        <div id="galeri-strip" class="space-y-6">
+            <div class="flex flex-wrap justify-between items-end gap-4 pb-4 border-b border-black">
+                <div>
+                    <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">KOLEKSI KENANGAN (TERSIMPAN 7 HARI PADA HOST)</span>
+                    <h2 class="font-sans font-medium text-2xl text-black tracking-tight mt-1">Galeri Strip &amp; Sesi Foto Terakhir</h2>
+                    <p class="font-sans font-light text-neutral-600 text-xs sm:text-sm">Seluruh hasil jepretan sesi disimpan pada akun Host pemilik selama 7 hari sebelum terhapus otomatis.</p>
+                </div>
+
+                <x-button variant="secondary" size="sm" href="{{ route('frames.index') }}">
+                    Total Foto Tersimpan ({{ $savedPhotosCount }}) &bull; Mulai Sesi Lagi &rarr;
+                </x-button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach ($recentSessions as $sessionItem)
+                    @php
+                        $latestPhoto = $sessionItem->photos->first(fn ($p) => str_contains($p->file_path, 'hd_strip')) ?? $sessionItem->photos->first();
+                        $photoUrl = $latestPhoto ? $latestPhoto->url : null;
+                        $frameTitle = $sessionItem->frame?->title ?? 'Classic Strip';
+                        $retentionAt = $sessionItem->retentionDeadline();
+                        $retentionDaysLeft = $retentionAt ? max(0, (int) ceil(now()->diffInHours($retentionAt, false) / 24)) : null;
+                    @endphp
+                    <div class="bg-white border border-black p-4 flex flex-col justify-between transition-colors hover:bg-neutral-50/50">
+                        <div>
+                            <div class="bg-neutral-100 border border-neutral-300 p-3 mb-3 flex flex-col items-center justify-center min-h-[170px] relative overflow-hidden">
+                                @if ($photoUrl)
+                                    <img
+                                        src="{{ $photoUrl }}"
+                                        alt="{{ $sessionItem->title }}"
+                                        class="max-h-[150px] w-auto object-contain border border-black bg-white"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
+                                    />
+                                @elseif ($sessionItem->frame)
+                                    <img
+                                        src="{{ $sessionItem->frame->overlay_url }}"
+                                        alt="{{ $frameTitle }}"
+                                        class="max-h-[140px] w-auto object-contain border border-black bg-white opacity-90"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-photo.jpg') }}';"
+                                    />
+                                @else
+                                    <div class="w-36 bg-white border border-black p-2.5 flex flex-col gap-1.5 text-center">
+                                        <div class="h-16 bg-neutral-100 border border-neutral-200 flex items-center justify-center font-mono text-[10px] text-neutral-600 px-2">
+                                            {{ $sessionItem->title }}
+                                        </div>
+                                        <div class="text-[8px] font-mono text-neutral-500 pt-1 border-t border-neutral-200 uppercase">
+                                            KODE: {{ $sessionItem->session_code }}
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <div class="absolute top-2 right-2">
+                                    @if ($sessionItem->status === 'completed' || $sessionItem->is_paid)
+                                        <x-badge variant="mint">SELESAI</x-badge>
+                                    @elseif ($sessionItem->status === 'payment_pending')
+                                        <x-badge class="bg-amber-100 text-amber-900 border-amber-400">MENUNGGU TOKEN</x-badge>
+                                    @else
+                                        <x-badge variant="mono">{{ strtoupper($sessionItem->status) }}</x-badge>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <h3 class="text-sm font-medium text-black line-clamp-1" title="{{ $sessionItem->title }}">
+                                    {{ $sessionItem->title }}
+                                </h3>
+                                <x-badge class="shrink-0">{{ $sessionItem->photos_count }} FOTO</x-badge>
+                            </div>
+                            <p class="text-xs text-neutral-500 font-light">
+                                {{ $sessionItem->created_at->format('d M Y') }}
+                            </p>
+                            <p class="text-[11px] font-mono text-neutral-400 mt-0.5 line-clamp-1">
+                                Frame: {{ $frameTitle }} &bull; #{{ $sessionItem->session_code }}
+                            </p>
+
+                            @if ($retentionAt)
+                                <p class="text-[10px] font-mono text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 mt-2">
+                                    &#9203; Disimpan {{ $retentionDaysLeft }} hari lagi (s/d {{ $retentionAt->format('d M Y') }})
+                                </p>
+                            @endif
+
+                            @if ($sessionItem->photos->count() > 1)
+                                @php
+                                    $previewPhotosPayload = $sessionItem->photos->values()->map(fn ($p) => [
+                                        'url' => $p->url,
+                                        'label' => str_contains($p->file_path, 'hd_strip')
+                                            ? 'Strip #' . ($p->take_number ?: 1)
+                                            : 'Take #' . $p->take_number . ' • Kotak #' . $p->slot_number,
+                                        'filename' => 'SEFRAME-' . $sessionItem->session_code . '-TAKE-' . ($p->take_number ?: 1) . '-SLOT-' . ($p->slot_number ?: 1) . '.png',
+                                    ])->all();
+                                @endphp
+                                <div class="mt-2 pt-2 border-t border-neutral-200">
+                                    <span class="text-[10px] font-mono text-neutral-500 block mb-1">Semua Jepretan Sesi ({{ $sessionItem->photos->count() }}):</span>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        @foreach ($sessionItem->photos->values()->take(5) as $idx => $takePhoto)
+                                            <button
+                                                type="button"
+                                                data-session-title="{{ $sessionItem->title }}"
+                                                data-session-code="{{ $sessionItem->session_code }}"
+                                                data-photos='@json($previewPhotosPayload)'
+                                                onclick="openSessionPhotoPreview(this, {{ $idx }})"
+                                                class="px-2 py-0.5 text-[9px] font-mono border border-black bg-neutral-50 hover:bg-[#cdffea] text-black transition cursor-pointer"
+                                                title="Preview Jepretan #{{ $takePhoto->take_number }} (Kotak #{{ $takePhoto->slot_number }})"
+                                            >
+                                                {{ str_contains($takePhoto->file_path, 'hd_strip') ? 'Strip #' . ($takePhoto->take_number ?: $idx + 1) : 'Take #' . $takePhoto->take_number . '•K' . $takePhoto->slot_number }}
+                                            </button>
+                                        @endforeach
+                                        @if ($sessionItem->photos->count() > 5)
+                                            <button
+                                                type="button"
+                                                data-session-title="{{ $sessionItem->title }}"
+                                                data-session-code="{{ $sessionItem->session_code }}"
+                                                data-photos='@json($previewPhotosPayload)'
+                                                onclick="openSessionPhotoPreview(this, 5)"
+                                                class="px-2 py-0.5 text-[9px] font-mono font-bold border border-black bg-black text-white hover:bg-neutral-800 transition cursor-pointer"
+                                                title="Lihat {{ $sessionItem->photos->count() - 5 }} foto lainnya di preview popup"
+                                            >
+                                                +{{ $sessionItem->photos->count() - 5 }} Lainnya
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
+                            @if ($photoUrl)
+                                <a
+                                    href="{{ $photoUrl }}"
+                                    download="SEFRAME-{{ $sessionItem->session_code }}.png"
+                                    class="btn btn-primary btn-sm flex-1 text-center justify-center"
+                                >
+                                    Unduh Strip HD
+                                </a>
+                            @elseif (! $sessionItem->isLiveRoomClosed())
+                                <x-button size="sm" class="flex-1 text-center justify-center" href="{{ route('user.sessions.show', $sessionItem->uuid) }}">
+                                    Buka Bilik &rarr;
+                                </x-button>
+                            @else
+                                <span class="text-[11px] font-mono text-neutral-500">Sesi Selesai</span>
+                            @endif
+
+                            @if (! $sessionItem->isLiveRoomClosed())
+                                <x-button
+                                    variant="secondary"
+                                    size="sm"
+                                    class="px-2.5"
+                                    type="button"
+                                    onclick="copySessionLink('{{ url('/room/' . $sessionItem->session_code) }}')"
+                                    title="Salin tautan sesi"
+                                >
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                                </x-button>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    <!-- 5. RINGKASAN AKTIVITAS & DOMPET STUDIO (Metrik Pendukung di Bawah Aksi Utama) -->
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">RINGKASAN AKTIVITAS &amp; DOMPET STUDIO</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <x-stat-card
+                title="STATUS BILIK"
+                :value="$activeSession ? 'Bilik Aktif' : 'Kamera Siap'"
+                :subtext="$activeSession ? 'Kode: ' . $activeSession->session_code . ' (' . strtoupper($activeSession->status) . ')' : 'WebRTC & Canvas Sinkron'"
+                :badge="$activeSession ? 'LIVE' : 'SIAP'"
+                badgeType="mint"
+                :footer="$activeSession ? ('SESI: ' . $activeSession->title) : 'PERAMBAN: CHROME / SAFARI'"
+            />
+
+            <x-stat-card
+                title="SALDO TOKEN"
+                value="{{ number_format($walletTokens, 0, ',', '.') }} Token"
+                subtext="Dompet closed-loop untuk frame & sesi"
+                badge="WALLET"
+                badgeType="mint"
+                footer="TOP UP VIA MIDTRANS SNAP"
+            />
+
+            <x-stat-card
+                title="SESI SELESAI"
+                value="{{ $completedSessionsCount }} / {{ $totalSessionsCount }} Sesi"
+                :subtext="$latestSession ? $latestSession->title : 'Belum ada riwayat sesi'"
+                badge="RIWAYAT"
+                badgeType="mono"
+                :footer="$latestSession ? 'TERAKHIR: ' . strtoupper($latestSession->created_at->diffForHumans()) : 'TERAKHIR: BELUM ADA'"
+            />
+
+            <x-stat-card
+                title="STRIP TERSIMPAN"
+                value="{{ $savedPhotosCount }} Foto HD"
+                subtext="Tersimpan di database & siap diunduh"
+                badge="UNDUH"
+                badgeType="mono"
+                footer="FORMAT: PNG LOSSLESS 300DPI"
+            />
+        </div>
+    </div>
+
     <!-- Modal Buat Sesi Baru (Terhubung ke Database: POST /user/sessions) -->
     <div id="modal-create-session" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         <div class="bg-white border border-black max-w-md w-full p-6 sm:p-8 flex flex-col animate-modal-in">
@@ -578,7 +637,7 @@
                 Tautan unik sesi akan dibuatkan secara instan di database. Kirim tautan ke pasangan atau temanmu agar bisa foto serentak.
             </p>
 
-            @if ($availableFrames->isEmpty())
+            @if (($modalFrames ?? $availableFrames)->isEmpty())
                 <div class="border border-dashed border-neutral-300 p-4 text-xs text-neutral-600 mb-4">
                     Belum ada frame publik yang tersedia di database. Silakan kunjungi katalog frame terlebih dahulu.
                 </div>
@@ -589,14 +648,55 @@
             @else
                 <form method="POST" action="{{ route('user.sessions.store') }}">
                     @csrf
-                    <input type="hidden" name="frame_id" id="dashboard-modal-frame-id" value="{{ $availableFrames->first()->id }}">
+                    <input type="hidden" name="frame_id" id="dashboard-modal-frame-id" value="{{ ($modalFrames ?? $availableFrames)->first()->id }}">
+
+                    <div class="form-group mb-4">
+                        <label class="form-label mb-1.5 block">Pilih Jumlah Kotak Frame</label>
+                        <div id="dashboard-modal-slot-pills" class="flex flex-wrap gap-1.5">
+                            <button
+                                type="button"
+                                data-slot="all"
+                                onclick="filterDashboardModalFrames('all')"
+                                class="px-2.5 py-1 text-[11px] font-mono font-bold border border-black bg-black text-white transition cursor-pointer"
+                            >
+                                Semua ({{ array_sum($slotFrameCounts ?? []) }})
+                            </button>
+                            @for ($mSlot = 1; $mSlot <= 8; $mSlot++)
+                                @php $mCount = (int) ($slotFrameCounts[$mSlot] ?? 0); @endphp
+                                @if ($mCount > 0)
+                                    <button
+                                        type="button"
+                                        data-slot="{{ $mSlot }}"
+                                        onclick="filterDashboardModalFrames('{{ $mSlot }}')"
+                                        class="px-2.5 py-1 text-[11px] font-mono font-bold border border-black bg-white text-black hover:bg-neutral-100 transition cursor-pointer"
+                                    >
+                                        {{ $mSlot }} Kotak ({{ $mCount }} Frame)
+                                    </button>
+                                @endif
+                            @endfor
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="form-label">Pilih Desain Frame</label>
+                        <select id="dashboard-modal-frame-picker" onchange="onDashboardModalFrameSelected(this.value)" class="form-input text-xs font-sans">
+                            @foreach (($modalFrames ?? $availableFrames) as $mFrame)
+                                <option
+                                    value="{{ $mFrame->id }}"
+                                    data-slot="{{ (int) $mFrame->slot_count }}"
+                                    data-title="{{ $mFrame->title }}"
+                                    data-cost="{{ max(1, (int) $mFrame->price_points) }}"
+                                >
+                                    [{{ (int) $mFrame->slot_count }} Kotak] {{ $mFrame->title }} ({{ $mFrame->price_points <= 0 ? 'Gratis / 1 Token' : $mFrame->price_points . ' Token' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
                     <div class="form-group">
                         <label class="form-label">Nama Sesi (Opsional)</label>
                         <input type="text" name="title" id="dashboard-modal-session-title" placeholder="Contoh: Kencan Virtual Malang - Bandung" class="form-input" value="Kencan Virtual #{{ rand(100, 999) }}">
                     </div>
-
-
 
                     <div id="dashboard-modal-token-box" class="mb-4 p-3 border border-black bg-neutral-50 text-[11px] font-mono flex items-center justify-between gap-2">
                         <span>Biaya: <strong id="dashboard-modal-token-cost">1</strong> Token &bull; Saldo: <strong>{{ (int) ($wallet->token_balance ?? 0) }}</strong></span>
@@ -840,9 +940,7 @@
             if (e.key === 'ArrowRight') stepSessionPhotoPreview(1);
         });
 
-        function openCreateSessionModal(frameId = null, frameTitle = null, unlockCost = 1) {
-            const modal = document.getElementById('modal-create-session');
-            const selectEl = document.getElementById('dashboard-modal-frame-id');
+        function updateDashboardModalTokenState(unlockCost, frameTitle = null) {
             const titleEl = document.getElementById('dashboard-modal-session-title');
             const costEl = document.getElementById('dashboard-modal-token-cost');
             const boxEl = document.getElementById('dashboard-modal-token-box');
@@ -852,9 +950,6 @@
             const requiredTokens = Math.max(1, parseInt(unlockCost, 10) || 1);
             const enough = userBalance >= requiredTokens;
 
-            if (selectEl && frameId) {
-                selectEl.value = String(frameId);
-            }
             if (titleEl && frameTitle) {
                 titleEl.value = 'Sesi ' + frameTitle + ' #' + Math.floor(100 + Math.random() * 900);
             }
@@ -869,6 +964,73 @@
                 submitBtn.classList.toggle('opacity-50', !enough);
                 submitBtn.classList.toggle('cursor-not-allowed', !enough);
             }
+        }
+
+        function filterDashboardModalFrames(slotValue = 'all', preferredFrameId = null) {
+            const pills = document.querySelectorAll('#dashboard-modal-slot-pills button[data-slot]');
+            pills.forEach((btn) => {
+                const isSelected = btn.getAttribute('data-slot') === String(slotValue);
+                btn.className = isSelected
+                    ? 'px-2.5 py-1 text-[11px] font-mono font-bold border border-black bg-black text-white transition cursor-pointer'
+                    : 'px-2.5 py-1 text-[11px] font-mono font-bold border border-black bg-white text-black hover:bg-neutral-100 transition cursor-pointer';
+            });
+
+            const picker = document.getElementById('dashboard-modal-frame-picker');
+            if (!picker) return;
+
+            let firstVisibleVal = null;
+            let preferredVisible = false;
+            Array.from(picker.options).forEach((opt) => {
+                const match = slotValue === 'all' || opt.getAttribute('data-slot') === String(slotValue);
+                opt.hidden = !match;
+                opt.disabled = !match;
+                if (match && firstVisibleVal === null) {
+                    firstVisibleVal = opt.value;
+                }
+                if (match && preferredFrameId && opt.value === String(preferredFrameId)) {
+                    preferredVisible = true;
+                }
+            });
+
+            const nextVal = preferredVisible ? String(preferredFrameId) : firstVisibleVal;
+            if (nextVal !== null) {
+                picker.value = nextVal;
+                onDashboardModalFrameSelected(nextVal);
+            }
+        }
+
+        function onDashboardModalFrameSelected(frameId) {
+            const hiddenId = document.getElementById('dashboard-modal-frame-id');
+            const picker = document.getElementById('dashboard-modal-frame-picker');
+            if (hiddenId && frameId) {
+                hiddenId.value = String(frameId);
+            }
+            if (picker) {
+                const opt = Array.from(picker.options).find((o) => o.value === String(frameId));
+                if (opt) {
+                    updateDashboardModalTokenState(opt.getAttribute('data-cost') || 1, opt.getAttribute('data-title') || null);
+                }
+            }
+        }
+
+        function openCreateSessionModal(frameId = null, frameTitle = null, unlockCost = 1) {
+            const modal = document.getElementById('modal-create-session');
+            const hiddenId = document.getElementById('dashboard-modal-frame-id');
+            const picker = document.getElementById('dashboard-modal-frame-picker');
+
+            if (picker && frameId) {
+                const targetOpt = Array.from(picker.options).find((o) => o.value === String(frameId));
+                const slotVal = targetOpt ? targetOpt.getAttribute('data-slot') : 'all';
+                filterDashboardModalFrames(slotVal || 'all', frameId);
+            } else {
+                filterDashboardModalFrames('all', frameId);
+            }
+
+            if (hiddenId && frameId) {
+                hiddenId.value = String(frameId);
+            }
+            updateDashboardModalTokenState(unlockCost, frameTitle);
+
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');

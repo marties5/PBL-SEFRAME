@@ -36,14 +36,20 @@
             <x-theme-toggle />
 
             @auth
-                <x-button size="sm" href="{{ route('dashboard') }}" class="hidden sm:inline-flex">Dashboard</x-button>
+                <x-button size="sm" href="{{ route('dashboard') }}" class="hidden sm:inline-flex gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#3cd9b3]"></span>
+                    <span>Mulai Sesi Foto</span>
+                </x-button>
                 <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline">
                     @csrf
                     <x-button variant="secondary" size="sm" type="submit">Keluar</x-button>
                 </form>
             @else
                 <a href="{{ route('login') }}" class="{{ request()->routeIs('home') ? 'hidden lg:inline-flex' : 'hidden md:inline-flex' }} items-center text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition px-2">Masuk</a>
-                <x-button size="sm" href="{{ route('register') }}" class="whitespace-nowrap">Buat Sesi</x-button>
+                <x-button size="sm" href="{{ route('register') }}" class="whitespace-nowrap gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#3cd9b3]"></span>
+                    <span>Mulai Sesi Foto</span>
+                </x-button>
             @endauth
 
             <!-- Mobile Hamburger Toggle -->
@@ -81,16 +87,14 @@
 
         <div class="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5">
             @auth
-                <x-button href="{{ route('dashboard') }}" class="w-full justify-center py-3 text-sm">Dashboard</x-button>
+                <x-button href="{{ route('dashboard') }}" class="w-full justify-center py-3 text-sm">Mulai Sesi Foto &rarr;</x-button>
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
                     <x-button variant="secondary" type="submit" class="w-full justify-center py-3 text-sm">Keluar</x-button>
                 </form>
             @else
-                <x-button href="{{ route('register') }}" class="w-full justify-center py-3 text-sm">Buat Sesi Baru</x-button>
-                @if(!request()->routeIs('home'))
-                    <x-button variant="secondary" href="{{ route('login') }}" class="w-full justify-center py-3 text-sm">Masuk</x-button>
-                @endif
+                <x-button href="{{ route('register') }}" class="w-full justify-center py-3 text-sm">Mulai Sesi Foto Sekarang &rarr;</x-button>
+                <x-button variant="secondary" href="{{ route('login') }}" class="w-full justify-center py-3 text-sm">Masuk Akun</x-button>
             @endauth
         </div>
     </div>

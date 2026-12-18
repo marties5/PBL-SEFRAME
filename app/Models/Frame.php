@@ -17,6 +17,9 @@ class Frame extends Model
     use HasFactory;
 
     public const ACTIVE_COUNT_CACHE_KEY = 'frames.active.count';
+    public const ACTIVE_SLOT_COUNTS_CACHE_KEY = 'frames.active.slot_counts';
+    public const ACTIVE_GUEST_FRAMES_CACHE_KEY = 'frames.active.guest_home';
+    public const STUDIO_CATALOG_CACHE_KEY = 'frames.active.studio_catalog';
 
     protected $fillable = [
         'creator_id',
@@ -51,8 +54,133 @@ class Frame extends Model
             }
         });
 
-        static::saved(fn () => Cache::forget(self::ACTIVE_COUNT_CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::ACTIVE_COUNT_CACHE_KEY));
+        static::saved(function () {
+            Cache::forget(self::ACTIVE_COUNT_CACHE_KEY);
+            Cache::forget(self::ACTIVE_SLOT_COUNTS_CACHE_KEY);
+            Cache::forget(self::ACTIVE_GUEST_FRAMES_CACHE_KEY);
+            Cache::forget(self::STUDIO_CATALOG_CACHE_KEY);
+        });
+        static::deleted(function () {
+            Cache::forget(self::ACTIVE_COUNT_CACHE_KEY);
+            Cache::forget(self::ACTIVE_SLOT_COUNTS_CACHE_KEY);
+            Cache::forget(self::ACTIVE_GUEST_FRAMES_CACHE_KEY);
+            Cache::forget(self::STUDIO_CATALOG_CACHE_KEY);
+        });
+    }
+
+    /**
+     * Jumlah frame aktif per slot/kotak yang di-cache.
+     *
+     * @return array<int, int>
+     */
+    public static function cachedActiveCountsBySlot(): array
+    {
+        return Cache::remember(
+            self::ACTIVE_SLOT_COUNTS_CACHE_KEY,
+            now()->addMinutes(5),
+            fn (): array => static::query()
+                ->active()
+                ->selectRaw('slot_count, COUNT(*) as total')
+                ->groupBy('slot_count')
+                ->orderBy('slot_count')
+                ->pluck('total', 'slot_count')
+                ->map(fn ($count) => (int) $count)
+                ->all()
+        );
+    }
+
+    /**
+     * 8 frame terbaru untuk tampilan tamu di halaman home (di-cache sebagai array agar aman & cepat).
+     */
+    public static function cachedGuestHomeFrames()
+    {
+        $rows = Cache::remember(
+            self::ACTIVE_GUEST_FRAMES_CACHE_KEY,
+            now()->addMinutes(5),
+            fn (): array => static::query()
+                ->active()
+                ->with('creator:id,name')
+                ->latest()
+                ->limit(8)
+                ->get()
+                ->map(fn (self $f): array => [
+                    'id' => $f->id,
+                    'title' => $f->title,
+                    'description' => $f->description,
+                    'slot_count' => $f->slot_count,
+                    'aspect_ratio' => $f->aspect_ratio,
+                    'overlay_url' => $f->overlay_url,
+                    'creator_name' => $f->creator?->name,
+                ])
+                ->all()
+        );
+
+        return collect($rows)->map(function (array $row) {
+            $item = (object) $row;
+            $item->creator = $row['creator_name'] ? (object) ['name' => $row['creator_name']] : null;
+
+            return $item;
+        });
+    }
+
+    /**
+     * Daftar ringkas frame aktif beserta koordinat slot untuk simulasi studio (di-cache).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function cachedStudioCatalogFrames(): array
+    {
+        return Cache::remember(
+            self::STUDIO_CATALOG_CACHE_KEY,
+            now()->addMinutes(5),
+            fn (): array => static::query()
+                ->active()
+                ->latest()
+                ->get(['id', 'title', 'slot_count', 'aspect_ratio', 'overlay_path', 'preview_path', 'layout_config'])
+                ->map(function (self $f) {
+                    $cfg = is_array($f->layout_config) ? $f->layout_config : [];
+                    $cw = max(100, (int) ($cfg['canvas']['width'] ?? 800));
+                    $ch = max(100, (int) ($cfg['canvas']['height'] ?? 1200));
+                    $rawSlots = is_array($cfg['slots'] ?? null) ? $cfg['slots'] : [];
+                    $slots = [];
+                    $slotTotal = max(1, (int) $f->slot_count);
+                    if (count($rawSlots) > 0) {
+                        foreach ($rawSlots as $idx => $s) {
+                            $slots[] = [
+                                'order' => (int) ($s['order'] ?? ($idx + 1)),
+                                'x' => (float) ($s['x'] ?? 50),
+                                'y' => (float) ($s['y'] ?? 80),
+                                'width' => (float) ($s['width'] ?? ($cw * 0.8)),
+                                'height' => (float) ($s['height'] ?? ($ch * 0.35)),
+                                'rotation' => (float) ($s['rotation'] ?? 0),
+                            ];
+                        }
+                    } else {
+                        for ($i = 0; $i < $slotTotal; $i++) {
+                            $slots[] = [
+                                'order' => $i + 1,
+                                'x' => $cw * 0.08,
+                                'y' => ($ch / $slotTotal) * $i + 24,
+                                'width' => $cw * 0.84,
+                                'height' => max(80, ($ch / $slotTotal) - 48),
+                                'rotation' => 0,
+                            ];
+                        }
+                    }
+
+                    return [
+                        'id' => $f->id,
+                        'title' => $f->title,
+                        'slot_count' => $slotTotal,
+                        'aspect_ratio' => $f->aspect_ratio,
+                        'overlay_url' => $f->overlay_url,
+                        'canvas' => ['width' => $cw, 'height' => $ch],
+                        'slots' => $slots,
+                    ];
+                })
+                ->values()
+                ->all()
+        );
     }
 
     /**

@@ -768,6 +768,11 @@
             <span>Live</span>
         </span>
 
+        <span id="dockAutoSeqBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-rose-600 text-white border border-black shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+            <span id="dockAutoSeqText">AUTO 1/{{ config('photobooth.max_takes_per_session', 10) }}</span>
+        </span>
+
         <!-- Primary Capture Button (Aktif setelah Host menekan Mulai Sesi) -->
         <button
             type="button"
@@ -775,12 +780,15 @@
             onclick="handleHostShutterClick()"
             aria-label="Jepret Foto"
             {{ $session->status === 'in_progress' ? '' : 'disabled' }}
-            title="{{ $session->status === 'in_progress' ? 'Jepret Foto (Klik untuk memotret serentak)' : 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret' }}"
+            title="{{ $session->status === 'in_progress' ? 'Jepret Otomatis sampai maksimal (klik lagi untuk berhenti)' : 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret' }}"
             class="w-13 h-13 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center transition-all transform shrink-0 {{ $session->status === 'in_progress' ? 'bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-black dark:border-white text-white ring-4 ring-emerald-500/20 cursor-pointer' : 'bg-neutral-200 dark:bg-neutral-800 border-neutral-400 dark:border-neutral-600 text-neutral-400 dark:text-neutral-500 cursor-not-allowed opacity-70' }}"
         >
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg id="shutterCamIcon" class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                 <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <svg id="shutterStopIcon" class="hidden w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
             </svg>
         </button>
     </div>
@@ -2662,21 +2670,44 @@
             paymentLockedHint.classList.toggle('hidden', canPayOrDownload);
         }
 
-        if (shutterBtn && !isCountingDown) {
-            const usedTakes = Math.max(currentTakeNumber, getCompositeTakes().length);
-            const limitReached = usedTakes >= maxTakesPerSession;
-            const canShoot = isInProgress && !limitReached;
-            shutterBtn.disabled = !canShoot;
-            if (canShoot) {
-                shutterBtn.title = `Jepret Foto (${usedTakes}/${maxTakesPerSession} terpakai)`;
-                shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-2 border-black dark:border-white flex items-center justify-center text-white transition-all transform shrink-0 ring-4 ring-emerald-500/20 cursor-pointer';
+        const autoSeqBadge = document.getElementById('dockAutoSeqBadge');
+        const autoSeqText = document.getElementById('dockAutoSeqText');
+        const camIcon = document.getElementById('shutterCamIcon');
+        const stopIcon = document.getElementById('shutterStopIcon');
+        const usedTakes = Math.max(currentTakeNumber, getCompositeTakes().length);
+        const limitReached = usedTakes >= maxTakesPerSession;
+        const canShoot = isInProgress && !limitReached;
+
+        if (autoSeqBadge) {
+            const showSeq = Boolean(isAutoCaptureSequence && canShoot);
+            autoSeqBadge.classList.toggle('hidden', !showSeq);
+            autoSeqBadge.classList.toggle('inline-flex', showSeq);
+            if (autoSeqText && showSeq) {
+                const nextNum = Math.min(maxTakesPerSession, usedTakes + (isCountingDown ? 0 : 1));
+                autoSeqText.textContent = `AUTO ${nextNum}/${maxTakesPerSession} • STOP`;
+            }
+        }
+        if (camIcon) camIcon.classList.toggle('hidden', Boolean(isAutoCaptureSequence && canShoot));
+        if (stopIcon) stopIcon.classList.toggle('hidden', !(isAutoCaptureSequence && canShoot));
+
+        if (shutterBtn && (!isCountingDown || isAutoCaptureSequence)) {
+            if (isAutoCaptureSequence && canShoot) {
+                shutterBtn.disabled = false;
+                shutterBtn.title = `Klik untuk menghentikan sesi jepret otomatis (${usedTakes}/${maxTakesPerSession})`;
+                shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-rose-600 hover:bg-rose-700 active:scale-95 shadow-lg border-2 border-black dark:border-white flex items-center justify-center text-white transition-all transform shrink-0 ring-4 ring-rose-500/30 cursor-pointer';
             } else {
-                shutterBtn.title = limitReached
-                    ? `Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran.`
-                    : (isWaiting
-                        ? 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret'
-                        : 'Sesi pemotretan telah berakhir');
-                shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-neutral-200 dark:bg-neutral-800 border-2 border-neutral-400 dark:border-neutral-600 flex items-center justify-center text-neutral-400 dark:text-neutral-500 transition-all transform shrink-0 cursor-not-allowed opacity-70';
+                shutterBtn.disabled = !canShoot;
+                if (canShoot) {
+                    shutterBtn.title = `Jepret Otomatis (${usedTakes}/${maxTakesPerSession} terpakai — langsung lanjut hingga maksimal)`;
+                    shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-lg border-2 border-black dark:border-white flex items-center justify-center text-white transition-all transform shrink-0 ring-4 ring-emerald-500/20 cursor-pointer';
+                } else {
+                    shutterBtn.title = limitReached
+                        ? `Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran.`
+                        : (isWaiting
+                            ? 'Tekan Mulai Sesi terlebih dahulu untuk mengaktifkan tombol jepret'
+                            : 'Sesi pemotretan telah berakhir');
+                    shutterBtn.className = 'w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-neutral-200 dark:bg-neutral-800 border-2 border-neutral-400 dark:border-neutral-600 flex items-center justify-center text-neutral-400 dark:text-neutral-500 transition-all transform shrink-0 cursor-not-allowed opacity-70';
+                }
             }
         }
     }
@@ -2747,6 +2778,7 @@
 
                 if (remainingSeconds === 0) {
                     timerRunning = false;
+                    cancelAutoCaptureSequence(false);
                     syncStartAndShutterControls();
                     showToast('⏰ Waktu sesi {{ $shootMinutesLabel }} menit selesai! Silakan lanjut ke pembayaran token.');
                     finishShootingAndOpenPayment();
@@ -2781,15 +2813,54 @@
         }
     }
 
+    let isAutoCaptureSequence = false;
+    let autoCaptureNextTimer = null;
+
+    function cancelAutoCaptureSequence(announce = false) {
+        if (autoCaptureNextTimer) {
+            clearTimeout(autoCaptureNextTimer);
+            autoCaptureNextTimer = null;
+        }
+        const wasActive = isAutoCaptureSequence;
+        isAutoCaptureSequence = false;
+        syncStartAndShutterControls();
+        if (announce && wasActive) {
+            showToast('⏹️ Sesi jepret otomatis dihentikan.');
+        }
+    }
+
     async function handleHostShutterClick() {
         if (sessionStatus !== 'in_progress') {
+            cancelAutoCaptureSequence(false);
             showToast('Tekan tombol "Mulai Sesi" terlebih dahulu untuk mengaktifkan tombol jepret foto.', 'warning');
+            return;
+        }
+        if (isAutoCaptureSequence) {
+            cancelAutoCaptureSequence(true);
             return;
         }
         const usedTakes = Math.max(currentTakeNumber, getCompositeTakes().length);
         if (usedTakes >= maxTakesPerSession) {
+            cancelAutoCaptureSequence(false);
             syncStartAndShutterControls();
             showToast(`Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai. Silakan lanjut ke pembayaran token.`, 'warning');
+            return;
+        }
+        isAutoCaptureSequence = true;
+        syncStartAndShutterControls();
+        await dispatchSingleShutterTake();
+    }
+
+    async function dispatchSingleShutterTake() {
+        if (sessionEnded || sessionStatus !== 'in_progress') {
+            cancelAutoCaptureSequence(false);
+            return;
+        }
+        const usedTakes = Math.max(currentTakeNumber, getCompositeTakes().length);
+        if (usedTakes >= maxTakesPerSession) {
+            cancelAutoCaptureSequence(false);
+            syncStartAndShutterControls();
+            showToast(`🎉 Batas maksimal ${maxTakesPerSession} foto per sesi telah tercapai! Silakan lanjut ke pembayaran token.`, 'warning');
             return;
         }
         try {
@@ -2808,6 +2879,7 @@
             });
             const data = await res.json();
             if (data.success === false) {
+                cancelAutoCaptureSequence(false);
                 if (data.limit_reached) {
                     currentTakeNumber = Math.max(currentTakeNumber, maxTakesPerSession);
                     syncStartAndShutterControls();
@@ -2836,7 +2908,10 @@
                 triggerCountdownAndCapture(data.shutter_trigger.fire_at_ms, triggeredTake);
                 return;
             }
-        } catch (e) {}
+        } catch (e) {
+            cancelAutoCaptureSequence(false);
+            return;
+        }
 
         triggerCountdownAndCapture();
     }
@@ -2867,11 +2942,19 @@
         if (isCountingDown) return;
         isCountingDown = true;
 
+        // Kembali ke kamera live selama hitung mundur berlangsung
+        currentTakeViewIndex = -1;
+        const previewImg = document.getElementById('stripTakePreviewImg');
+        if (previewImg) previewImg.classList.add('hidden');
+        document.getElementById('backToLiveBtn')?.classList.add('hidden');
+        renderComposite(false);
+
         const shutterBtn = document.getElementById('shutterBtn');
-        if (shutterBtn) {
+        if (shutterBtn && !isAutoCaptureSequence) {
             shutterBtn.disabled = true;
             shutterBtn.classList.add('opacity-50', 'scale-95');
         }
+        syncStartAndShutterControls();
 
         const countdownOverlay = document.getElementById('countdownOverlay');
         const countdownNumber = document.getElementById('countdownNumber');
@@ -2891,12 +2974,12 @@
             } else {
                 clearInterval(timer);
                 countdownOverlay.classList.add('hidden');
-                executeFlashAndCapture(takeNumFromServer);
                 isCountingDown = false;
                 if (shutterBtn) {
-                    shutterBtn.disabled = false;
                     shutterBtn.classList.remove('opacity-50', 'scale-95');
                 }
+                executeFlashAndCapture(takeNumFromServer);
+                syncStartAndShutterControls();
             }
         }, 50);
     }
@@ -3102,6 +3185,24 @@
             // 3. Jika ada peserta lain, tukar foto HD masing-masing perangkat di background agar hasil remote juga HD penuh
             if (myHdDataUrl && latestRemotePeerCount > 0) {
                 exchangeAndUpgradeShutterHd(takeNum, targetSlot, myHdDataUrl, initialSlotDataUrls);
+            }
+
+            // 4. Jika mode jepret otomatis aktif, langsung lanjut ke jepretan berikutnya hingga batas maksimal tercapai
+            if (isAutoCaptureSequence) {
+                const usedCount = Math.max(currentTakeNumber, getCompositeTakes().length);
+                if (!sessionEnded && sessionStatus === 'in_progress' && remainingSeconds > 0 && usedCount < maxTakesPerSession) {
+                    if (autoCaptureNextTimer) clearTimeout(autoCaptureNextTimer);
+                    autoCaptureNextTimer = setTimeout(() => {
+                        if (isAutoCaptureSequence && !isCountingDown && !sessionEnded && sessionStatus === 'in_progress') {
+                            dispatchSingleShutterTake();
+                        }
+                    }, 1400);
+                } else {
+                    cancelAutoCaptureSequence(false);
+                    if (usedCount >= maxTakesPerSession) {
+                        showToast(`🎉 Seluruh ${maxTakesPerSession}/${maxTakesPerSession} jepretan selesai! Silakan tinjau hasil & lanjut ke pembayaran token.`);
+                    }
+                }
             }
         });
 
@@ -3587,6 +3688,7 @@
     // STEP 6 & 7: PEMBAYARAN TOKEN & UNDUH HD
     // =========================================================================
     async function finishShootingAndOpenPayment() {
+        cancelAutoCaptureSequence(false);
         try {
             await fetch("{{ route('user.sessions.finish-shoot', $session->uuid) }}", {
                 method: 'POST',
@@ -3605,6 +3707,7 @@
     }
 
     function openPaymentModal() {
+        cancelAutoCaptureSequence(false);
         if (isSessionPaid) {
             showToast('Sesi sudah lunas! Anda dapat langsung mengunduh hasil HD.');
             return;
@@ -3996,6 +4099,7 @@
     function handleSessionEnded(message, customRedirect = null) {
         if (sessionEnded) return;
         sessionEnded = true;
+        cancelAutoCaptureSequence(false);
         showToast(message || 'Sesi telah berakhir.');
         try { if (localStream) localStream.getTracks().forEach(t => t.stop()); } catch (e) {}
         try { Object.keys(rtcPeers).forEach(id => closeRtcPeer(id)); } catch (e) {}

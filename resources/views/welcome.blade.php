@@ -5,140 +5,277 @@
 
 @section('content')
 
-<section class="relative min-h-[calc(100vh-3rem)] flex flex-col justify-center bg-white overflow-hidden border-b border-black">
-    <div class="absolute right-0 bottom-0 left-0 h-[52%] pointer-events-none z-0 opacity-80 blur-3xl bg-[radial-gradient(circle_at_75%_90%,#e7d4ff_0%,#b9eeff_20%,#cdffea_40%,#ffedbe_65%,rgba(255,255,255,0)_95%)]"></div>
+<section class="relative bg-white overflow-hidden border-b border-black">
+    <div class="absolute right-0 bottom-0 left-0 h-[55%] pointer-events-none z-0 opacity-80 blur-3xl bg-[radial-gradient(circle_at_75%_90%,#e7d4ff_0%,#b9eeff_20%,#cdffea_40%,#ffedbe_65%,rgba(255,255,255,0)_95%)]"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-6 py-8 sm:py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <div class="lg:col-span-7 flex flex-col">
-            <h1 class="mb-5 leading-[0.96] tracking-tight">
-                <span class="block font-serif italic font-light text-black text-4xl sm:text-6xl lg:text-[76px] tracking-[-0.04em]">Jauh di peta,</span>
-                <span class="block font-serif italic font-normal text-black text-4xl sm:text-6xl lg:text-[80px] tracking-[-0.03em] mt-1">tetap satu frame.</span>
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-7 pb-6 sm:pt-9 sm:pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div class="max-w-2xl">
+            <h1 class="leading-[0.96] tracking-tight">
+                <span class="block font-serif italic font-light text-black text-4xl sm:text-5xl lg:text-[62px] tracking-[-0.04em]">Jauh di peta,</span>
+                <span class="block font-serif italic font-normal text-black text-4xl sm:text-5xl lg:text-[66px] tracking-[-0.03em] mt-1">tetap satu frame.</span>
             </h1>
-
-            <p class="font-sans font-light text-neutral-600 text-base sm:text-lg leading-relaxed max-w-xl mb-7">
-                Masuk ke satu sesi, jepret serentak dari kamera masing-masing, lalu pilih frame favorit kalian. Hasilnya rapi, kualitasnya jernih, dan rasanya seperti benar-benar masuk photobooth bersama.
-            </p>
-
-            <div class="flex flex-col gap-3 mb-8">
-                <div class="flex flex-wrap items-center gap-3">
-                    @auth
-                        <x-button variant="secondary" href="{{ route('dashboard') }}">
-                            Buka Sesi Saya
-                        </x-button>
-                    @else
-                        <x-button variant="secondary" href="{{ route('register') }}">
-                            Buat Sesi Pertamamu
-                        </x-button>
-                        <x-button variant="secondary" href="{{ route('creator.register') }}" class="gap-2 border-black hover:bg-neutral-100">
-                            <svg class="w-4 h-4 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
-                                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
-                                <path d="M2 2l7.586 7.586"></path>
-                            </svg>
-                            <span>Gabung Creator</span>
-                        </x-button>
-                    @endauth
-                </div>
-               
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-black/20">
-                <div class="flex items-center gap-2.5 text-xs text-neutral-700 font-medium">
-                    <span class="w-7 h-7 rounded-full border border-black flex items-center justify-center flex-shrink-0 bg-white">
-                        <svg class="w-3.5 h-3.5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </span>
-                    <span>2+ orang dalam satu sesi</span>
-                </div>
-
-                <div class="flex items-center gap-2.5 text-xs text-neutral-700 font-medium">
-                    <span class="w-7 h-7 rounded-full border border-black flex items-center justify-center flex-shrink-0 bg-white">
-                        <svg class="w-3.5 h-3.5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="2" width="20" height="20" rx="2"></rect>
-                            <line x1="7" y1="2" x2="7" y2="22"></line>
-                            <line x1="17" y1="2" x2="17" y2="22"></line>
-                            <line x1="2" y1="12" x2="22" y2="12"></line>
-                        </svg>
-                    </span>
-                    <span>Maks. 10 kali jepret</span>
-                </div>
-            </div>
         </div>
-        <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-[380px] bg-white border border-black p-4 cursor-pointer hover:bg-neutral-50/50 transition duration-150" onclick="openStudioModal('duo')" title="Klik untuk membuka demo studio foto">
-                <div class="flex items-center justify-between border-b border-black pb-2.5 mb-3.5">
+
+        <!-- Dominant Primary CTA (Von Restorff + Hick's Law) -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            @auth
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="inline-flex items-center justify-center gap-2.5 h-12 px-6 bg-black text-white border border-black font-sans font-semibold text-xs sm:text-sm shadow-[4px_4px_0px_#3cd9b3] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#3cd9b3] active:translate-y-0 transition cursor-pointer"
+                >
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#3cd9b3] animate-pulse"></span>
+                    <span>Mulai Sesi Foto Sekarang</span>
+                    <span>&rarr;</span>
+                </a>
+            @else
+                <a
+                    href="{{ route('register') }}"
+                    class="inline-flex items-center justify-center gap-2.5 h-12 px-6 bg-black text-white border border-black font-sans font-semibold text-xs sm:text-sm shadow-[4px_4px_0px_#3cd9b3] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#3cd9b3] active:translate-y-0 transition cursor-pointer"
+                >
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#3cd9b3] animate-pulse"></span>
+                    <span>Mulai Sesi Foto Sekarang</span>
+                    <span>&rarr;</span>
+                </a>
+            @endauth
+
+            <button
+                type="button"
+                onclick="openPreStudioModal('duo')"
+                class="inline-flex items-center justify-center gap-2 h-12 px-5 bg-white hover:bg-neutral-100 text-black border border-black font-sans font-medium text-xs sm:text-sm transition cursor-pointer"
+            >
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Coba Sendiri</span>
+            </button>
+
+            <a
+                href="{{ auth()->check() ? route('frames.index') : '#frame' }}"
+                class="inline-flex items-center justify-center gap-2 h-12 px-5 bg-[#cdffea] hover:bg-emerald-200 text-black border border-black font-sans font-medium text-xs sm:text-sm transition cursor-pointer"
+            >
+                <svg class="w-4 h-4 text-black shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="9" y1="21" x2="9" y2="9"></line>
+                </svg>
+                <span>Lihat Frame</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="frame" class="py-10 md:py-14 bg-neutral-50 border-b border-black">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <!-- KIRI (Tablet & Desktop): Simulasi Bilik Foto Live -->
+            <div class="md:col-span-5 lg:col-span-4 md:sticky md:top-16 space-y-4">
+                <div
+                    class="group w-full max-w-[400px] mx-auto md:max-w-none bg-white border-2 border-black p-4 sm:p-5 cursor-pointer shadow-[6px_6px_0px_#000] hover:-translate-y-1 hover:shadow-[8px_8px_0px_#000] transition-all duration-200"
+                    onclick="openPreStudioModal('duo')"
+                    title="Klik untuk memilih jumlah kotak sebelum masuk simulasi"
+                >
+                    <div class="flex items-center justify-between border-b border-black pb-3 mb-3.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span class="font-mono text-[11px] font-bold tracking-wider text-black">BILIK FOTO LIVE &bull; SIAP DIBUKA</span>
+                        </div>
+                    </div>
+
+                    <!-- Step Pill Mini Flow -->
+                    <div class="grid grid-cols-3 gap-1.5 mb-3 text-[10px] font-mono text-center">
+                        <div class="py-1 px-1.5 border border-black bg-black text-white font-bold">1. Buka Sesi</div>
+                        <div class="py-1 px-1.5 border border-neutral-300 bg-neutral-50 text-neutral-700">2. Kirim Link</div>
+                        <div class="py-1 px-1.5 border border-neutral-300 bg-neutral-50 text-neutral-700">3. Jepret!</div>
+                    </div>
+
+                    <div class="relative flex flex-col gap-2.5">
+                        <!-- Floating Synchronized Countdown Badge -->
+                        <div class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-6 z-20 flex justify-center">
+                            <span class="px-3 py-1 rounded-full bg-black text-[#3cd9b3] border border-white font-mono text-[11px] font-bold shadow-md">
+                                &#9201; SINKRON 3 &bull; 2 &bull; 1 &bull; JEPRET!
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 bg-neutral-900 p-2.5 border border-black">
+                            <div class="bg-neutral-800 border border-neutral-700 h-28 flex flex-col items-center justify-center relative overflow-hidden">
+                                <span class="absolute top-1.5 left-1.5 bg-[#3cd9b3] text-black text-[9px] font-mono px-1.5 py-0.5 font-bold">KAMU (HOST)</span>
+                                <svg class="w-11 h-11 text-white/90 mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="7" r="4"/>
+                                    <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+                                    <path d="M10 7h.01M14 7h.01"/>
+                                    <path d="M11 9.5c.6.4 1.4.4 2 0"/>
+                                </svg>
+                            </div>
+                            <div class="bg-neutral-800 border border-neutral-700 h-28 flex flex-col items-center justify-center relative overflow-hidden">
+                                <span class="absolute top-1.5 left-1.5 bg-[#ffedbe] text-black text-[9px] font-mono px-1.5 py-0.5 font-bold">DIA (UNDANGAN)</span>
+                                <svg class="w-11 h-11 text-white/90 mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="7" r="4"/>
+                                    <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+                                    <path d="M10 7h.01M14 7h.01"/>
+                                    <path d="M10.5 9.5c.8.6 2.2.6 3 0"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 bg-[#ffedbe]/45 p-2.5 border border-black">
+                            <div class="bg-white border border-black/30 h-24 flex flex-col items-center justify-center relative overflow-hidden">
+                                <span class="absolute top-1 left-1.5 text-[8px] font-mono font-bold text-neutral-500">TAKE #1</span>
+                                <span class="text-[9px] font-mono text-emerald-700 font-bold absolute top-1 right-1.5">HD &#10003;</span>
+                                <svg class="w-9 h-9 text-neutral-800 mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+                                </svg>
+                            </div>
+                            <div class="bg-white border border-black/30 h-24 flex flex-col items-center justify-center relative overflow-hidden">
+                                <span class="absolute top-1 left-1.5 text-[8px] font-mono font-bold text-neutral-500">TAKE #2</span>
+                                <span class="text-[9px] font-mono text-emerald-700 font-bold absolute top-1 right-1.5">HD &#10003;</span>
+                                <svg class="w-9 h-9 text-neutral-800 mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3.5 bg-black group-hover:bg-emerald-600 text-white text-center py-2.5 px-4 text-xs font-semibold tracking-wide flex items-center justify-center gap-2 border border-black transition-colors">
+                        <svg class="w-3.5 h-3.5 text-[#3cd9b3] group-hover:text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <span>Coba Sendiri</span>
+                    </div>
+                </div>
+
+                <!-- Compact Simulation Quick Card -->
+                <div class="hidden md:block border border-black bg-white p-4 shadow-[4px_4px_0px_#000] space-y-2.5">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 bg-black inline-block"></span>
-                        <span class="font-mono text-[11px] font-semibold tracking-wider text-black">KLIK UNTUK COBA </span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#ffedbe] border border-black text-black">COBA TANPA LOGIN</span>
+                        <span class="font-mono text-[10px] text-neutral-500">SIMULASI</span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-4 h-4 rounded-full bg-mint-teal inline-block animate-pulse"></span>
+                    <p class="text-xs font-sans text-neutral-700 leading-snug">Ingin tes jepret &amp; pilih kotak frame dulu sebelum undang teman?</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="openPreStudioModal('duo')" class="px-2.5 py-1 text-[11px] font-mono font-bold border border-black bg-[#cdffea] hover:bg-black hover:text-white text-black transition cursor-pointer">Duo Split &rarr;</button>
+                        <button type="button" onclick="openPreStudioModal('classic')" class="px-2.5 py-1 text-[11px] font-mono border border-black bg-white hover:bg-black hover:text-white text-black transition cursor-pointer">Classic Strip</button>
+                        <button type="button" onclick="openPreStudioModal('polaroid')" class="px-2.5 py-1 text-[11px] font-mono border border-black bg-white hover:bg-black hover:text-white text-black transition cursor-pointer">Polaroid</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KANAN (Tablet & Desktop) / BAWAH (Mobile Horizontal Scroll): Koleksi Frame -->
+            <div class="md:col-span-7 lg:col-span-8 min-w-0">
+                <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+                    <div class="max-w-xl">
+                        <h2 class="font-sans font-medium text-2xl sm:text-3xl tracking-tight text-black">
+                            Pilih bingkai favorit, langsung mulai sesi foto
+                        </h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a
+                            href="{{ auth()->check() ? route('frames.index') : route('register') }}"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-black text-white border border-black text-xs font-semibold shadow-[3px_3px_0px_#3cd9b3] hover:-translate-y-0.5 transition"
+                        >
+                            <span>Mulai Sesi Foto Baru</span>
+                            <span>&rarr;</span>
+                        </a>
+                        <x-button variant="secondary" class="gap-2 bg-white text-xs" type="button" onclick="openPreStudioModal('classic')">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                            <span>Tes Simulasi Kamera</span>
+                        </x-button>
                     </div>
                 </div>
 
-                <div class="flex flex-col gap-2.5">
-                    <div class="grid grid-cols-2 gap-2 bg-neutral-100 p-2 border border-neutral-300">
-                        <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
-                            <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">MALANG</span>
-                            <svg class="w-10 h-10 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="7" r="4"/>
-                                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                                <path d="M10 7h.01M14 7h.01"/>
-                                <path d="M11 9.5c.6.4 1.4.4 2 0"/>
-                            </svg>
-                        </div>
-                        <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
-                            <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">BANDUNG</span>
-                            <svg class="w-10 h-10 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="7" r="4"/>
-                                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                                <path d="M10 7h.01M14 7h.01"/>
-                                <path d="M10.5 9.5c.8.6 2.2.6 3 0"/>
-                            </svg>
-                        </div>
-                    </div>
+                @if (!empty($publicFrames) && $publicFrames->isNotEmpty())
+                    @php
+                        $isGuestLimited = (bool) ($isGuestFrameLimit ?? false);
+                        $frameTotalCount = (int) ($totalActiveFrames ?? (method_exists($publicFrames, 'total') ? $publicFrames->total() : $publicFrames->count()));
+                        $hasMoreFrames = ! $isGuestLimited && method_exists($publicFrames, 'hasMorePages') && $publicFrames->hasMorePages();
+                        $nextFramesUrl = (! $isGuestLimited && method_exists($publicFrames, 'nextPageUrl')) ? $publicFrames->nextPageUrl() : null;
+                    @endphp
+                    <div class="mb-6">
+                       
 
-                    <div class="grid grid-cols-2 gap-2 bg-neutral-100 p-2 border border-neutral-300">
-                        <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
-                            <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">MALANG</span>
-                            <span class="text-[9px] font-mono text-neutral-400 absolute top-1 right-1.5 uppercase">Peace</span>
-                            <svg class="w-10 h-10 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="7" r="4"/>
-                                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                                <path d="M9 13l2 2 4-4"/>
-                            </svg>
+                        <div class="flex items-center justify-between mb-2 md:hidden">
+                            <span class="font-mono text-[10px] text-neutral-500 uppercase tracking-wider">Geser frame ke samping &rarr;</span>
                         </div>
-                        <div class="bg-white border border-neutral-300 h-28 flex flex-col items-center justify-center relative overflow-hidden">
-                            <span class="absolute top-1 left-1.5 bg-black text-mint-teal text-[9px] font-mono px-1 py-0.5 font-bold">BANDUNG</span>
-                            <span class="text-[9px] font-mono text-neutral-400 absolute top-1 right-1.5 uppercase">Peace</span>
-                            <svg class="w-10 h-10 text-neutral-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="7" r="4"/>
-                                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                                <path d="M9 13l2 2 4-4"/>
-                            </svg>
+
+                        <div id="homeFramesGrid" class="flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-1 px-1 md:mx-0 md:px-0 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0" style="-webkit-overflow-scrolling: touch;">
+                            @include('partials.home-frame-cards', ['publicFrames' => $publicFrames])
                         </div>
-                    </div>
 
-                    <div class="pt-2 text-center border-t border-neutral-200">
-                        <div class="font-serif italic text-sm text-black">Malang &times; Bandung &bull; 03 Okt 2026</div>
-                        <div class="font-mono text-[9px] text-neutral-500 tracking-wider mt-0.5">SEFRAME PHOTOBOOTH ONLINE</div>
-                    </div>
-                </div>
+                        @if ($isGuestLimited)
+                            @if ($frameTotalCount > $publicFrames->count())
+                                <div class="pt-7 flex flex-col items-center gap-2 text-center">
+                                    <a
+                                        href="{{ route('login') }}"
+                                        class="inline-flex items-center justify-center gap-2.5 px-6 py-3 border border-black bg-white hover:bg-black text-black hover:text-white font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#000] transition"
+                                    >
+                                        <span>Show More Frame ({{ $frameTotalCount - $publicFrames->count() }} Lainnya)</span>
+                                        <span>&rarr;</span>
+                                    </a>
+                                    <span class="font-mono text-[11px] text-neutral-600">
+ <a href="{{ route('login') }}" class="underline font-bold text-black">login untuk lainnya</a>.
+                                    </span>
+                                </div>
+                            @endif
+                        @else
+                            <!-- Infinite Scroll Loader -->
+                            <div id="homeScrollLoader" class="hidden pt-6 flex justify-center" aria-live="polite" aria-busy="true">
+                                <div class="inline-flex items-center gap-3 px-5 py-2.5 border border-black bg-black text-white shadow-[3px_3px_0px_#3cd9b3] font-mono text-xs tracking-wide">
+                                    <span class="w-4 h-4 rounded-full border-2 border-[#3cd9b3] border-t-transparent animate-spin"></span>
+                                    <span class="font-bold uppercase">Memuat Frame Berikutnya...</span>
+                                </div>
+                            </div>
 
-                <div class="mt-3.5 bg-black text-white text-center py-2 text-xs font-medium tracking-wide flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-mint-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    <span>Coba Simulasi</span>
+                            <!-- Sentinel + Show More Button -->
+                            <div
+                                id="homeScrollSentinel"
+                                class="pt-6 flex flex-col items-center gap-3"
+                                data-next-url="{{ $nextFramesUrl }}"
+                                data-has-more="{{ $hasMoreFrames ? '1' : '0' }}"
+                            >
+                                @if ($hasMoreFrames)
+                                    <button
+                                        type="button"
+                                        id="homeShowMoreBtn"
+                                        onclick="loadMoreHomeFrames()"
+                                        class="px-6 py-2.5 border border-black bg-white text-black font-mono text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#000] hover:bg-black hover:text-white transition cursor-pointer"
+                                    >
+                                        Show More Frame &darr;
+                                    </button>
+                                @endif
+
+                                <div id="homeScrollEnd" class="{{ $hasMoreFrames ? 'hidden' : '' }}">
+                                    <span class="inline-flex items-center gap-2 px-4 py-1.5 border border-black bg-[#cdffea] text-black font-mono text-xs font-bold">
+                                        Semua {{ $frameTotalCount }} frame telah ditampilkan
+                                    </span>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                <!-- Mobile Interactive Simulation Bar -->
+                <div class="md:hidden border border-black bg-white p-4 shadow-[4px_4px_0px_#000] flex flex-col gap-3">
+                    <div>
+                        <div class="inline-flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#ffedbe] border border-black text-black">COBA TANPA LOGIN</span>
+                            <span class="font-mono text-[10px] text-neutral-500">SIMULASI KAMERA</span>
+                        </div>
+                        <h3 class="font-sans font-medium text-sm text-black">Tes jepret &amp; pilih kotak frame dulu sebelum undang teman?</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="openPreStudioModal('duo')" class="px-3 py-1.5 text-xs font-mono font-bold border border-black bg-[#cdffea] hover:bg-black hover:text-white text-black transition cursor-pointer">Duo Split &rarr;</button>
+                        <button type="button" onclick="openPreStudioModal('classic')" class="px-3 py-1.5 text-xs font-mono border border-black bg-white hover:bg-black hover:text-white text-black transition cursor-pointer">Classic Strip</button>
+                        <button type="button" onclick="openPreStudioModal('polaroid')" class="px-3 py-1.5 text-xs font-mono border border-black bg-white hover:bg-black hover:text-white text-black transition cursor-pointer">Polaroid</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+
 <section id="cara-kerja" class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-2xl mx-auto text-center mb-14">
@@ -230,352 +367,23 @@
                 </div>
             </div>
         </div>
-    </div>
-</section>
-<section id="frame" class="py-16 md:py-24 bg-neutral-50 border-b border-black">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-end justify-between gap-6 mb-12">
-            <div class="max-w-xl">
-                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">TEMPLAT &amp; SUASANA</span>
-                <h2 class="font-sans font-medium text-3xl sm:text-4xl tracking-tight text-black mt-2 mb-3">
-                    Pilih bingkai yang cocok dengan cerita kalian
-                </h2>
-                <p class="font-sans font-light text-neutral-600 text-base sm:text-lg">
-                    Dari klasik sampai estetik. Satu foto, banyak suasana. Klik kartu mana pun di bawah ini untuk mencoba simulasi langsung di browser!
-                </p>
+
+        <!-- Goal-Gradient Trigger right after Step 1-4 -->
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 border border-black bg-[#cdffea]/45 p-5 sm:p-6">
+            <div>
+                <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-teal-900">LANGKAH 01 DIMULAI DARI SINI</div>
+                <p class="text-sm sm:text-base font-medium text-black mt-0.5">Hanya butuh 1 orang untuk membuka sesi &mdash; temanmu tinggal klik link tanpa daftar.</p>
             </div>
-
-            <x-button class="gap-2" type="button" onclick="openStudioModal('classic')">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                    <circle cx="12" cy="13" r="4"/>
-                </svg>
-                <span>Buka Simulasi Sesi Foto</span>
-            </x-button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @if (!empty($publicFrames) && $publicFrames->isNotEmpty())
-            @php
-                $isGuestLimited = (bool) ($isGuestFrameLimit ?? false);
-                $frameTotalCount = (int) ($totalActiveFrames ?? (method_exists($publicFrames, 'total') ? $publicFrames->total() : $publicFrames->count()));
-                $hasMoreFrames = ! $isGuestLimited && method_exists($publicFrames, 'hasMorePages') && $publicFrames->hasMorePages();
-                $nextFramesUrl = (! $isGuestLimited && method_exists($publicFrames, 'nextPageUrl')) ? $publicFrames->nextPageUrl() : null;
-            @endphp
-            <div class="mb-8 col-span-full">
-                <div class="flex items-center justify-between mb-4 pb-2 border-b border-black/20">
-                    <span class="font-mono text-xs text-neutral-500">
-me                             Frame's Tersedia
-                    </span>
-                </div>
-                <div id="homeFramesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @include('partials.home-frame-cards', ['publicFrames' => $publicFrames])
-                </div>
-
-                @if ($isGuestLimited)
-                    @if ($frameTotalCount > $publicFrames->count())
-                        <div class="pt-6 flex justify-center">
-                            <a
-                                href="{{ route('login') }}"
-                                class="inline-flex items-center gap-2 px-6 py-2.5 border border-black bg-black text-white font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#3cd9b3] hover:bg-neutral-800 transition"
-                            >
-                                Masuk untuk Lihat Semua Frame &rarr;
-                            </a>
-                        </div>
-                    @endif
-                @else
-                    <!-- Infinite Scroll Loader -->
-                    <div id="homeScrollLoader" class="hidden pt-6 flex justify-center" aria-live="polite" aria-busy="true">
-                        <div class="inline-flex items-center gap-3 px-5 py-2.5 border border-black bg-black text-white shadow-[3px_3px_0px_#3cd9b3] font-mono text-xs tracking-wide">
-                            <span class="w-4 h-4 rounded-full border-2 border-[#3cd9b3] border-t-transparent animate-spin"></span>
-                            <span class="font-bold uppercase">Memuat Frame Berikutnya...</span>
-                        </div>
-                    </div>
-
-                    <!-- Sentinel + Show More Button -->
-                    <div
-                        id="homeScrollSentinel"
-                        class="pt-6 flex flex-col items-center gap-3"
-                        data-next-url="{{ $nextFramesUrl }}"
-                        data-has-more="{{ $hasMoreFrames ? '1' : '0' }}"
-                    >
-                        @if ($hasMoreFrames)
-                            <button
-                                type="button"
-                                id="homeShowMoreBtn"
-                                onclick="loadMoreHomeFrames()"
-                                class="px-6 py-2.5 border border-black bg-white text-black font-mono text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#000] hover:bg-black hover:text-white transition cursor-pointer"
-                            >
-                                Show More Frame &darr;
-                            </button>
-                        @endif
-
-                        <div id="homeScrollEnd" class="{{ $hasMoreFrames ? 'hidden' : '' }}">
-                            <span class="inline-flex items-center gap-2 px-4 py-1.5 border border-black bg-[#cdffea] text-black font-mono text-xs font-bold">
-                                Semua {{ $frameTotalCount }} frame telah ditampilkan
-                            </span>
-                        </div>
-                    </div>
-                @endif
-            </div>
-        @endif
-
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('classic')">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-20 bg-white border border-black p-1.5 flex flex-col gap-1">
-                            <div class="h-7 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
-                                <svg class="w-3 h-3 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
-                            </div>
-                            <div class="h-7 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
-                                <svg class="w-3 h-3 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
-                            </div>
-                            <div class="h-7 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
-                                <svg class="w-3 h-3 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
-                            </div>
-                            <div class="text-[6px] font-mono text-center tracking-wider pt-0.5 text-black">SEFRAME</div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-sans font-medium text-lg text-black">Classic Strip</h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-700">Dasar</span>
-                    </div>
-                    <p class="text-xs font-light text-neutral-600 leading-relaxed">
-                        Gaya photobooth strip vertikal klasik yang selalu terasa manis dan abadi.
-                    </p>
-                </div>
-
-                <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                    <span class="font-mono text-[10px] uppercase text-neutral-400">KLIK UNTUK COBA</span>
-                    <span class="font-medium text-black group-hover:underline">Buka Studio &rarr;</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('polaroid')">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-28 bg-white border border-black p-2 pb-6">
-                            <div class="h-20 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
-                                <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <circle cx="12" cy="12" r="4"/>
-                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-sans font-medium text-lg text-black">Polaroid</h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-700">Dasar</span>
-                    </div>
-                    <p class="text-xs font-light text-neutral-600 leading-relaxed">
-                        Hangat dan personal, seperti kenangan cetak yang dipajang di dinding kamar.
-                    </p>
-                </div>
-
-                <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                    <span class="font-mono text-[10px] uppercase text-neutral-400">KLIK UNTUK COBA</span>
-                    <span class="font-medium text-black group-hover:underline">Buka Studio &rarr;</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('film')">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-36 bg-neutral-900 text-white p-2 border border-black flex flex-col gap-1">
-                            <div class="flex justify-between text-[7px] font-mono text-neutral-400">
-                                <span>&bull; KODAK 400 &bull;</span>
-                                <span>#24A</span>
-                            </div>
-                            <div class="h-16 bg-neutral-800 border border-neutral-700 flex items-center justify-center">
-                                <svg class="w-5 h-5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <rect x="2" y="2" width="20" height="20" rx="2"></rect>
-                                    <line x1="7" y1="2" x2="7" y2="22"></line>
-                                    <line x1="17" y1="2" x2="17" y2="22"></line>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-sans font-medium text-lg text-black flex items-center gap-1.5">
-                            <span>Film Roll</span>
-                            <span class="w-2 h-2 rounded-full bg-mint-teal"></span>
-                        </h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Premium</span>
-                    </div>
-                    <p class="text-xs font-light text-neutral-600 leading-relaxed">
-                        Nuansa sinematik berbutir lembut untuk momen yang ingin dikenang lebih lama.
-                    </p>
-                </div>
-
-                <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                    <span class="font-mono text-[10px] uppercase text-neutral-400">KLIK UNTUK COBA</span>
-                    <span class="font-medium text-black group-hover:underline">Buka Studio &rarr;</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('arch')">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-24 h-32 bg-white border border-black rounded-t-full p-2 flex flex-col items-center justify-center">
-                            <svg class="w-8 h-8 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <circle cx="12" cy="7" r="4"/>
-                                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-sans font-medium text-lg text-black">Arch Modern</h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-700">Dasar</span>
-                    </div>
-                    <p class="text-xs font-light text-neutral-600 leading-relaxed">
-                        Lengkung arsitektural kontemporer yang elegan untuk pajangan meja kerja.
-                    </p>
-                </div>
-
-                <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                    <span class="font-mono text-[10px] uppercase text-neutral-400">KLIK UNTUK COBA</span>
-                    <span class="font-medium text-black group-hover:underline">Buka Studio &rarr;</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('duo')">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-36 bg-white border border-black p-2 grid grid-cols-2 gap-1.5">
-                            <div class="h-16 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
-                                <span class="text-[8px] font-mono font-bold">KOTA A</span>
-                            </div>
-                            <div class="h-16 bg-neutral-200 border border-neutral-300 flex items-center justify-center">
-                                <span class="text-[8px] font-mono font-bold">KOTA B</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-sans font-medium text-lg text-black flex items-center gap-1.5">
-                            <span>Duo Split</span>
-                            <span class="w-2 h-2 rounded-full bg-mint-teal"></span>
-                        </h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 border border-mint-teal/50 text-teal-800 font-medium">Favorite LDR</span>
-                    </div>
-                    <p class="text-xs font-light text-neutral-600 leading-relaxed">
-                        Komposisi dua sisi yang menyandingkan kalian berdampingan dalam satu garis tegas.
-                    </p>
-                </div>
-
-                <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                    <span class="font-mono text-[10px] uppercase text-neutral-400">KLIK UNTUK COBA</span>
-                    <span class="font-medium text-black group-hover:underline">Buka Studio &rarr;</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-black p-6 flex flex-col justify-between cursor-pointer hover:bg-neutral-50/50 transition duration-150 group" onclick="openStudioModal('pastel')">
-                <div>
-                    <div class="bg-neutral-100 border border-neutral-300 h-44 mb-5 flex items-center justify-center">
-                        <div class="w-32 bg-[#ffedbe] border border-black p-2 flex flex-col gap-1">
-                            <div class="h-12 bg-white border border-black/30 flex items-center justify-center gap-2 text-xs text-neutral-600">
-                                <svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                </svg>
-                                <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                </svg>
-                                <svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                </svg>
-                            </div>
-                            <div class="text-[8px] font-serif italic text-center">Pastel Romance</div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-sans font-medium text-lg text-black">Pastel Playful</h3>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-700">Dasar</span>
-                    </div>
-                    <p class="text-xs font-light text-neutral-600 leading-relaxed">
-                        Warna pastel lembut dan stiker riang untuk sahabat atau perayaan tanggal jadian.
-                    </p>
-                </div>
-
-                <div class="mt-6 pt-3 border-t border-neutral-200 flex items-center justify-between text-xs">
-                    <span class="font-mono text-[10px] uppercase text-neutral-400">KLIK UNTUK COBA</span>
-                    <span class="font-medium text-black group-hover:underline">Buka Studio &rarr;</span>
-                </div>
-            </div>
+            <a
+                href="{{ auth()->check() ? route('dashboard') : route('register') }}"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-black text-white border border-black font-sans text-xs sm:text-sm font-semibold shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 transition whitespace-nowrap"
+            >
+                <span>Buka Sesi Foto Sekarang</span>
+                <span>&rarr;</span>
+            </a>
         </div>
     </div>
 </section>
-<section class="py-16 md:py-24 bg-white border-b border-black">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="max-w-2xl mx-auto text-center mb-12">
-            <h2 class="font-sans font-medium text-3xl sm:text-4xl tracking-tight text-black mt-2 mb-4">
-                Tangkapan layar video call tidak pernah terasa seperti foto berdua
-            </h2>
-            <p class="font-sans font-light text-neutral-600 text-base sm:text-lg">
-           Kini, kita mencoba berbagai cara untuk mengabadikan momen bersama orang tersayang yang jauh. Tapi hasilnya selalu ada yang kurang.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <div class="bg-neutral-50 border border-neutral-300 p-8 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between pb-3 border-b border-neutral-300 mb-6">
-                        <span class="text-xs font-mono font-semibold tracking-wider text-neutral-500 uppercase">CARA LAMA</span>
-                        <span class="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xs font-bold">&times;</span>
-                    </div>
-                    <ul class="space-y-4 text-sm font-light text-neutral-700">
-                        <li class="flex items-start gap-3">
-                            <span class="text-neutral-400 mt-0.5">&bull;</span>
-                            <span>Screenshot video call: buram, pixelated, wajah tertutup ikon panggilan dan baterai.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-neutral-400 mt-0.5">&bull;</span>
-                            <span>Edit foto sendiri: repot, potong sana-sini, warna kulit dan pencahayaan tidak serasi.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-neutral-400 mt-0.5">&bull;</span>
-                            <span>Kamera terpisah: satu tersenyum, satu belum siap karena aba-aba terlambat.</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="mt-8 pt-4 border-t border-neutral-200">
-                    <span class="text-xs font-serif italic text-neutral-500">"Punya foto bareng, tapi rasanya tetap jauh."</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-black p-8 flex flex-col justify-between relative">
-                <div>
-                    <div class="flex items-center justify-between pb-3 border-b border-black mb-6">
-                        <span class="text-xs font-mono font-semibold tracking-wider text-black uppercase">DENGAN SEFRAME</span>
-                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-teal-800 flex items-center justify-center text-xs font-bold">&#10003;</span>
-                    </div>
-                    <ul class="space-y-4 text-sm font-light text-neutral-800">
-                        <li class="flex items-start gap-3">
-                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                            <span>Kamera masing-masing aktif bersamaan di dalam satu frame yang kalian pilih.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                            <span>Hitung mundur sinkron: 3... 2... 1... senyum serentak tanpa jeda waktu.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-teal-600 font-bold mt-0.5">&#10003;</span>
-                            <span>Hasil beresolusi tinggi langsung siap disimpan, dicetak, atau dipajang di kamar.</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="mt-8 pt-4 border-t border-black/10">
-                    <span class="text-xs font-serif italic text-black font-medium">"Satu bingkai yang benar-benar berdua."</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
 <section id="fitur" class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-7xl mx-auto px-6">
         <div class="max-w-2xl mx-auto text-center mb-14">
@@ -672,27 +480,6 @@ me                             Frame's Tersedia
 </section>
 
 
-<section class="py-16 md:py-20 bg-neutral-50 border-b border-black">
-    <div class="max-w-4xl mx-auto px-6">
-        <div class="bg-white border border-black p-8 md:p-10 flex flex-col md:flex-row gap-8 items-start">
-            <div class="w-12 h-12 rounded-full border border-black flex items-center justify-center flex-shrink-0 bg-white">
-                <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-            </div>
-            <div>
-                <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">PRIVASI ADALAH PRIORITAS UTAMA</span>
-                <h3 class="font-sans font-medium text-2xl text-black mt-1 mb-3">Foto kalian adalah milik kalian berdua. Titik.</h3>
-                <p class="text-sm font-light text-neutral-600 leading-relaxed mb-4">
-                    Foto diproses langsung di peramban  dan tidak pernah disimpan di server kami tanpa izin. Tautan sesi kalian terenkripsi, hanya bisa diakses oleh orang yang kamu bagikan tautan, dan otomatis kedaluwarsa setelah sesi selesai.
-                </p>
-                
-            </div>
-        </div>
-    </div>
-</section>
-
 <section class="py-16 md:py-24 bg-white border-b border-black">
     <div class="max-w-4xl mx-auto px-6 text-center">
         <span class="text-xs uppercase tracking-widest text-neutral-500 font-mono">CERITA MEREKA</span>
@@ -784,27 +571,31 @@ me                             Frame's Tersedia
             Jangan tunggu sampai tiket liburan terbeli. Buat satu momen hari ini, dari tempat kalian masing-masing.
         </p>
 
-        <div class="flex flex-wrap items-center justify-center gap-4">
-            <x-button class="text-base h-12 px-8" type="button" onclick="openStudioModal('classic')">
-                <span>Coba Simulasi Sesi Foto Sekarang</span>
-            </x-button>
-            @auth
-                <x-button variant="secondary" class="text-base h-12 px-8 bg-white" href="{{ route('dashboard') }}">
-                    Masuk ke Dashboard
-                </x-button>
-            @else
-                <x-button variant="secondary" class="text-base h-12 px-8 bg-white" href="{{ route('register') }}">
-                    Daftar Akun Gratis
-                </x-button>
-                <x-button variant="secondary" class="text-base h-12 px-8 bg-white border-black gap-2" href="{{ route('creator.register') }}">
-                    <span>Daftar Sebagai Creator</span>
-                    <span class="font-serif italic text-teal-700">&rarr;</span>
-                </x-button>
-            @endauth
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <a
+                href="{{ auth()->check() ? route('dashboard') : route('register') }}"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-13 px-8 bg-black text-white border border-black font-sans font-semibold text-base shadow-[4px_4px_0px_#3cd9b3] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#3cd9b3] transition"
+            >
+                <span class="w-2.5 h-2.5 rounded-full bg-[#3cd9b3] animate-pulse"></span>
+                <span>Mulai Sesi Foto Sekarang</span>
+                <span>&rarr;</span>
+            </a>
+            <button
+                type="button"
+                onclick="openStudioModal('classic')"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-13 px-7 bg-white hover:bg-neutral-100 text-black border border-black font-sans font-medium text-base transition cursor-pointer"
+            >
+                <span>Tes Kamera Simulasi</span>
+            </button>
         </div>
-        <p class="text-xs font-light text-neutral-500 mt-4">
-            Gratis &middot; Tidak butuh kartu kredit &middot; Siap dalam hitungan detik
+        <p class="text-xs font-light text-neutral-600 mt-4">
+            Gratis 3 Token Percobaan &middot; Tidak butuh kartu kredit &middot; Link sesi siap dalam 5 detik
         </p>
+        @guest
+            <p class="text-xs font-mono text-neutral-500 mt-2">
+                Desainer atau ilustrator? <a href="{{ route('creator.register') }}" class="text-black font-semibold underline hover:text-teal-800">Daftar Sebagai Creator &rarr;</a>
+            </p>
+        @endguest
     </div>
 </section>
 
@@ -812,7 +603,7 @@ me                             Frame's Tersedia
     <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M3 5C3 3.89543 3.89543 3 5 3H11V21H5C3.89543 21 3 20.1046 3 19V5Z" stroke="#000000" stroke-width="1.75"/>
                     <path d="M13 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H13V3Z" stroke="#000000" stroke-width="1.75"/>
                     <circle cx="12" cy="12" r="3" fill="#000000"/>
@@ -831,41 +622,159 @@ me                             Frame's Tersedia
             <a href="#cara-kerja" class="hover:text-black transition">CARA KERJA</a>
             <a href="#frame" class="hover:text-black transition">FRAME</a>
             <a href="#fitur" class="hover:text-black transition">FITUR</a>
-            <a href="#harga" class="hover:text-black transition">HARGA</a>
+            <a href="#faq" class="hover:text-black transition">FAQ</a>
             <a href="{{ route('creator.register') }}" class="hover:text-black text-black font-semibold transition">GABUNG CREATOR &rarr;</a>
         </div>
     </div>
 
-<div id="photo-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onclick="handleBackdropClick(event)">
-    <div class="bg-white border border-black max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-modal-in" onclick="event.stopPropagation()">
-        <div class="px-6 py-4 border-b border-black flex items-center justify-between bg-white flex-shrink-0">
-            <div class="flex items-center gap-3">
-                <span class="w-3 h-3 rounded-full bg-mint-teal inline-block animate-ping"></span>
-                <div>
-                    <h3 class="font-sans font-medium text-base text-black flex items-center gap-2">
-                        <span>SEFRAME Live Simulation Studio</span>
-                    </h3>
-                    <p class="text-xs font-light text-neutral-500">Simulasi kamera langsung &mdash; seluruh kotak menggunakan kamera perangkat Anda sendiri</p>
+<!-- Modal Pilihan Sebelum Masuk Sesi Simulasi -->
+<div id="pre-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-black/60 backdrop-blur-sm" onclick="if (event.target === this) closePreStudioModal();">
+    <div class="bg-white border-2 border-black max-w-2xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-[6px_6px_0px_#000] animate-modal-in" onclick="event.stopPropagation()">
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-black flex items-center justify-between bg-white flex-shrink-0">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span id="pre-studio-step-badge" class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border border-black bg-[#cdffea] text-black">LANGKAH 1 / 2</span>
+                    <span class="font-mono text-[10px] text-neutral-500 uppercase">SEBELUM MASUK SESI</span>
                 </div>
+                <h3 id="pre-studio-modal-title" class="font-sans font-semibold text-base sm:text-lg text-black mt-1">Pilih Jumlah Kotak Frame</h3>
             </div>
-
-            <button type="button" class="w-8 h-8 rounded-full border border-black flex items-center justify-center text-sm hover:bg-black hover:text-white transition" onclick="closeStudioModal()">
+            <button type="button" class="w-8 h-8 rounded-full border border-black flex items-center justify-center text-sm hover:bg-black hover:text-white transition cursor-pointer shrink-0" onclick="closePreStudioModal()">
                 &times;
             </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto bg-neutral-50 flex-grow">
-            <div class="lg:col-span-7 flex flex-col justify-between">
+        <div class="p-4 sm:p-6 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-neutral-50" style="-webkit-overflow-scrolling: touch;">
+            <!-- Step 1: Pilih Jumlah Kotak -->
+            <div id="pre-studio-step-1" class="space-y-3">
+                <p class="text-xs font-mono text-neutral-600">Pilih jumlah kotak foto terlebih dahulu (1&ndash;8 kotak), lalu pilih desain frame yang sesuai.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    @for ($boxNum = 1; $boxNum <= 8; $boxNum++)
+                        @php $slotDbCount = (int) ($slotFrameCounts[$boxNum] ?? 0); @endphp
+                        <button
+                            type="button"
+                            id="pre-box-btn-{{ $boxNum }}"
+                            onclick="selectPreStudioBoxCount({{ $boxNum }}, true)"
+                            class="p-3 border border-black text-left transition cursor-pointer flex flex-col justify-between gap-1.5 {{ $boxNum === 4 ? 'bg-black text-white shadow-[3px_3px_0px_#3cd9b3]' : 'bg-white text-black hover:bg-neutral-100' }}"
+                        >
+                            <div class="flex items-center justify-between w-full">
+                                <span class="font-mono text-sm font-bold">{{ $boxNum }} Kotak</span>
+                                <span class="text-[10px] font-mono opacity-80">{{ $boxNum }} Take</span>
+                            </div>
+                            <span class="inline-block w-fit px-1.5 py-0.5 text-[10px] font-mono font-bold border border-current {{ $boxNum === 4 ? 'bg-[#3cd9b3] text-black border-black' : 'bg-[#cdffea] text-black border-black/50' }}">
+                                {{ $slotDbCount }} Frame
+                            </span>
+                        </button>
+                    @endfor
+                </div>
+            </div>
+
+            <!-- Step 2: Pilih Frame Sesuai Isi Kotak -->
+            <div id="pre-studio-step-2" class="hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-neutral-200">
+                    <div class="flex items-center gap-2">
+                        <span id="pre-studio-chosen-box-label" class="text-xs font-mono font-bold uppercase tracking-wider text-black">Frame untuk 4 Kotak</span>
+                        <span id="pre-studio-frame-count-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 border border-black bg-[#cdffea] text-black">0 Frame</span>
+                    </div>
+                    <button type="button" onclick="goToPreStudioStep(1)" class="text-xs font-mono font-bold underline text-black hover:text-emerald-700 cursor-pointer">
+                        &larr; Ganti Jumlah Kotak
+                    </button>
+                </div>
+
+                <div id="pre-studio-frame-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+                <div id="pre-studio-fallback-styles" class="hidden pt-2">
+                    <span class="block text-[11px] font-mono text-neutral-500 mb-2">Belum ada frame database untuk jumlah kotak ini. Pilih gaya strip simulasi:</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        @foreach ([
+                            'classic' => 'Classic Strip',
+                            'polaroid' => 'Polaroid',
+                            'film' => 'Film Roll',
+                            'arch' => 'Arch',
+                            'duo' => 'Duo Split',
+                            'pastel' => 'Pastel Dots',
+                        ] as $fKey => $fLabel)
+                            <button
+                                type="button"
+                                id="pre-frame-btn-{{ $fKey }}"
+                                onclick="selectPreStudioFrame('{{ $fKey }}')"
+                                class="px-3 py-2 border border-black text-xs font-mono font-bold transition cursor-pointer text-center {{ $fKey === 'duo' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100' }}"
+                            >
+                                {{ $fLabel }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-6 py-4 border-t border-black bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="text-xs font-mono text-neutral-600">
+                Pilihan: <strong id="pre-studio-summary" class="text-black">4 Kotak</strong>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="pre-studio-back-btn" onclick="goToPreStudioStep(1)" class="hidden px-4 py-2.5 border border-black bg-white text-black text-xs font-mono font-bold hover:bg-neutral-100 transition cursor-pointer">
+                    &larr; Kembali
+                </button>
+                <button type="button" id="pre-studio-cancel-btn" onclick="closePreStudioModal()" class="px-4 py-2.5 border border-black bg-white text-black text-xs font-mono font-bold hover:bg-neutral-100 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="pre-studio-next-btn" onclick="goToPreStudioStep(2)" class="px-5 py-2.5 border border-black bg-black text-white text-xs sm:text-sm font-sans font-semibold shadow-[3px_3px_0px_#3cd9b3] hover:-translate-y-0.5 transition cursor-pointer">
+                    Lanjut Pilih Frame &rarr;
+                </button>
+                <button type="button" id="pre-studio-enter-btn" onclick="confirmPreStudioAndEnter()" class="hidden px-5 py-2.5 border border-black bg-black text-white text-xs sm:text-sm font-sans font-semibold shadow-[3px_3px_0px_#3cd9b3] hover:-translate-y-0.5 transition cursor-pointer">
+                    Masuk Sesi &amp; Aktifkan Kamera &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="photo-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm" onclick="handleBackdropClick(event)">
+    <div class="bg-white border border-black max-w-5xl w-full max-h-[92dvh] flex flex-col overflow-hidden animate-modal-in" onclick="event.stopPropagation()">
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-black flex items-center justify-between bg-white flex-shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="w-3 h-3 rounded-full bg-mint-teal inline-block animate-ping shrink-0"></span>
+                <div class="min-w-0">
+                    <h3 class="font-sans font-medium text-sm sm:text-base text-black flex items-center gap-2 truncate">
+                        <span>SEFRAME Live Simulation Studio</span>
+                    </h3>
+                </div>
+            </div>
+
+            <button type="button" class="w-8 h-8 rounded-full border border-black flex items-center justify-center text-sm hover:bg-black hover:text-white transition shrink-0 cursor-pointer" onclick="closeStudioModal()">
+                &times;
+            </button>
+        </div>
+
+        <div id="photo-studio-scroll-body" class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 p-4 sm:p-5 md:p-6 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-neutral-50" style="-webkit-overflow-scrolling: touch;">
+            <!-- KIRI (Tablet & Desktop) / ATAS (Mobile Scroll): Simulasi Foto -->
+            <div class="md:col-span-7 min-w-0 flex flex-col justify-between">
                 <div>
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <span class="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-2">PILIH TEMPLAT FRAME:</span>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" id="tab-classic" class="frame-tab-btn active px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('classic')">Classic Strip</button>
-                            <button type="button" id="tab-polaroid" class="frame-tab-btn px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('polaroid')">Polaroid</button>
-                            <button type="button" id="tab-film" class="frame-tab-btn px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('film')">Film Roll</button>
-                            <button type="button" id="tab-arch" class="frame-tab-btn px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('arch')">Arch</button>
-                            <button type="button" id="tab-duo" class="frame-tab-btn px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('duo')">Duo Split</button>
-                            <button type="button" id="tab-pastel" class="frame-tab-btn px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('pastel')">Pastel Dots</button>
+                        <div class="flex flex-nowrap md:flex-wrap gap-2 overflow-x-auto pb-1">
+                            <button type="button" id="tab-classic" class="frame-tab-btn active shrink-0 px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('classic')">Classic Strip</button>
+                            <button type="button" id="tab-polaroid" class="frame-tab-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('polaroid')">Polaroid</button>
+                            <button type="button" id="tab-film" class="frame-tab-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('film')">Film Roll</button>
+                            <button type="button" id="tab-arch" class="frame-tab-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('arch')">Arch</button>
+                            <button type="button" id="tab-duo" class="frame-tab-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('duo')">Duo Split</button>
+                            <button type="button" id="tab-pastel" class="frame-tab-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium border border-black transition" onclick="switchStudioFrame('pastel')">Pastel Dots</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-2">JUMLAH KOTAK FRAME (1&ndash;8 KOTAK):</span>
+                        <div id="studio-box-count-tabs" class="flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto pb-1">
+                            @for ($boxCount = 1; $boxCount <= 8; $boxCount++)
+                                <button
+                                    type="button"
+                                    id="box-count-btn-{{ $boxCount }}"
+                                    onclick="setStudioBoxCount({{ $boxCount }})"
+                                    class="shrink-0 px-3 py-1 rounded-full text-xs font-mono font-bold border border-black transition cursor-pointer {{ $boxCount === 4 ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100' }}"
+                                >
+                                    {{ $boxCount }} Kotak
+                                </button>
+                            @endfor
                         </div>
                     </div>
 
@@ -884,7 +793,7 @@ me                             Frame's Tersedia
                         </div>
                     </div>
 
-                    <div id="camera-booth-stage" class="relative bg-black border border-neutral-800 p-4 rounded-none grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div id="camera-booth-stage" class="relative bg-black border border-neutral-800 p-2.5 sm:p-4 rounded-none grid grid-cols-2 gap-2.5 sm:gap-4">
                         <div id="studio-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-75 z-40"></div>
 
                         <div id="studio-countdown" class="absolute inset-0 hidden items-center justify-center font-sans font-bold text-7xl text-white z-30 pointer-events-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">3</div>
@@ -935,25 +844,27 @@ me                             Frame's Tersedia
 
                 <div class="mt-4 flex flex-col gap-2.5">
                     <x-button class="w-full h-11 text-sm font-medium gap-2" type="button" id="btn-studio-shutter" onclick="triggerStudioShutter()">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg id="btn-studio-shutter-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                        <span>Jepret Serentak (Take <span id="btn-take-num">1</span>)</span>
+                        <span id="btn-studio-shutter-label">Jepret Otomatis (Kotak <span id="btn-take-num">1</span>/<span id="btn-take-max">4</span>)</span>
                     </x-button>
 
                     <div class="flex gap-2">
                         <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="resetStudioTakes()">
                             Reset Ulang
                         </x-button>
-                        <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="fillAllRandomTakes()">Auto-Fill 4 Take</x-button>
+                        <x-button variant="secondary" class="flex-1 h-8 text-xs bg-white" type="button" onclick="fillAllRandomTakes()">
+                            <span id="btn-studio-autofill-label">Auto-Fill 4 Take</span>
+                        </x-button>
                     </div>
                 </div>
             </div>
 
-            <div class="lg:col-span-5 flex flex-col items-center">
+            <!-- KANAN (Tablet & Desktop) / BAWAH (Mobile Scroll): Hasil Frame & Unduh -->
+            <div class="md:col-span-5 min-w-0 flex flex-col items-center md:sticky md:top-0 md:self-start pt-2 md:pt-0 border-t border-black/15 md:border-t-0">
                 <div class="w-full flex justify-between items-center mb-3">
-                    <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-500">HASIL BINGKAI LIVE</span>
 
                     <div class="flex items-center gap-1.5">
                         <span class="w-5 h-5 rounded-full border border-black cursor-pointer bg-white transition hover:scale-110 active-swatch ring-2 ring-black" onclick="setStudioPaperColor('#ffffff')" title="Putih"></span>
@@ -964,25 +875,37 @@ me                             Frame's Tersedia
                     </div>
                 </div>
 
+                <div id="studio-active-db-frame-badge" class="hidden w-full max-w-[320px] mb-2 px-2.5 py-1 border border-black bg-[#cdffea] text-[11px] font-mono font-bold text-black flex items-center justify-between gap-2">
+                    <span id="studio-active-db-frame-name" class="truncate">Frame Terpilih</span>
+                </div>
+
                 <div id="studio-rendered-strip" class="w-full max-w-[320px] bg-white border border-black p-4 flex flex-col transition-colors duration-200">
-                    <div id="rendered-strip-header" class="text-center pb-2 mb-2 border-b border-neutral-200">
-                        <div id="rendered-strip-title" class="font-mono text-[10px] font-bold tracking-wider text-black">
-                            SEFRAME PHOTOBOOTH &bull; CLASSIC STRIP
-                        </div>
+                    <!-- Frame Database Stage (Aktif ketika frame database terpilih) -->
+                    <div id="studio-db-frame-stage" class="hidden relative w-full bg-white border border-black overflow-hidden mx-auto">
+                        <div id="studio-db-frame-slots" class="absolute inset-0 z-10"></div>
+                        <img id="studio-db-frame-overlay" src="" alt="Frame Terpilih" class="relative z-20 w-full h-full object-fill block pointer-events-none" />
                     </div>
 
-                    <div id="rendered-slots-container" class="flex flex-col gap-2">
-                        <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-1">
-                            <span class="text-neutral-400 text-xs font-light">Take 1 Kosong</span>
+                    <div id="studio-classic-strip-body">
+                        <div id="rendered-strip-header" class="text-center pb-2 mb-2 border-b border-neutral-200">
+                            <div id="rendered-strip-title" class="font-mono text-[10px] font-bold tracking-wider text-black">
+                                SEFRAME PHOTOBOOTH &bull; CLASSIC STRIP
+                            </div>
                         </div>
-                        <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-2">
-                            <span class="text-neutral-400 text-xs font-light">Take 2 Kosong</span>
-                        </div>
-                        <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-3">
-                            <span class="text-neutral-400 text-xs font-light">Take 3 Kosong</span>
-                        </div>
-                        <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-4">
-                            <span class="text-neutral-400 text-xs font-light">Take 4 Kosong</span>
+
+                        <div id="rendered-slots-container" class="flex flex-col gap-2">
+                            <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-1">
+                                <span class="text-neutral-400 text-xs font-light">Take 1 Kosong</span>
+                            </div>
+                            <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-2">
+                                <span class="text-neutral-400 text-xs font-light">Take 2 Kosong</span>
+                            </div>
+                            <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-3">
+                                <span class="text-neutral-400 text-xs font-light">Take 3 Kosong</span>
+                            </div>
+                            <div class="rendered-photo-slot bg-neutral-100 border border-neutral-300 h-24 flex items-center justify-center relative overflow-hidden" id="slot-4">
+                                <span class="text-neutral-400 text-xs font-light">Take 4 Kosong</span>
+                            </div>
                         </div>
                     </div>
 
@@ -1013,7 +936,7 @@ me                             Frame's Tersedia
                             class="h-9 px-3 rounded-full border border-black bg-[#cdffea] hover:bg-emerald-300 text-black text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
                         >
                             <span id="studio-anim-toggle-icon">&#9654;</span>
-                            <span id="studio-anim-toggle-text">Play Animasi</span>
+                            <span id="studio-anim-toggle-text">Live Photo</span>
                         </button>
                         <button
                             type="button"
@@ -1059,6 +982,9 @@ me                             Frame's Tersedia
         partnerPose: 'smile',
         takes: [null, null, null, null],
         isShutterActive: false,
+        autoSequenceActive: false,
+        countdownTimer: null,
+        nextTakeTimer: null,
         cameraStream: null,
         cameraActive: false,
         isMirrored: true
@@ -1103,7 +1029,7 @@ me                             Frame's Tersedia
     async function startStudioCamera() {
         if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
             studioState.cameraActive = false;
-            updateStudioCameraUI(false, 'Kamera butuh HTTPS / localhost');
+            updateStudioCameraUI(false, '');
             return false;
         }
 
@@ -1183,13 +1109,287 @@ me                             Frame's Tersedia
         return capCanvas.toDataURL('image/jpeg', 0.9);
     }
 
+    // Daftar Frame Aktif dari Database untuk dipilih sesuai jumlah kotak (di-load lazy agar halaman / ringan & cepat)
+    let studioCatalogFrames = [];
+    let studioCatalogLoaded = false;
+    let studioCatalogPromise = null;
+
+    async function ensureStudioCatalogLoaded() {
+        if (studioCatalogLoaded) return studioCatalogFrames;
+        if (studioCatalogPromise) return studioCatalogPromise;
+
+        studioCatalogPromise = fetch('{{ route('studio.frames') }}', {
+            headers: { 'Accept': 'application/json' }
+        })
+            .then((res) => (res.ok ? res.json() : []))
+            .then((data) => {
+                studioCatalogFrames = Array.isArray(data) ? data : [];
+                studioCatalogLoaded = true;
+                return studioCatalogFrames;
+            })
+            .catch(() => {
+                studioCatalogFrames = [];
+                studioCatalogLoaded = true;
+                return studioCatalogFrames;
+            });
+
+        return studioCatalogPromise;
+    }
+
+    // Ubah jumlah kotak frame simulasi (1-8 kotak)
+    function setStudioBoxCount(count) {
+        const clamped = Math.max(1, Math.min(8, parseInt(count, 10) || 4));
+        stopStudioShutterSequence();
+        stopStudioAnimation();
+        studioState.maxTakes = clamped;
+
+        if (!studioState.selectedDbFrame || Number(studioState.selectedDbFrame.slot_count) !== clamped) {
+            const matched = studioCatalogFrames.find((f) => Number(f.slot_count) === clamped) || null;
+            studioState.selectedDbFrame = matched;
+        }
+
+        const nextTakes = [];
+        for (let i = 0; i < clamped; i++) {
+            nextTakes.push(studioState.takes[i] || null);
+        }
+        studioState.takes = nextTakes;
+        if (studioState.currentTake > clamped) {
+            studioState.currentTake = 1;
+        }
+
+        updateStudioShutterButtonUI();
+
+        const autoFillLabel = document.getElementById('btn-studio-autofill-label');
+        if (autoFillLabel) autoFillLabel.textContent = `Auto-Fill ${clamped} Take`;
+
+        for (let n = 1; n <= 8; n++) {
+            const btn = document.getElementById(`box-count-btn-${n}`);
+            if (!btn) continue;
+            if (n === clamped) {
+                btn.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-mono font-bold border border-black transition cursor-pointer bg-black text-white';
+            } else {
+                btn.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-mono font-bold border border-black transition cursor-pointer bg-white text-black hover:bg-neutral-100';
+            }
+        }
+
+        renderAllTakes();
+    }
+
+    // Pre-Session State & Modal (Sebelum Masuk Sesi Simulasi)
+    const preStudioState = {
+        step: 1,
+        boxCount: 4,
+        frameType: 'duo',
+        selectedDbFrameId: null,
+    };
+
+    const preStudioFrameLabels = {
+        classic: 'Classic Strip',
+        polaroid: 'Polaroid',
+        film: 'Film Roll',
+        arch: 'Arch',
+        duo: 'Duo Split',
+        pastel: 'Pastel Dots',
+    };
+
+    function getPreSelectedDbFrame() {
+        if (!preStudioState.selectedDbFrameId) return null;
+        return studioCatalogFrames.find((f) => Number(f.id) === Number(preStudioState.selectedDbFrameId)) || null;
+    }
+
+    function updatePreStudioSummary() {
+        const el = document.getElementById('pre-studio-summary');
+        if (!el) return;
+        if (preStudioState.step === 1) {
+            el.textContent = `${preStudioState.boxCount} Kotak`;
+            return;
+        }
+        const dbFrame = getPreSelectedDbFrame();
+        const label = dbFrame ? dbFrame.title : (preStudioFrameLabels[preStudioState.frameType] || 'Classic Strip');
+        el.textContent = `${preStudioState.boxCount} Kotak • ${label}`;
+    }
+
+    function goToPreStudioStep(stepNum) {
+        preStudioState.step = stepNum === 2 ? 2 : 1;
+        const step1El = document.getElementById('pre-studio-step-1');
+        const step2El = document.getElementById('pre-studio-step-2');
+        const badgeEl = document.getElementById('pre-studio-step-badge');
+        const titleEl = document.getElementById('pre-studio-modal-title');
+        const backBtn = document.getElementById('pre-studio-back-btn');
+        const cancelBtn = document.getElementById('pre-studio-cancel-btn');
+        const nextBtn = document.getElementById('pre-studio-next-btn');
+        const enterBtn = document.getElementById('pre-studio-enter-btn');
+        const chosenBoxLabel = document.getElementById('pre-studio-chosen-box-label');
+
+        const isStep2 = preStudioState.step === 2;
+        if (step1El) step1El.classList.toggle('hidden', isStep2);
+        if (step2El) step2El.classList.toggle('hidden', !isStep2);
+        if (backBtn) backBtn.classList.toggle('hidden', !isStep2);
+        if (cancelBtn) cancelBtn.classList.toggle('hidden', isStep2);
+        if (nextBtn) nextBtn.classList.toggle('hidden', isStep2);
+        if (enterBtn) enterBtn.classList.toggle('hidden', !isStep2);
+        if (badgeEl) badgeEl.textContent = isStep2 ? 'LANGKAH 2 / 2' : 'LANGKAH 1 / 2';
+        if (titleEl) titleEl.textContent = isStep2 ? `Pilih Frame (${preStudioState.boxCount} Kotak)` : 'Pilih Jumlah Kotak Frame';
+        if (chosenBoxLabel) chosenBoxLabel.textContent = `Frame untuk ${preStudioState.boxCount} Kotak`;
+
+        if (isStep2) {
+            renderPreStudioFramesForBox(preStudioState.boxCount, true);
+            if (!studioCatalogLoaded) {
+                ensureStudioCatalogLoaded().then(() => {
+                    if (preStudioState.step === 2) {
+                        renderPreStudioFramesForBox(preStudioState.boxCount, false);
+                    }
+                });
+            }
+        }
+        updatePreStudioSummary();
+    }
+
+    function selectPreStudioDbFrame(frameId) {
+        preStudioState.selectedDbFrameId = Number(frameId);
+        renderPreStudioFramesForBox(preStudioState.boxCount, true);
+        updatePreStudioSummary();
+    }
+
+    function renderPreStudioFramesForBox(boxCount, keepSelected = false) {
+        const listEl = document.getElementById('pre-studio-frame-list');
+        const badgeEl = document.getElementById('pre-studio-frame-count-badge');
+        const fallbackEl = document.getElementById('pre-studio-fallback-styles');
+        if (!listEl) return;
+
+        if (!studioCatalogLoaded) {
+            listEl.classList.remove('hidden');
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+            if (badgeEl) badgeEl.textContent = 'Memuat...';
+            listEl.innerHTML = '<div class="col-span-full py-6 text-center text-xs font-mono text-neutral-500">Memuat daftar frame...</div>';
+            return;
+        }
+
+        const matching = studioCatalogFrames.filter((f) => Number(f.slot_count) === Number(boxCount));
+        if (badgeEl) badgeEl.textContent = `${matching.length} Frame`;
+
+        if (matching.length === 0) {
+            preStudioState.selectedDbFrameId = null;
+            listEl.innerHTML = '';
+            listEl.classList.add('hidden');
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+            updatePreStudioSummary();
+            return;
+        }
+
+        listEl.classList.remove('hidden');
+        if (fallbackEl) fallbackEl.classList.add('hidden');
+
+        const stillValid = keepSelected && matching.some((f) => Number(f.id) === Number(preStudioState.selectedDbFrameId));
+        if (!stillValid) {
+            preStudioState.selectedDbFrameId = matching[0].id;
+        }
+
+        listEl.innerHTML = '';
+        matching.forEach((f) => {
+            const isSelected = Number(f.id) === Number(preStudioState.selectedDbFrameId);
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.onclick = () => selectPreStudioDbFrame(f.id);
+            card.className = `p-2 border border-black text-left transition cursor-pointer flex flex-col gap-1.5 ${
+                isSelected ? 'bg-black text-white shadow-[3px_3px_0px_#3cd9b3]' : 'bg-white text-black hover:bg-neutral-100'
+            }`;
+            card.innerHTML = `
+                <div class="w-full h-24 bg-neutral-100 border border-black/30 flex items-center justify-center overflow-hidden p-1">
+                    <img src="${f.overlay_url}" alt="${f.title}" class="max-h-full max-w-full object-contain" />
+                </div>
+                <div class="w-full">
+                    <div class="text-[11px] font-sans font-semibold truncate">${f.title}</div>
+                    <div class="flex items-center justify-between text-[9px] font-mono opacity-80 mt-0.5">
+                        <span>${f.slot_count} Kotak</span>
+                        <span>${f.aspect_ratio || 'Strip'}</span>
+                    </div>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+        updatePreStudioSummary();
+    }
+
+    function selectPreStudioBoxCount(count, advanceToStep2 = false) {
+        preStudioState.boxCount = Math.max(1, Math.min(8, parseInt(count, 10) || 4));
+        for (let n = 1; n <= 8; n++) {
+            const btn = document.getElementById(`pre-box-btn-${n}`);
+            if (!btn) continue;
+            if (n === preStudioState.boxCount) {
+                btn.className = 'p-3 border border-black text-left transition cursor-pointer flex flex-col justify-between gap-1.5 bg-black text-white shadow-[3px_3px_0px_#3cd9b3]';
+            } else {
+                btn.className = 'p-3 border border-black text-left transition cursor-pointer flex flex-col justify-between gap-1.5 bg-white text-black hover:bg-neutral-100';
+            }
+        }
+        renderPreStudioFramesForBox(preStudioState.boxCount, false);
+        if (advanceToStep2) {
+            goToPreStudioStep(2);
+        } else {
+            updatePreStudioSummary();
+        }
+    }
+
+    function selectPreStudioFrame(frameType) {
+        preStudioState.frameType = frameType || 'duo';
+        Object.keys(preStudioFrameLabels).forEach((k) => {
+            const btn = document.getElementById(`pre-frame-btn-${k}`);
+            if (!btn) return;
+            if (k === preStudioState.frameType) {
+                btn.className = 'px-3 py-2 border border-black text-xs font-mono font-bold transition cursor-pointer text-center bg-black text-white';
+            } else {
+                btn.className = 'px-3 py-2 border border-black text-xs font-mono font-bold transition cursor-pointer text-center bg-white text-black hover:bg-neutral-100';
+            }
+        });
+        updatePreStudioSummary();
+    }
+
+    function openPreStudioModal(defaultFrame = 'duo') {
+        const defaultSlot = studioState.maxTakes || 2;
+        selectPreStudioFrame(defaultFrame || 'duo');
+        selectPreStudioBoxCount(defaultSlot, false);
+        goToPreStudioStep(1);
+        const modal = document.getElementById('pre-studio-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+        if (!studioCatalogLoaded) {
+            ensureStudioCatalogLoaded().then(() => {
+                if (preStudioState.step === 2) {
+                    renderPreStudioFramesForBox(preStudioState.boxCount, false);
+                }
+            });
+        }
+    }
+
+    function closePreStudioModal() {
+        const modal = document.getElementById('pre-studio-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function confirmPreStudioAndEnter() {
+        const chosenFrame = preStudioState.frameType;
+        const chosenBox = preStudioState.boxCount;
+        const chosenDbFrame = getPreSelectedDbFrame();
+        closePreStudioModal();
+        openStudioModal(chosenFrame, chosenBox, chosenDbFrame);
+    }
+
     // Open Modal
-    function openStudioModal(frameType = 'classic') {
+    function openStudioModal(frameType = 'classic', boxCount = null, dbFrame = null) {
         const modal = document.getElementById('photo-studio-modal');
         if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
+            studioState.selectedDbFrame = dbFrame || null;
+            setStudioBoxCount(boxCount !== null ? boxCount : (studioState.maxTakes || 4));
             switchStudioFrame(frameType);
             startStudioCamera();
         }
@@ -1197,6 +1397,7 @@ me                             Frame's Tersedia
 
     // Close Modal
     function closeStudioModal() {
+        stopStudioShutterSequence();
         stopStudioAnimation();
         stopStudioCamera(true);
         const modal = document.getElementById('photo-studio-modal');
@@ -1223,12 +1424,17 @@ me                             Frame's Tersedia
             studioAnimTimer = null;
         }
         const slotsBox = document.getElementById('rendered-slots-container');
+        const dbStage = document.getElementById('studio-db-frame-stage');
         const animBox = document.getElementById('studio-anim-preview');
         const btn = document.getElementById('btn-studio-anim-toggle');
         const icon = document.getElementById('studio-anim-toggle-icon');
         const txt = document.getElementById('studio-anim-toggle-text');
 
-        if (slotsBox) slotsBox.classList.remove('hidden');
+        if (studioState.selectedDbFrame && dbStage) {
+            dbStage.classList.remove('hidden');
+        } else if (slotsBox) {
+            slotsBox.classList.remove('hidden');
+        }
         if (animBox) animBox.classList.add('hidden');
         if (btn) {
             btn.classList.remove('bg-rose-500', 'text-white', 'hover:bg-rose-600');
@@ -1251,6 +1457,7 @@ me                             Frame's Tersedia
         }
 
         const slotsBox = document.getElementById('rendered-slots-container');
+        const dbStage = document.getElementById('studio-db-frame-stage');
         const animBox = document.getElementById('studio-anim-preview');
         const animImg = document.getElementById('studio-anim-img');
         const animBadge = document.getElementById('studio-anim-badge');
@@ -1259,6 +1466,7 @@ me                             Frame's Tersedia
         const txt = document.getElementById('studio-anim-toggle-text');
 
         if (slotsBox) slotsBox.classList.add('hidden');
+        if (dbStage) dbStage.classList.add('hidden');
         if (animBox) animBox.classList.remove('hidden');
         if (btn) {
             btn.classList.remove('bg-[#cdffea]', 'text-black', 'hover:bg-emerald-300');
@@ -1328,7 +1536,10 @@ me                             Frame's Tersedia
     }
 
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeStudioModal();
+        if (e.key === 'Escape') {
+            closePreStudioModal();
+            closeStudioModal();
+        }
     });
 
     // Switch Frame
@@ -1436,16 +1647,48 @@ me                             Frame's Tersedia
         } catch (e) {}
     }
 
-    // Shutter Trigger with Synchronized Countdown
-    function triggerStudioShutter() {
-        if (studioState.isShutterActive) return;
+    function updateStudioShutterButtonUI() {
+        const shutterBtn = document.getElementById('btn-studio-shutter');
+        const labelEl = document.getElementById('btn-studio-shutter-label');
+        if (labelEl) {
+            if (studioState.autoSequenceActive) {
+                labelEl.innerHTML = `Hentikan Jepretan (Kotak <span id="btn-take-num">${studioState.currentTake}</span>/<span id="btn-take-max">${studioState.maxTakes}</span>)`;
+            } else {
+                labelEl.innerHTML = `Jepret Otomatis (Kotak <span id="btn-take-num">${studioState.currentTake}</span>/<span id="btn-take-max">${studioState.maxTakes}</span>)`;
+            }
+        }
+        if (shutterBtn) {
+            shutterBtn.classList.toggle('bg-rose-600', studioState.autoSequenceActive);
+            shutterBtn.classList.toggle('hover:bg-rose-700', studioState.autoSequenceActive);
+        }
+    }
+
+    function stopStudioShutterSequence() {
+        if (studioState.countdownTimer) {
+            clearInterval(studioState.countdownTimer);
+            studioState.countdownTimer = null;
+        }
+        if (studioState.nextTakeTimer) {
+            clearTimeout(studioState.nextTakeTimer);
+            studioState.nextTakeTimer = null;
+        }
+        studioState.autoSequenceActive = false;
+        studioState.isShutterActive = false;
+        const countdownEl = document.getElementById('studio-countdown');
+        if (countdownEl) {
+            countdownEl.classList.add('hidden');
+            countdownEl.classList.remove('flex');
+        }
+        updateStudioShutterButtonUI();
+    }
+
+    function runStudioSingleTakeCountdown() {
+        if (!studioState.autoSequenceActive || studioState.isShutterActive) return;
         studioState.isShutterActive = true;
 
         const countdownEl = document.getElementById('studio-countdown');
         const flashEl = document.getElementById('studio-flash');
-        const shutterBtn = document.getElementById('btn-studio-shutter');
-
-        if (shutterBtn) shutterBtn.disabled = true;
+        updateStudioShutterButtonUI();
 
         let count = 3;
         if (countdownEl) {
@@ -1455,13 +1698,21 @@ me                             Frame's Tersedia
         }
         playBeep(520, 0.15);
 
-        const timer = setInterval(() => {
+        studioState.countdownTimer = setInterval(() => {
+            if (!studioState.autoSequenceActive) {
+                clearInterval(studioState.countdownTimer);
+                studioState.countdownTimer = null;
+                studioState.isShutterActive = false;
+                return;
+            }
+
             count--;
             if (count > 0) {
                 if (countdownEl) countdownEl.innerText = count;
                 playBeep(520, 0.15);
             } else {
-                clearInterval(timer);
+                clearInterval(studioState.countdownTimer);
+                studioState.countdownTimer = null;
                 if (countdownEl) {
                     countdownEl.classList.add('hidden');
                     countdownEl.classList.remove('flex');
@@ -1480,7 +1731,7 @@ me                             Frame's Tersedia
                     }, 120);
                 }
 
-                // Record Take (tangkap gambar kamera asli untuk kedua kotak; fallback ke pose jika kamera mati)
+                // Record Take (tangkap gambar kamera asli; fallback ke pose jika kamera mati)
                 const takeIdx = studioState.currentTake - 1;
                 const snapshotUrl = captureStudioCameraSnapshot();
                 studioState.takes[takeIdx] = {
@@ -1490,31 +1741,113 @@ me                             Frame's Tersedia
                     timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
                 };
 
-                // Advance Take
-                if (studioState.currentTake < studioState.maxTakes) {
-                    studioState.currentTake++;
-                } else {
-                    studioState.currentTake = 1;
-                }
-                const takeNumEl = document.getElementById('btn-take-num');
-                if (takeNumEl) takeNumEl.innerText = studioState.currentTake;
-
                 renderAllTakes();
                 studioState.isShutterActive = false;
-                if (shutterBtn) shutterBtn.disabled = false;
+
+                // Langsung lanjut ke kotak berikutnya hingga seluruh kotak terisi
+                if (studioState.autoSequenceActive && studioState.currentTake < studioState.maxTakes) {
+                    studioState.currentTake++;
+                    updateStudioShutterButtonUI();
+                    studioState.nextTakeTimer = setTimeout(() => {
+                        if (studioState.autoSequenceActive) {
+                            runStudioSingleTakeCountdown();
+                        }
+                    }, 650);
+                } else {
+                    studioState.currentTake = 1;
+                    stopStudioShutterSequence();
+                }
             }
         }, 750);
     }
 
-    // Render Takes into Slots
+    // Shutter Trigger: langsung lanjut jepret dari kotak saat ini hingga habis jumlah kotak (klik ulang untuk hentikan)
+    function triggerStudioShutter() {
+        if (studioState.autoSequenceActive || studioState.isShutterActive) {
+            stopStudioShutterSequence();
+            return;
+        }
+        stopStudioAnimation();
+        if (studioState.currentTake > studioState.maxTakes || studioState.currentTake < 1) {
+            studioState.currentTake = 1;
+        }
+        studioState.autoSequenceActive = true;
+        runStudioSingleTakeCountdown();
+    }
+
+    // Render Takes into Slots (Frame Database Terpilih atau Fallback 1-8 Kotak)
     function renderAllTakes() {
-        for (let i = 1; i <= 4; i++) {
-            const slotEl = document.getElementById(`slot-${i}`);
-            if (!slotEl) continue;
+        const container = document.getElementById('rendered-slots-container');
+        const dbStage = document.getElementById('studio-db-frame-stage');
+        const dbSlotsEl = document.getElementById('studio-db-frame-slots');
+        const dbOverlayEl = document.getElementById('studio-db-frame-overlay');
+        const classicBody = document.getElementById('studio-classic-strip-body');
+        const dbBadge = document.getElementById('studio-active-db-frame-badge');
+        const dbBadgeName = document.getElementById('studio-active-db-frame-name');
+        const footerEl = document.getElementById('rendered-strip-footer');
+
+        const dbFrame = studioState.selectedDbFrame;
+        if (dbFrame && dbStage && dbSlotsEl && dbOverlayEl) {
+            if (classicBody) classicBody.classList.add('hidden');
+            if (footerEl) footerEl.classList.add('hidden');
+            dbStage.classList.remove('hidden');
+            if (dbBadge && dbBadgeName) {
+                dbBadge.classList.remove('hidden');
+                dbBadgeName.textContent = `${dbFrame.title} (${dbFrame.slot_count} Kotak)`;
+            }
+
+            const cw = Math.max(100, Number(dbFrame.canvas?.width || 800));
+            const ch = Math.max(100, Number(dbFrame.canvas?.height || 1200));
+            dbStage.style.aspectRatio = `${cw} / ${ch}`;
+            dbOverlayEl.src = dbFrame.overlay_url;
+
+            dbSlotsEl.innerHTML = '';
+            const slots = Array.isArray(dbFrame.slots) ? dbFrame.slots : [];
+            slots.forEach((slot, idx) => {
+                const takeData = studioState.takes[idx];
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'absolute overflow-hidden flex items-center justify-center bg-neutral-100';
+                slotDiv.style.left = `${(slot.x / cw) * 100}%`;
+                slotDiv.style.top = `${(slot.y / ch) * 100}%`;
+                slotDiv.style.width = `${(slot.width / cw) * 100}%`;
+                slotDiv.style.height = `${(slot.height / ch) * 100}%`;
+                if (slot.rotation) {
+                    slotDiv.style.transform = `rotate(${slot.rotation}deg)`;
+                    slotDiv.style.transformOrigin = 'center center';
+                }
+
+                if (takeData && takeData.photoUrl) {
+                    slotDiv.innerHTML = `<img src="${takeData.photoUrl}" alt="Kotak #${idx + 1}" class="w-full h-full object-cover block" />`;
+                } else if (takeData) {
+                    slotDiv.innerHTML = `<span class="font-mono text-[10px] font-bold text-neutral-700 bg-white/80 px-1.5 py-0.5 border border-black/30">#${idx + 1} ${takeData.userPose.toUpperCase()}</span>`;
+                } else {
+                    slotDiv.innerHTML = `<span class="font-mono text-[10px] text-neutral-400">Kotak #${idx + 1}</span>`;
+                }
+                dbSlotsEl.appendChild(slotDiv);
+            });
+            return;
+        }
+
+        if (dbStage) dbStage.classList.add('hidden');
+        if (dbBadge) dbBadge.classList.add('hidden');
+        if (classicBody) classicBody.classList.remove('hidden');
+        if (footerEl) footerEl.classList.remove('hidden');
+
+        if (!container) return;
+
+        const count = studioState.maxTakes;
+        container.className = count > 4 ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2';
+        container.innerHTML = '';
+
+        for (let i = 1; i <= count; i++) {
+            const slotEl = document.createElement('div');
+            slotEl.id = `slot-${i}`;
+            slotEl.className = `rendered-photo-slot bg-neutral-100 border border-neutral-300 ${count > 4 ? 'h-20' : (count <= 2 ? 'h-32' : 'h-24')} flex items-center justify-center relative overflow-hidden`;
 
             const takeData = studioState.takes[i - 1];
             if (!takeData) {
                 slotEl.innerHTML = `<span class="text-neutral-400 text-xs font-light">Take ${i} Kosong</span>`;
+                container.appendChild(slotEl);
                 continue;
             }
 
@@ -1525,6 +1858,7 @@ me                             Frame's Tersedia
                         <img src="${takeData.photoUrl}" alt="Take ${i} Kotak 2" class="w-full h-full object-cover" />
                     </div>
                 `;
+                container.appendChild(slotEl);
                 continue;
             }
 
@@ -1532,59 +1866,58 @@ me                             Frame's Tersedia
             let slotContent = '';
             if (studioState.activeFrame === 'film') {
                 slotContent = `
-                    <div class="w-full h-full bg-neutral-900 text-white flex items-center justify-between px-3 text-xs">
-                        <span class="font-mono text-[9px] text-mint-teal">K1 [${takeData.userPose}]</span>
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono text-xs text-mint-teal">REC</span>
-                            <span class="font-serif italic text-xs text-neutral-300">Take #${i}</span>
-                        </div>
-                        <span class="font-mono text-[9px] text-mint-teal">K2 [${takeData.partnerPose}]</span>
+                    <div class="w-full h-full bg-neutral-900 text-white flex items-center justify-between px-2 text-[10px]">
+                        <span class="font-mono text-mint-teal">K1 [${takeData.userPose}]</span>
+                        <span class="font-serif italic text-neutral-300">#${i}</span>
+                        <span class="font-mono text-mint-teal">K2 [${takeData.partnerPose}]</span>
                     </div>
                 `;
             } else if (studioState.activeFrame === 'duo') {
                 slotContent = `
                     <div class="w-full h-full grid grid-cols-2 gap-1 p-1 bg-neutral-100">
-                        <div class="bg-white border border-neutral-300 flex items-center justify-center font-mono text-[10px] text-neutral-800">
+                        <div class="bg-white border border-neutral-300 flex items-center justify-center font-mono text-[9px] text-neutral-800">
                             K1: ${takeData.userPose}
                         </div>
-                        <div class="bg-white border border-neutral-300 flex items-center justify-center font-mono text-[10px] text-neutral-800">
+                        <div class="bg-white border border-neutral-300 flex items-center justify-center font-mono text-[9px] text-neutral-800">
                             K2: ${takeData.partnerPose}
                         </div>
                     </div>
                 `;
             } else {
                 slotContent = `
-                    <div class="w-full h-full flex items-center justify-around px-4 bg-white border border-neutral-200">
+                    <div class="w-full h-full flex items-center justify-around px-2 bg-white border border-neutral-200">
                         <div class="flex flex-col items-center">
-                            <span class="text-[9px] font-mono font-bold text-neutral-600 mb-0.5">KOTAK #1</span>
-                            <span class="text-xs font-mono font-medium text-neutral-800 bg-neutral-100 px-2 py-0.5 border border-neutral-300 rounded uppercase">${takeData.userPose}</span>
+                            <span class="text-[8px] font-mono font-bold text-neutral-600 mb-0.5">KOTAK #1</span>
+                            <span class="text-[10px] font-mono font-medium text-neutral-800 bg-neutral-100 px-1.5 py-0.5 border border-neutral-300 rounded uppercase">${takeData.userPose}</span>
                         </div>
-                        <div class="h-8 w-px bg-neutral-300"></div>
+                        <div class="h-6 w-px bg-neutral-300"></div>
                         <div class="flex flex-col items-center">
-                            <span class="text-[9px] font-mono font-bold text-neutral-600 mb-0.5">KOTAK #2</span>
-                            <span class="text-xs font-mono font-medium text-neutral-800 bg-neutral-100 px-2 py-0.5 border border-neutral-300 rounded uppercase">${takeData.partnerPose}</span>
+                            <span class="text-[8px] font-mono font-bold text-neutral-600 mb-0.5">KOTAK #2</span>
+                            <span class="text-[10px] font-mono font-medium text-neutral-800 bg-neutral-100 px-1.5 py-0.5 border border-neutral-300 rounded uppercase">${takeData.partnerPose}</span>
                         </div>
                     </div>
                 `;
             }
 
             slotEl.innerHTML = slotContent;
+            container.appendChild(slotEl);
         }
     }
 
-    // Auto Fill 4 Takes (mengambil foto kamera saat ini ke 4 take jika kamera aktif)
+    // Auto Fill N Takes (mengambil foto kamera saat ini ke seluruh kotak 1-8)
     function fillAllRandomTakes() {
-        const posesUser = ['smile', 'peace', 'love', 'smile'];
-        const posesPartner = ['smile', 'wink', 'love', 'smile'];
+        const posesUser = ['smile', 'peace', 'love', 'smile', 'peace', 'love', 'smile', 'peace'];
+        const posesPartner = ['smile', 'wink', 'love', 'smile', 'wink', 'love', 'smile', 'wink'];
         const liveSnap = captureStudioCameraSnapshot();
 
-        for (let i = 0; i < 4; i++) {
-            studioState.takes[i] = {
+        studioState.takes = [];
+        for (let i = 0; i < studioState.maxTakes; i++) {
+            studioState.takes.push({
                 photoUrl: liveSnap,
-                userPose: posesUser[i],
-                partnerPose: posesPartner[i],
+                userPose: posesUser[i % posesUser.length],
+                partnerPose: posesPartner[i % posesPartner.length],
                 timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-            };
+            });
         }
         studioState.currentTake = 1;
         const takeNumEl = document.getElementById('btn-take-num');
@@ -1594,11 +1927,11 @@ me                             Frame's Tersedia
 
     // Reset Takes
     function resetStudioTakes() {
+        stopStudioShutterSequence();
         stopStudioAnimation();
-        studioState.takes = [null, null, null, null];
+        studioState.takes = Array.from({ length: studioState.maxTakes }, () => null);
         studioState.currentTake = 1;
-        const takeNumEl = document.getElementById('btn-take-num');
-        if (takeNumEl) takeNumEl.innerText = '1';
+        updateStudioShutterButtonUI();
         renderAllTakes();
     }
 
@@ -1619,12 +1952,88 @@ me                             Frame's Tersedia
     async function downloadStudioStrip() {
         const canvas = document.getElementById('studio-export-canvas');
         if (!canvas) return;
+
+        const dbFrame = studioState.selectedDbFrame;
+        if (dbFrame) {
+            const cw = Math.max(100, Number(dbFrame.canvas?.width || 800));
+            const ch = Math.max(100, Number(dbFrame.canvas?.height || 1200));
+            canvas.width = cw;
+            canvas.height = ch;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = studioState.paperColor || '#ffffff';
+            ctx.fillRect(0, 0, cw, ch);
+
+            const slots = Array.isArray(dbFrame.slots) ? dbFrame.slots : [];
+            const loadedImages = await Promise.all(slots.map((_, idx) => {
+                const take = studioState.takes[idx];
+                if (!take || !take.photoUrl) return Promise.resolve(null);
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => resolve(null);
+                    img.src = take.photoUrl;
+                });
+            }));
+
+            slots.forEach((slot, idx) => {
+                const img = loadedImages[idx];
+                const sx = Number(slot.x || 0);
+                const sy = Number(slot.y || 0);
+                const sw = Number(slot.width || 200);
+                const sh = Number(slot.height || 200);
+                ctx.save();
+                if (slot.rotation) {
+                    ctx.translate(sx + sw / 2, sy + sh / 2);
+                    ctx.rotate((Number(slot.rotation) * Math.PI) / 180);
+                    ctx.translate(-(sx + sw / 2), -(sy + sh / 2));
+                }
+                if (img) {
+                    drawStudioImageCover(ctx, img, sx, sy, sw, sh);
+                } else {
+                    ctx.fillStyle = '#f5f5f5';
+                    ctx.fillRect(sx, sy, sw, sh);
+                }
+                ctx.restore();
+            });
+
+            const overlayImg = await new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = dbFrame.overlay_url;
+            });
+            if (overlayImg) {
+                ctx.drawImage(overlayImg, 0, 0, cw, ch);
+            }
+
+            try {
+                const link = document.createElement('a');
+                link.download = `SEFRAME-${dbFrame.slot_count}-KOTAK-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                alert('Gagal mengunduh PNG frame.');
+            }
+            return;
+        }
+
+        const count = studioState.maxTakes;
+        const cols = count > 4 ? 2 : 1;
+        const rows = Math.ceil(count / cols);
+        const slotYStart = 80;
+        const slotHeight = count <= 2 ? 260 : (count > 4 ? 175 : 175);
+        const slotGap = 18;
+        const w = cols === 2 ? 960 : 600;
+        const h = slotYStart + rows * (slotHeight + slotGap) + 85;
+        canvas.width = w;
+        canvas.height = h;
+
         const ctx = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
 
         // Preload semua gambar kamera yang sudah dijepret
-        const loadedImages = await Promise.all(studioState.takes.map((take) => {
+        const loadedImages = await Promise.all(studioState.takes.slice(0, count).map((take) => {
             if (!take || !take.photoUrl) return Promise.resolve(null);
             return new Promise((resolve) => {
                 const img = new Image();
@@ -1647,7 +2056,7 @@ me                             Frame's Tersedia
         ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#000000';
         ctx.font = 'bold 16px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`SEFRAME PHOTOBOOTH • ${studioState.activeFrame.toUpperCase()}`, w / 2, 45);
+        ctx.fillText(`SEFRAME PHOTOBOOTH • ${studioState.activeFrame.toUpperCase()} (${count} KOTAK)`, w / 2, 45);
 
         // Header divider
         ctx.beginPath();
@@ -1657,57 +2066,57 @@ me                             Frame's Tersedia
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // 4 Slots
-        const slotYStart = 80;
-        const slotHeight = 175;
-        const slotGap = 20;
-        const innerX = 40;
-        const innerW = w - 80;
+        const marginX = 40;
+        const colGap = 18;
+        const cellW = cols === 2 ? (w - marginX * 2 - colGap) / 2 : (w - marginX * 2);
         const halfGap = 6;
-        const halfW = (innerW - halfGap) / 2;
 
-        for (let i = 0; i < 4; i++) {
-            const y = slotYStart + i * (slotHeight + slotGap);
+        for (let i = 0; i < count; i++) {
+            const colIdx = i % cols;
+            const rowIdx = Math.floor(i / cols);
+            const cellX = marginX + colIdx * (cellW + colGap);
+            const y = slotYStart + rowIdx * (slotHeight + slotGap);
             const take = studioState.takes[i];
             const img = loadedImages[i];
+            const halfW = (cellW - halfGap) / 2;
 
             // Slot Background
             ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#2a2a2a' : '#f5f5f5';
-            ctx.fillRect(innerX, y, innerW, slotHeight);
+            ctx.fillRect(cellX, y, cellW, slotHeight);
 
             if (img) {
-                drawStudioImageCover(ctx, img, innerX, y, halfW, slotHeight);
-                drawStudioImageCover(ctx, img, innerX + halfW + halfGap, y, halfW, slotHeight);
+                drawStudioImageCover(ctx, img, cellX, y, halfW, slotHeight);
+                drawStudioImageCover(ctx, img, cellX + halfW + halfGap, y, halfW, slotHeight);
             } else if (take) {
                 ctx.beginPath();
-                ctx.moveTo(w / 2, y);
-                ctx.lineTo(w / 2, y + slotHeight);
+                ctx.moveTo(cellX + cellW / 2, y);
+                ctx.lineTo(cellX + cellW / 2, y + slotHeight);
                 ctx.strokeStyle = '#dddddd';
                 ctx.stroke();
 
                 ctx.fillStyle = (studioState.paperColor === '#1a1a1a') ? '#ffffff' : '#000000';
-                ctx.font = 'bold 13px monospace';
+                ctx.font = 'bold 12px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText('KOTAK #1', w / 4 + 20, y + 34);
-                ctx.fillText('KOTAK #2', (3 * w) / 4 - 20, y + 34);
+                ctx.fillText('KOTAK #1', cellX + cellW * 0.25, y + 34);
+                ctx.fillText('KOTAK #2', cellX + cellW * 0.75, y + 34);
 
-                ctx.font = 'bold 14px monospace';
-                ctx.fillText(`[${take.userPose.toUpperCase()}]`, w / 4 + 20, y + 105);
-                ctx.fillText(`[${take.partnerPose.toUpperCase()}]`, (3 * w) / 4 - 20, y + 105);
+                ctx.font = 'bold 13px monospace';
+                ctx.fillText(`[${take.userPose.toUpperCase()}]`, cellX + cellW * 0.25, y + slotHeight * 0.6);
+                ctx.fillText(`[${take.partnerPose.toUpperCase()}]`, cellX + cellW * 0.75, y + slotHeight * 0.6);
             } else {
                 ctx.fillStyle = '#999999';
-                ctx.font = 'italic 15px sans-serif';
+                ctx.font = 'italic 14px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(`Take ${i + 1} Kosong`, w / 2, y + 95);
+                ctx.fillText(`Take ${i + 1} Kosong`, cellX + cellW / 2, y + slotHeight / 2);
             }
 
             ctx.strokeStyle = '#999999';
             ctx.lineWidth = 1.5;
-            ctx.strokeRect(innerX, y, innerW, slotHeight);
+            ctx.strokeRect(cellX, y, cellW, slotHeight);
         }
 
         // Footer Caption
-        const footerY = slotYStart + 4 * (slotHeight + slotGap) + 15;
+        const footerY = slotYStart + rows * (slotHeight + slotGap) + 12;
         ctx.beginPath();
         ctx.moveTo(30, footerY);
         ctx.lineTo(w - 30, footerY);

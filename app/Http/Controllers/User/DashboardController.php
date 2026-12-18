@@ -70,6 +70,10 @@ class DashboardController extends Controller
             ->latest();
 
         $availableFrames = $frameQuery->take(12)->get();
+        $slotFrameCounts = Frame::cachedActiveCountsBySlot();
+        $modalFrames = Frame::active()
+            ->latest()
+            ->get(['id', 'title', 'slot_count', 'price_points', 'aspect_ratio']);
 
         return view('user.dashboard', compact(
             'activeSession',
@@ -80,7 +84,9 @@ class DashboardController extends Controller
             'latestSession',
             'recentSessions',
             'savedPhotosCount',
-            'availableFrames'
+            'availableFrames',
+            'slotFrameCounts',
+            'modalFrames'
         ));
     }
 }

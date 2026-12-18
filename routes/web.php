@@ -32,13 +32,17 @@ use App\Models\PhotoSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/studio-frames', function () {
+    return response()->json(Frame::cachedStudioCatalogFrames());
+})->name('studio.frames');
+
 // Publik (guest + semua role) — guest dibatasi 8 frame pada halaman home; user login mendapat scroll pagination penuh
 Route::get('/', function (Request $request) {
     $isGuest = ! auth()->check();
     $totalActiveFrames = Frame::cachedActiveCount();
 
     if ($isGuest) {
-        $guestFrames = Frame::active()->with('creator')->latest()->limit(8)->get();
+        $guestFrames = Frame::cachedGuestHomeFrames();
 
         if ($request->ajax() || $request->boolean('scroll')) {
             return response()->json([
@@ -55,6 +59,7 @@ Route::get('/', function (Request $request) {
             'publicFrames' => $guestFrames,
             'totalActiveFrames' => $totalActiveFrames,
             'isGuestFrameLimit' => true,
+            'slotFrameCounts' => Frame::cachedActiveCountsBySlot(),
         ]);
     }
 
@@ -76,6 +81,7 @@ Route::get('/', function (Request $request) {
         'publicFrames' => $publicFrames,
         'totalActiveFrames' => $publicFrames->total(),
         'isGuestFrameLimit' => false,
+        'slotFrameCounts' => Frame::cachedActiveCountsBySlot(),
     ]);
 })->name('home');
 
